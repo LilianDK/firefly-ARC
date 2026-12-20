@@ -111,9 +111,9 @@ Weitere Einstellungen:
 
 ## Docker-Images (Docker Hub)
 
-Die drei eigenen Images heißen `<namespace>/firefly-arc-profile-service`, `<namespace>/firefly-arc-text-extractor` und `<namespace>/firefly-arc-frontend`.
+Die drei eigenen Images liegen in **einem** Docker-Hub-Repository `<namespace>/firefly-arc`, je Dienst ein Tag: `firefly-arc:profile-service`, `firefly-arc:text-extractor`, `firefly-arc:frontend`. Versionierte Stände tragen die Version im Tag, z. B. `firefly-arc:profile-service-0.5.0`.
 
-**Fertige Images verwenden** (ohne Bauen): in `.env` `DOCKERHUB_NAMESPACE=<namespace>` (und optional `IMAGE_TAG`) setzen, dann
+**Fertige Images verwenden** (ohne Bauen): `docker compose pull` holt sie standardmäßig von `schiggyldk/firefly-arc` (anderer Namespace: `DOCKERHUB_NAMESPACE` in `.env`; für eine bestimmte Version zusätzlich z. B. `IMAGE_TAG_SUFFIX=-0.5.0`):
 
 ```bash
 docker compose pull profile-service text-extractor frontend
@@ -128,7 +128,7 @@ docker compose build profile-service text-extractor frontend
 docker compose push profile-service text-extractor frontend
 ```
 
-Automatisch: Der GitHub-Workflow `.github/workflows/docker-publish.yml` baut die Images bei jedem Push auf `main` (Tag `latest`) und bei Tags `v*` (z. B. `v0.5.0`) und lädt sie für `linux/amd64` und `linux/arm64` hoch. Dafür im GitHub-Repository unter *Settings → Secrets and variables → Actions* die Secrets `DOCKERHUB_USERNAME` und `DOCKERHUB_TOKEN` (Docker-Hub-Access-Token) anlegen.
+Automatisch: Der GitHub-Workflow `.github/workflows/docker-publish.yml` testet bei jedem Push und Pull Request, baut die Images bei jedem Push auf `main` (Tags `profile-service` usw.) und bei Versions-Tags `v*` (z. B. `v0.5.0` → `profile-service-0.5.0`) und lädt sie für `linux/amd64` und `linux/arm64` hoch. Dafür im GitHub-Repository unter *Settings → Secrets and variables → Actions* die Secrets `DOCKERHUB_USERNAME` (Docker-Hub-Benutzername, zugleich Namespace) und `DOCKERHUB_TOKEN` (Access Token von hub.docker.com mit Schreibrecht) anlegen.
 
 ## Tracing mit Langfuse
 

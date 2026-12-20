@@ -16,7 +16,7 @@ services:
   # Python-Microservice (FastAPI): eigenes Profil lesen/speichern, Lebenslauf importieren
   profile-service:
     build: ./services/profile-service
-    image: ${DOCKERHUB_NAMESPACE:-firefly-arc}/firefly-arc-profile-service:${IMAGE_TAG:-latest}
+    image: ${DOCKERHUB_NAMESPACE:-schiggyldk}/firefly-arc:profile-service${IMAGE_TAG_SUFFIX:-}
     restart: unless-stopped
     depends_on:
       mongo:
@@ -54,7 +54,7 @@ services:
   # Python-Microservice (FastAPI): Text aus PDF- und Word-Dateien (.docx) extrahieren
   text-extractor:
     build: ./services/text-extractor
-    image: ${DOCKERHUB_NAMESPACE:-firefly-arc}/firefly-arc-text-extractor:${IMAGE_TAG:-latest}
+    image: ${DOCKERHUB_NAMESPACE:-schiggyldk}/firefly-arc:text-extractor${IMAGE_TAG_SUFFIX:-}
     restart: unless-stopped
 
   # Lokales LLM für den Lebenslauf-Import. Modelle liegen im Volume ollama-data.
@@ -87,7 +87,7 @@ services:
   # Oberfläche (nginx): Formular + Live-Lebenslauf, leitet /api an den Service weiter
   frontend:
     build: ./frontend
-    image: ${DOCKERHUB_NAMESPACE:-firefly-arc}/firefly-arc-frontend:${IMAGE_TAG:-latest}
+    image: ${DOCKERHUB_NAMESPACE:-schiggyldk}/firefly-arc:frontend${IMAGE_TAG_SUFFIX:-}
     restart: unless-stopped
     depends_on:
       - profile-service
