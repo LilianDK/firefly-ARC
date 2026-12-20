@@ -1,0 +1,123 @@
+{{- $full := include "firefly-arc.fullname" . -}}
+{{- $name := printf "%s-profile-service" $full -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "firefly-arc.labels" (list . "profile-service") | nindent 4 }}
+spec:
+  replicas: {{ .Values.profileService.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "firefly-arc.selectorLabels" (list . "profile-service") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "firefly-arc.selectorLabels" (list . "profile-service") | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        # Nutzer appuser aus dem Dockerfile
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          image: {{ include "firefly-arc.image" (list . .Values.profileService.tag) | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            {{- if .Values.mongodb.enabled }}
+            - name: MONGODB_URI
+              value: {{ printf "mongodb://%s-mongodb:27017" $full | quote }}
+            {{- end }}
+            - name: MONGODB_DB
+              value: {{ .Values.mongodb.database | quote }}
+            - name: EXTRACTOR_URL
+              value: {{ printf "http://%s-text-extractor:8000" $full | quote }}
+            - name: MAX_UPLOAD_MB
+              value: {{ .Values.profileService.maxUploadMb | quote }}
+            - name: USER_HEADER
+              value: {{ .Values.auth.userHeader | quote }}
+            - name: DEFAULT_USER_ID
+              value: {{ .Values.auth.defaultUserId | quote }}
+            - name: LLM_PROVIDER
+              value: {{ .Values.llm.provider | quote }}
+            {{- if eq .Values.llm.provider "ollama" }}
+            - name: OLLAMA_URL
+              value: {{ include "firefly-arc.ollamaUrl" . | quote }}
+            - name: OLLAMA_MODEL
+              value: {{ .Values.llm.ollama.model | quote }}
+            - name: OLLAMA_NUM_CTX
+              value: {{ .Values.llm.ollama.numCtx | quote }}
+            - name: OLLAMA_TIMEOUT
+              value: {{ .Values.llm.ollama.timeout | quote }}
+            {{- else }}
+            - name: LLM_BASE_URL
+              value: {{ .Values.llm.openai.baseUrl | quote }}
+            - name: LLM_MODEL
+              value: {{ .Values.llm.openai.model | quote }}
+            - name: LLM_TIMEOUT
+              value: {{ .Values.llm.openai.timeout | quote }}
+            - name: LLM_MAX_TOKENS
+              value: {{ .Values.llm.openai.maxTokens | quote }}
+            - name: LLM_RESPONSE_FORMAT
+              value: {{ .Values.llm.openai.responseFormat | quote }}
+            {{- end }}
+            {{- with .Values.langfuse.baseUrl }}
+            - name: LANGFUSE_BASE_URL
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.langfuse.environment }}
+            - name: LANGFUSE_ENVIRONMENT
+              value: {{ . | quote }}
+            {{- end }}
+            - name: LANGFUSE_CAPTURE_CONTENT
+              value: {{ .Values.langfuse.captureContent | quote }}
+          # Geheime Werte (LLM_API_KEY, LANGFUSE_*_KEY, ggf. MONGODB_URI), siehe README
+          envFrom:
+            - secretRef:
+                name: {{ .Values.secrets.existingSecret }}
+                optional: true
+          readinessProbe:
+            httpGet: { path: /api/health, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /api/health, port: http }
+            initialDelaySeconds: 40
+            periodSeconds: 20
+            timeoutSeconds: 5
+          resources:
+            {{- toYaml .Values.profileService.resources | nindent 12 }}
+          securityContext:
+            {{- include "firefly-arc.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            # Große Uploads landen kurz in /tmp
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      {{- include "firefly-arc.scheduling" . | nindent 6 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "firefly-arc.labels" (list . "profile-service") | nindent 4 }}
+spec:
+  selector:
+    {{- include "firefly-arc.selectorLabels" (list . "profile-service") | nindent 4 }}
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

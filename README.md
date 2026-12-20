@@ -130,6 +130,74 @@ docker compose push profile-service text-extractor frontend
 
 Automatisch: Der GitHub-Workflow `.github/workflows/docker-publish.yml` testet bei jedem Push und Pull Request, baut die Images bei jedem Push auf `main` (Tags `profile-service` usw.) und bei Versions-Tags `v*` (z. B. `v0.5.0` → `profile-service-0.5.0`) und lädt sie für `linux/amd64` und `linux/arm64` hoch. Dafür im GitHub-Repository unter *Settings → Secrets and variables → Actions* die Secrets `DOCKERHUB_USERNAME` (Docker-Hub-Benutzername, zugleich Namespace) und `DOCKERHUB_TOKEN` (Access Token von hub.docker.com mit Schreibrecht) anlegen.
 
+## Kubernetes mit Argo CD (Helm)
+
+Für den Betrieb im Cluster gibt es den Helm-Chart [`charts/firefly-arc`](charts/firefly-arc), aufgebaut wie beim App-Portal: Argo CD synct `values-prod.yaml`, Rollback = Git-Revert.
+
+```
+ push auf main ──▶ docker-publish.yml: Images bauen ──▶ schiggyldk/firefly-arc:<dienst>-sha-xxxxxxx
+                     └─ deploy: schreibt die neuen Tags in charts/firefly-arc/values-prod.yaml (Commit)
+                 ──▶ chart.yml: helm lint/template mit values-prod.yaml
+
+ Argo CD synct charts/firefly-arc + values-prod.yaml ──▶ Namespace firefly-arc:
+   HTTPRoute/ListenerSet (Plattform) ─▶ frontend (nginx) ─▶ profile-service ─▶ text-extractor
+                                                                  ├─▶ mongodb (StatefulSet + Volume)
+                                                                  └─▶ ollama (Deployment + Volume, Job lädt das Modell)
+```
+
+**Einrichtung in Argo CD (UI):** *+ New App*
+
+| Feld | Wert |
+|---|---|
+| Application Name | `firefly-arc` |
+| Project | `default` (bzw. dein Projekt) |
+| Sync Policy | Automatic, Prune Resources, Self Heal |
+| Sync Options | Auto-Create Namespace |
+| Repository URL | `https://github.com/LilianDK/firefly-ARC.git` |
+| Revision | `main` |
+| Path | `charts/firefly-arc` |
+| Cluster URL | `https://kubernetes.default.svc` |
+| Namespace | `firefly-arc` |
+| Helm → Values Files | `values-prod.yaml` |
+
+[`argocd/application.yaml`](argocd/application.yaml) ist dasselbe als YAML. Die Images sind öffentlich, ein Pull-Secret ist nicht nötig.
+
+**Erreichbar machen:** Wie beim App-Portal legt die Plattform die HTTPRoute an, Ziel ist der Service `firefly-arc-frontend`, Port 80. Der Import kann einige Minuten dauern, das Timeout der Route also großzügig setzen. Alternativ legt der Chart die Route selbst an (`httpRoute.enabled`, `parentRefs`, `hostnames`).
+
+**Im App-Portal einbinden:** Dort steht firefly-ARC schon in `charts/app-portal/values-prod.yaml` (Bereich ARC). Sobald die Adresse feststeht, nur `url` der Kachel `firefly` darauf ändern.
+
+**LLM:** Standard ist das mitgelieferte Ollama mit `qwen2.5:7b` (Volume 20 Gi, ohne Grafikkarte langsam; GPU über `ollama.resources.limits` und `ollama.nodeSelector`/`tolerations`). Ein Job lädt das Modell nach jedem Sync. Ein vorhandener LLM-Server im eigenen Netz geht so:
+
+```yaml
+llm:
+  provider: openai
+  openai:
+    baseUrl: http://vllm.llm.svc:8000/v1
+    model: qwen2.5-7b-instruct
+ollama:
+  enabled: false
+```
+
+Es werden nur lokal bzw. im eigenen Netz betriebene Modelle eingetragen, keine Public-Cloud-Dienste.
+
+**Geheime Werte** gehören nicht in die Values (das Repo ist öffentlich). Sie kommen aus dem Secret `firefly-arc-env`, das von Hand angelegt wird; ohne Secret starten die Pods trotzdem. Mögliche Schlüssel: `LLM_API_KEY`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` und `MONGODB_URI` (nur mit `mongodb.enabled: false`, also vorhandener Datenbank):
+
+```bash
+kubectl -n firefly-arc create secret generic firefly-arc-env \
+  --from-literal=LANGFUSE_PUBLIC_KEY=pk-lf-… --from-literal=LANGFUSE_SECRET_KEY=sk-lf-…
+```
+
+Danach `kubectl -n firefly-arc rollout restart deploy/firefly-arc-profile-service`, damit der Service die Werte liest.
+
+**Anmeldung:** Ohne Login-Proxy vor der Oberfläche teilen sich alle das Profil `auth.defaultUserId`. Sitzt ein Proxy davor, der die Kennung als Header setzt, `auth.defaultUserId: ""` und ggf. `auth.userHeader` setzen.
+
+Chart prüfen:
+
+```bash
+helm lint charts/firefly-arc -f charts/firefly-arc/values-prod.yaml --strict
+helm template firefly-arc charts/firefly-arc -f charts/firefly-arc/values-prod.yaml
+```
+
 ## Tracing mit Langfuse
 
 Jeder Lebenslauf-Import kann als Trace in [Langfuse](https://langfuse.com) erscheinen: Wer hat importiert, wie lange hat die Text-Extraktion gedauert, welches Modell lief, welche Prompts und Antworten, wie viele Tokens, wo ist ein Fehler aufgetreten. Ohne Keys ist das Tracing aus und der Service verhält sich wie bisher.
@@ -154,6 +222,8 @@ Ohne `--profile langfuse` startet Langfuse nicht mit; der Profil-Service versuch
 
 ```
 docker-compose.yml
+charts/firefly-arc/          Helm-Chart für Argo CD (values-prod.yaml = Cluster-Werte)
+argocd/application.yaml      Argo-CD-Application als Referenz
 frontend/                    Oberfläche (statisch, ohne Build-Schritt) + nginx
   public/schema.js           Europass-Felder – steuert Formular und Vorschau
   public/form.js             Formular

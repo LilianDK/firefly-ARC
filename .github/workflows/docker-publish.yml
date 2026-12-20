@@ -4,7 +4,16 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+    # Nur Chart geändert: kein neues Image nötig (prüft chart.yml)
+    paths-ignore:
+      - "charts/**"
+      - "argocd/**"
+      - "**.md"
   pull_request:
+    paths-ignore:
+      - "charts/**"
+      - "argocd/**"
+      - "**.md"
   workflow_dispatch:
 
 permissions:
@@ -74,3 +83,27 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
+
+  # GitOps: neue Image-Tags in values-prod.yaml schreiben -> Argo CD synct automatisch
+  deploy:
+    needs: images
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Image-Tags in values-prod.yaml aktualisieren
+        env:
+          FILE: charts/firefly-arc/values-prod.yaml
+        run: |
+          export SHA="sha-${GITHUB_SHA::7}"
+          yq -i '.frontend.tag = "frontend-" + strenv(SHA)
+                 | .profileService.tag = "profile-service-" + strenv(SHA)
+                 | .textExtractor.tag = "text-extractor-" + strenv(SHA)' "$FILE"
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$FILE"
+          git diff --cached --quiet || git commit -m "deploy: firefly-arc ${SHA}"
+          git pull --rebase
+          git push

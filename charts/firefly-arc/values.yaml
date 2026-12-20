@@ -1,0 +1,144 @@
+# Standardwerte. Im Cluster werden sie durch values-prod.yaml überschrieben.
+
+# Ein Docker-Hub-Repository, je Dienst ein Tag (siehe README, „Docker-Images“)
+image:
+  repository: schiggyldk/firefly-arc
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+# Oberfläche (nginx): liefert die Seite aus und leitet /api an den Profil-Service weiter
+frontend:
+  tag: frontend
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+# Profil-Service (FastAPI): Profile lesen/speichern, Lebenslauf importieren
+profileService:
+  tag: profile-service
+  replicaCount: 1
+  # Maximale Größe eines hochgeladenen Lebenslaufs
+  maxUploadMb: 15
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+
+# Text-Extraktor (FastAPI): Text aus PDF und Word
+textExtractor:
+  tag: text-extractor
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+
+# Wer ist angemeldet? Ein Login-Proxy vor der Oberfläche setzt den Header.
+# Solange keiner davor sitzt, gilt defaultUserId für alle (ein gemeinsames Profil).
+# defaultUserId leer = Header ist Pflicht.
+auth:
+  userHeader: X-User-Id
+  defaultUserId: mitarbeiter
+
+# Geheime Werte kommen NICHT in die Values (Repo ist öffentlich), sondern aus einem
+# Secret, das von Hand angelegt wird (README). Fehlt es, starten die Pods trotzdem.
+# Mögliche Schlüssel: LLM_API_KEY, LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY,
+# MONGODB_URI (nur bei mongodb.enabled=false)
+secrets:
+  existingSecret: firefly-arc-env
+
+# Lebenslauf-Import. Nur lokale bzw. im eigenen Netz betriebene Modelle, keine Public Cloud.
+llm:
+  # ollama = Ollama (mitgeliefert, siehe ollama.enabled, oder vorhanden über llm.ollama.url)
+  # openai = eigener LLM-Server mit OpenAI-kompatibler Schnittstelle (vLLM, llama.cpp, LocalAI …)
+  provider: ollama
+  ollama:
+    # Leer = mitgeliefertes Ollama aus diesem Chart
+    url: ""
+    model: qwen2.5:7b
+    numCtx: 16384
+    timeout: 600
+  openai:
+    # Basis-URL inkl. /v1, z. B. http://vllm.llm.svc:8000/v1
+    baseUrl: ""
+    model: ""
+    timeout: 600
+    maxTokens: 8192
+    # json_schema, json_object oder none
+    responseFormat: json_schema
+
+# Mitgeliefertes Ollama. Ein Job lädt nach jedem Sync das Modell (llm.ollama.model),
+# beim ersten Mal einige GB. Ohne Grafikkarte dauert ein Import mehrere Minuten.
+ollama:
+  enabled: true
+  image:
+    repository: ollama/ollama
+    tag: 0.6.8
+  persistence:
+    size: 20Gi
+    storageClass: ""
+  resources:
+    requests:
+      cpu: 500m
+      memory: 6Gi
+    limits:
+      memory: 12Gi
+      # Mit NVIDIA-Grafikkarte (GPU-Operator im Cluster):
+      # nvidia.com/gpu: 1
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# Mitgelieferte MongoDB (ein Pod mit Volume). Für eine vorhandene Datenbank
+# enabled: false setzen und MONGODB_URI im Secret hinterlegen.
+mongodb:
+  enabled: true
+  database: firefly_arc
+  image:
+    repository: mongo
+    tag: "8"
+  persistence:
+    size: 5Gi
+    storageClass: ""
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+
+# Langfuse-Tracing der LLM-Aufrufe (optional). Aktiv, sobald LANGFUSE_PUBLIC_KEY und
+# LANGFUSE_SECRET_KEY im Secret stehen. Nur eine selbst betriebene Instanz eintragen.
+langfuse:
+  baseUrl: ""
+  environment: ""
+  # false = keine Inhalte (Lebenslauftext, Prompts, Antworten), nur Ablauf, Dauer, Tokens, Fehler
+  captureContent: true
+
+# Externer Zugriff läuft über HTTPRoute/ListenerSet der Plattform (Gateway API),
+# die auf den Service der Oberfläche zeigt (<release>-frontend, Port service.port).
+service:
+  port: 80
+
+# Optional: HTTPRoute aus diesem Chart, falls die Plattform keine anlegt
+httpRoute:
+  enabled: false
+  hostnames: []
+  parentRefs: []
+  #  - name: gateway
+  #    namespace: gateway-system
+  # Der Lebenslauf-Import kann einige Minuten dauern. Leer = Standard des Gateways.
+  requestTimeout: 1300s
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

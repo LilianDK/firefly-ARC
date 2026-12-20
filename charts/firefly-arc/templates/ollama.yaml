@@ -1,0 +1,139 @@
+{{- if .Values.ollama.enabled }}
+{{- $name := printf "%s-ollama" (include "firefly-arc.fullname" .) -}}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "firefly-arc.labels" (list . "ollama") | nindent 4 }}
+  annotations:
+    # Modelle bleiben erhalten, auch wenn die App in Argo CD gelöscht wird
+    helm.sh/resource-policy: keep
+    argocd.argoproj.io/sync-options: Delete=false
+spec:
+  accessModes: ["ReadWriteOnce"]
+  {{- with .Values.ollama.persistence.storageClass }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.ollama.persistence.size }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "firefly-arc.labels" (list . "ollama") | nindent 4 }}
+spec:
+  replicas: 1
+  # Volume ist ReadWriteOnce: alten Pod erst stoppen
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "firefly-arc.selectorLabels" (list . "ollama") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "firefly-arc.selectorLabels" (list . "ollama") | nindent 8 }}
+    spec:
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: ollama
+          image: "{{ .Values.ollama.image.repository }}:{{ .Values.ollama.image.tag }}"
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: OLLAMA_MODELS
+              value: /models
+          ports:
+            - name: http
+              containerPort: 11434
+          readinessProbe:
+            httpGet: { path: /, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /, port: http }
+            periodSeconds: 20
+          resources:
+            {{- toYaml .Values.ollama.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            - name: models
+              mountPath: /models
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: {{ $name }}
+      {{- with .Values.ollama.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.ollama.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.ollama.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "firefly-arc.labels" (list . "ollama") | nindent 4 }}
+spec:
+  selector:
+    {{- include "firefly-arc.selectorLabels" (list . "ollama") | nindent 4 }}
+  ports:
+    - name: http
+      port: 11434
+      targetPort: http
+---
+# Lädt das Modell nach jedem Sync (schon vorhandene Modelle werden nur geprüft)
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $name }}-pull
+  labels:
+    {{- include "firefly-arc.labels" (list . "ollama-pull") | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        {{- include "firefly-arc.selectorLabels" (list . "ollama-pull") | nindent 8 }}
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: pull
+          image: "{{ .Values.ollama.image.repository }}:{{ .Values.ollama.image.tag }}"
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: OLLAMA_HOST
+              value: {{ printf "http://%s:11434" $name | quote }}
+            - name: MODEL
+              value: {{ .Values.llm.ollama.model | quote }}
+          command: ["sh", "-c"]
+          args:
+            - until ollama list >/dev/null 2>&1; do echo "warte auf Ollama"; sleep 5; done; ollama pull "$MODEL"
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+{{- end }}
