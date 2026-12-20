@@ -1,0 +1,16 @@
+# Werte für den Cluster.
+# In Argo CD: Path = charts/firefly-arc, Helm Values Files = values-prod.yaml
+# Änderung committen + pushen -> Argo CD synct -> Pods rollen neu.
+# Die Image-Tags setzt der CI-Workflow automatisch (<dienst>-sha-xxxxxxx).
+
+frontend:
+  tag: frontend-sha-6a608c7
+profileService:
+  tag: profile-service-sha-6a608c7
+textExtractor:
+  tag: text-extractor-sha-6a608c7
+
+llm:
+  provider: ollama
+  ollama:
+    model: qwen2.5:7b

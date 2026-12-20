@@ -1,0 +1,24 @@
+{{- if .Values.httpRoute.enabled }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "firefly-arc.fullname" . }}
+  labels:
+    {{- include "firefly-arc.labels" (list . "frontend") | nindent 4 }}
+spec:
+  parentRefs:
+    {{- toYaml .Values.httpRoute.parentRefs | nindent 4 }}
+  {{- with .Values.httpRoute.hostnames }}
+  hostnames:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  rules:
+    - backendRefs:
+        - name: {{ include "firefly-arc.fullname" . }}-frontend
+          port: {{ .Values.service.port }}
+      {{- with .Values.httpRoute.requestTimeout }}
+      # Lebenslauf-Import kann einige Minuten dauern
+      timeouts:
+        request: {{ . }}
+      {{- end }}
+{{- end }}
