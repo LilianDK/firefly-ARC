@@ -26,12 +26,12 @@ jobs:
         working-directory: services/profile-service
         run: |
           pip install -r requirements-dev.txt
-          pytest -q
+          python -m pytest -q
       - name: Text-Extraktor testen
         working-directory: services/text-extractor
         run: |
           pip install -r requirements-dev.txt
-          pytest -q
+          python -m pytest -q
 
   images:
     needs: test
