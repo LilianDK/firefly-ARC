@@ -1,0 +1,231 @@
+/* =====================================================================
+   firefly-ARC · Design-Tokens
+   ---------------------------------------------------------------------
+   HIER wird das Aussehen eingestellt: Schriften, Textgrößen, Abstände,
+   Rundungen, Schatten und Farben. styles.css enthält nur noch den Aufbau
+   der Bausteine und liest alle Werte aus diesen Variablen.
+
+   So geht's:
+   - Wert ändern, speichern, Browser neu laden (Strg+F5). Kein Build nötig.
+   - Alle Texte der Oberfläche auf einmal größer/kleiner: --ui-text-scale.
+     Für den Lebenslauf (Vorschau und Druck) gibt es --cv-text-scale.
+   - Farben für den hellen Modus stehen in Abschnitt 6, die Abweichungen
+     für den dunklen Modus in Abschnitt 8. Der Lebenslauf (Abschnitt 7)
+     ist ein weißes Blatt Papier und bleibt in beiden Modi gleich.
+   - Umbruchpunkte für schmale Bildschirme (1000px und 760px) können in
+     CSS nicht als Variable stehen; sie sind in styles.css unten unter
+     "Schmale Bildschirme" zu finden.
+   - Das kleine Symbol im Browser-Tab (Favicon) ist in index.html als
+     Grafik eingebettet und nutzt --highlight und --navy nicht automatisch.
+   ===================================================================== */
+
+:root {
+  /* ---------------------------------------------------------------
+     1. Schriftarten
+     --------------------------------------------------------------- */
+  --font-ui:    Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font-mono:  "JetBrains Mono", "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+  --font-badge: Inter, "Segoe UI", sans-serif;
+  --font-cv:    "Open Sans", "Segoe UI", Arial, sans-serif;
+
+  /* ---------------------------------------------------------------
+     2. Textgrößen der Oberfläche
+        Jede Größe = Grundwert × --ui-text-scale.
+        Beispiel: --ui-text-scale: 1.1 macht alles 10 % größer.
+     --------------------------------------------------------------- */
+  --ui-text-scale: 1;
+
+  --text-base:          calc(16px   * var(--ui-text-scale)); /* Grundschrift, Buttons, Eingabefelder */
+  --text-app-name:      calc(21px   * var(--ui-text-scale)); /* „firefly-ARC“ in der Kopfzeile */
+  --text-brand:         calc(17px   * var(--ui-text-scale)); /* „Mein Profil“ neben dem App-Namen */
+  --text-app-version:   calc(11.5px * var(--ui-text-scale)); /* „v0.1.0“ */
+  --text-status:        calc(13px   * var(--ui-text-scale)); /* „Gespeichert“ usw. */
+  --text-theme-toggle:  calc(16px   * var(--ui-text-scale)); /* Mond/Sonne */
+  --text-page-title:    calc(24px   * var(--ui-text-scale)); /* Überschrift „Mein Profil“ */
+  --text-page-intro:    calc(13px   * var(--ui-text-scale)); /* Beschreibung darunter */
+  --text-section-title: calc(11.5px * var(--ui-text-scale)); /* „1 · PERSÖNLICHE INFORMATIONEN“ */
+  --text-badge:         calc(10.5px * var(--ui-text-scale)); /* Zähler neben Abschnittstiteln */
+  --text-label:         calc(13px   * var(--ui-text-scale)); /* Feldbeschriftungen */
+  --text-hint:          calc(12px   * var(--ui-text-scale)); /* Hinweise unter Feldern */
+  --text-note:          calc(12.5px * var(--ui-text-scale)); /* „Name und Foto gelten …“, Foto-Beschriftung */
+  --text-body:          calc(14px   * var(--ui-text-scale)); /* Hinweisbanner, Checkboxen, Eintragstitel */
+  --text-small:         calc(13px   * var(--ui-text-scale)); /* Tags, Chips, Import-Hinweis, Icon-Buttons */
+  --text-tiny:          calc(12px   * var(--ui-text-scale)); /* „Kein Foto“ */
+
+  /* Schriftstärken */
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-bold:   600;
+  --weight-heavy:  700;
+
+  /* Zeilenhöhen und Laufweiten */
+  --leading-input:      1.4;
+  --leading-intro:      1.5;
+  --tracking-section:   1.6px;  /* Großbuchstaben-Abschnittstitel */
+  --tracking-app-name:  .3px;
+  --tracking-page-title: -.2px;
+
+  /* ---------------------------------------------------------------
+     3. Abstände (Padding, Margin, Lücken)
+     --------------------------------------------------------------- */
+  --topbar-height:     56px;
+  --topbar-padding-x:  20px;
+  --topbar-gap:        16px;   /* zwischen App-Name und Werkzeugleiste */
+  --toolbar-gap:       8px;    /* zwischen den Buttons oben */
+
+  --editor-padding:    16px;   /* Rand um die linke Spalte */
+  --form-padding:      8px 18px 18px;  /* Innenabstand der Formularkarte */
+  --form-gap:          6px;    /* Abstand zwischen den Abschnitten */
+  --section-title-padding: 12px 0 6px;
+  --section-body-padding:  12px 0 10px;
+  --section-body-gap:  12px;   /* zwischen Feldern/Blöcken eines Abschnitts */
+  --field-gap-y:       10px;   /* Zeilenabstand im Feldraster */
+  --field-gap-x:       12px;   /* Spaltenabstand im Feldraster */
+  --label-gap:         4px;    /* zwischen Beschriftung und Feld */
+  --input-padding:     8px 10px;
+  --button-padding:    6px 12px;
+  --item-gap:          8px;    /* zwischen Einträgen einer Liste */
+  --item-head-padding: 8px 10px;
+  --item-body-padding: 12px;
+  --banner-padding:    10px 14px;
+  --page-intro-margin: 2px 2px 16px;
+
+  --preview-padding:   24px;   /* Rand um das Lebenslauf-Blatt */
+
+  /* Schmale Bildschirme (unter 760px Breite) */
+  --mobile-topbar-padding: 10px 16px;
+  --mobile-topbar-gap:     8px;
+  --mobile-tabs-padding:   12px 16px 0;  /* Formular/Vorschau-Umschalter (unter 1000px) */
+  --mobile-preview-padding: 12px;
+  --mobile-cv-padding:     28px 20px;
+
+  /* ---------------------------------------------------------------
+     4. Rundungen, Linien, Schatten
+     --------------------------------------------------------------- */
+  --radius-card:   8px;   /* Formularkarte */
+  --radius-button: 6px;   /* Buttons, Listeneinträge, Foto */
+  --radius-input:  5px;
+  --radius-small:  4px;   /* Banner, Fehlerstatus */
+  --radius-pill:   12px;  /* Tags */
+  --radius-chip:   14px;  /* Auswahl-Chips */
+  --radius-badge:  9px;
+
+  --border-width:  1px;
+  --focus-ring-width: 2px;
+  --banner-accent-width: 3px;  /* farbiger Strich links am Banner */
+
+  /* ---------------------------------------------------------------
+     5. Hintergrundmuster (Glühwürmchen)
+     --------------------------------------------------------------- */
+  --fireflies-size: 300px;
+
+  /* ---------------------------------------------------------------
+     6. Farben – heller Modus
+     --------------------------------------------------------------- */
+  color-scheme: light;
+
+  /* Markenfarben */
+  --navy:          #041a42;   /* Kopfzeile */
+  --accent:        #1a5bb8;   /* Hauptakzent: Buttons, Links, Badges */
+  --accent-dark:   #134a99;   /* Hover auf Hauptakzent */
+  --accent-soft:   #e6eef9;   /* zarte Akzentfläche: Hover, Tags */
+  --highlight:     #4cc3ff;   /* Cyan-Akzent (Logo, Favicon) */
+  --on-accent:     #ffffff;   /* Text auf Akzentflächen */
+
+  /* Flächen und Text */
+  --bg:            #eef2f8;   /* Seitenhintergrund */
+  --panel:         #ffffff;   /* Karten, Banner */
+  --surface:       #ffffff;   /* Buttons, fokussierte Eingabefelder */
+  --surface-2:     #f7f9fc;   /* Listeneinträge */
+  --surface-muted: #f0f5fb;   /* deaktivierte Felder, leeres Foto */
+  --field:         #edf2f9;   /* gefüllte Eingabefelder */
+  --ink:           #111a2e;   /* Haupttext */
+  --muted:         #6b7a90;   /* Nebentext */
+  --line:          #dfe5ee;   /* Rahmen und Trennlinien */
+  --hint-line:     #9fdcfb;   /* Rahmen der Buttons im Sprach-Banner */
+  --import-border: #a9bfdf;   /* gestrichelter Rahmen „Noch kein Profil?“ */
+  --danger:        #c0392b;   /* Fehler, Pflichtfeld-Stern, Löschen */
+  --preview-bg:    #dde4ee;   /* Hintergrund hinter dem Lebenslauf */
+  --fireflies:     url("img/fireflies-light.svg");
+
+  /* Kopfzeile (liegt immer auf Navy, daher eigene helle Töne) */
+  --topbar-bg:           var(--navy);
+  --topbar-ink:          #ffffff;
+  --topbar-button-bg:    #ffffff1a;
+  --topbar-button-hover: #ffffff33;
+  --topbar-button-line:  #ffffff55;
+  --topbar-danger:       #ffd6d1;
+  --topbar-status-warn:  #a8e4ff;
+  --topbar-status-ok:    #d6f1ff;
+  --topbar-lang-active-bg: #ffffff;
+  --logo-ring:           #ffffff33;
+
+  /* ---------------------------------------------------------------
+     7. Lebenslauf (Vorschau und Druck) – bleibt immer hell
+     --------------------------------------------------------------- */
+  --cv-text-scale: 1;
+
+  --cv-accent:      #0d55b8;   /* Name, Überschriften, Links, Farbbalken */
+  --cv-accent-soft: #e3effb;   /* Kopf der Sprachtabelle */
+  --cv-paper:       #ffffff;
+  --cv-ink:         #222222;   /* Fließtext */
+  --cv-ink-2:       #333333;   /* Arbeitgeber/Einrichtung */
+  --cv-ink-3:       #444444;   /* Position, Fakten, Zitate */
+  --cv-ink-4:       #555555;   /* Zeitraum, Beschriftungen */
+  --cv-ink-5:       #666666;   /* Zusatzinfos */
+  --cv-ink-6:       #777777;   /* Ort, Legende */
+  --cv-placeholder: #c4cad5;   /* „Vorname Nachname“, solange leer */
+  --cv-rule:        #c9d6ec;   /* Linie unter Abschnittstiteln, Zitatstrich */
+  --cv-table-line:  #d5dbe6;
+  --cv-shadow:      0 6px 32px #00000066;
+
+  --cv-width:       794px;     /* A4 bei 96 dpi */
+  --cv-min-height:  1123px;
+  --cv-padding:     40px 44px 48px;
+  --cv-brand-bar:   8px;       /* farbiger Balken oben */
+  --cv-line-height: 1.45;
+  --cv-section-gap: 20px;      /* Abstand zwischen Abschnitten */
+  --cv-header-gap:  24px;      /* zwischen Foto und Name */
+  --cv-date-column: 130px;     /* Breite der Zeitraum-Spalte */
+  --cv-entry-gap:   14px;
+  --cv-entry-spacing: 12px;    /* Abstand zwischen Einträgen */
+  --cv-photo-width:  110px;
+  --cv-photo-height: 140px;
+
+  --cv-text:        calc(13px   * var(--cv-text-scale)); /* Fließtext */
+  --cv-text-name:   calc(26px   * var(--cv-text-scale)); /* Name */
+  --cv-text-job:    calc(15px   * var(--cv-text-scale)); /* Position */
+  --cv-text-h2:     calc(13px   * var(--cv-text-scale)); /* Abschnittstitel */
+  --cv-text-h3:     calc(13px   * var(--cv-text-scale));
+  --cv-text-title:  calc(13.5px * var(--cv-text-scale)); /* Titel eines Eintrags */
+  --cv-text-small:  calc(12px   * var(--cv-text-scale)); /* Zeitraum, Fakten, Tabelle */
+  --cv-text-table-head: calc(11px * var(--cv-text-scale));
+  --cv-text-legend: calc(10.5px * var(--cv-text-scale));
+  --cv-tracking-h2: 1.2px;
+}
+
+/* ---------------------------------------------------------------
+   8. Farben – dunkler Modus (nur was vom hellen Modus abweicht)
+   --------------------------------------------------------------- */
+:root[data-theme=dark] {
+  color-scheme: dark;
+
+  --accent:        #2f7de1;
+  --accent-dark:   #1f63c0;
+  --accent-soft:   #12305f;
+
+  --bg:            #051230;
+  --panel:         #0a1d42;
+  --surface:       #0d2450;
+  --surface-2:     #0c2148;
+  --surface-muted: #0a1a3a;
+  --field:         #10295a;
+  --ink:           #e2ecfa;
+  --muted:         #8fa6c8;
+  --line:          #1c3768;
+  --hint-line:     #1f5f99;
+  --import-border: #2c4f8a;
+  --danger:        #ff6b5e;
+  --preview-bg:    linear-gradient(180deg, #030c22, #020817);
+  --fireflies:     url("img/fireflies-dark.svg");
+}

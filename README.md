@@ -1,0 +1,147 @@
+# firefly-ARC · Mitarbeiterprofile
+
+Mitarbeiterprofile im **Europass-Format** pflegen: links das Formular mit allen Europass-Feldern, rechts füllt sich der Lebenslauf live beim Tippen. Die Daten liegen in **MongoDB Community**.
+
+## Architektur
+
+| Container | Technik | Port | Aufgabe |
+|---|---|---|---|
+| `frontend` | nginx | 3000 | Oberfläche (Formular + Live-Lebenslauf), leitet `/api` an den Profil-Service weiter |
+| `profile-service` | Python 3.13, FastAPI | 8010 | REST-Microservice für Mitarbeiterprofile, API-Doku unter <http://localhost:8010/docs> |
+| `text-extractor` | Python 3.13, FastAPI, pypdf, python-docx | intern | Liest den Text aus PDF- und Word-Dateien (.docx) |
+| `ollama` | Ollama | intern | Lokales LLM (Standard `qwen2.5:7b`), ordnet beim Import den Text den Feldern zu |
+| `ollama-pull` | Ollama | – | Lädt beim ersten Start das Modell herunter und beendet sich dann |
+| `mongo` | MongoDB Community 8 | 27018 | Datenbank `firefly_arc`, Collection `profiles` |
+| `langfuse-*` | Langfuse 4 (optional, Profil `langfuse`) | 3100 | Tracing der LLM-Aufrufe beim Import |
+
+## Starten (empfohlen: Docker)
+
+Voraussetzung: Docker Desktop.
+
+```bash
+docker compose up -d --build
+```
+
+Dann im Browser öffnen: <http://localhost:3000>
+
+- Ports belegt? `.env.example` nach `.env` kopieren und `FRONTEND_PORT`, `PROFILE_SERVICE_PORT` oder `MONGO_PORT` ändern. Service und MongoDB sind nur von diesem Rechner aus erreichbar (127.0.0.1).
+- Daten liegen im Docker-Volume `mongo-data` und bleiben bei Neustarts erhalten.
+- Beim ersten Start lädt `ollama-pull` das Sprachmodell (ca. 4,7 GB) ins Volume `ollama-data`. Fortschritt: `docker compose logs -f ollama-pull`. Bis der Download fertig ist, meldet der Import „Modell noch nicht geladen“.
+- Stoppen: `docker compose down` (Daten bleiben). Alles inkl. Daten löschen: `docker compose down -v`.
+
+## Starten ohne Docker
+
+Voraussetzung: Python ≥ 3.11 und eine laufende MongoDB Community auf `localhost:27017`.
+
+```bash
+cd services/profile-service
+python -m venv .venv
+.venv\Scripts\activate            # Windows (Linux/macOS: source .venv/bin/activate)
+pip install -r requirements.txt
+# Service liefert hier das Frontend gleich mit aus:
+set STATIC_DIR=..\..\frontend\public   # Linux/macOS: export STATIC_DIR=../../frontend/public
+uvicorn app.main:app --port 3000
+```
+
+Konfiguration über Umgebungsvariablen: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR`, `CORS_ORIGINS`, `USER_HEADER`, `DEFAULT_USER_ID`, für den Import `EXTRACTOR_URL` (Standard `http://localhost:8001`), `LLM_PROVIDER`, `OLLAMA_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT`, `ANTHROPIC_API_KEY`, für das Tracing `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`, `LANGFUSE_CAPTURE_CONTENT`. Den Text-Extraktor startet man ebenso mit `uvicorn app.main:app --port 8001` in `services/text-extractor`.
+
+## Funktionen
+
+- **Mein Profil:** Jede Mitarbeiterin und jeder Mitarbeiter sieht und bearbeitet nur das eigene Profil. Es gibt keine Profilliste und keine Suche.
+- **Deutsch / Englisch:** Mit dem Umschalter DE/EN oben pflegt man zwei Fassungen des Lebenslaufs. Formular und Vorschau wechseln die Sprache mit. Name und Foto gelten für beide Fassungen. Ist eine Fassung noch leer, kann man die andere als Vorlage übernehmen und dann übersetzen.
+- **Formular** mit den Europass-Abschnitten: Persönliche Informationen (akademischer Titel, Vor-/Nachname, Position, Foto, Staatsangehörigkeit, „Über mich“), Berufserfahrung, Schul- und Berufsbildung (inkl. Abschlussarbeit), Sprachkenntnisse (GER-Raster A1–C2), Digitale Kompetenzen (Freitext), Projekte, Veröffentlichungen, Zertifikate, Konferenzen, Mitgliedschaften.
+- **Live-Vorschau** im A4-Layout; leere Abschnitte werden ausgeblendet. Mehrzeilige Beschreibungen werden zu Aufzählungen.
+- **Lebenslauf importieren (Initial Load):** Bisherigen Lebenslauf als PDF oder Word-Datei (.docx) hochladen. Der Text-Extraktor liest den Text, ein lokales LLM ordnet ihn den Feldern zu und erstellt die deutsche und die englische Fassung. Das Ergebnis erscheint im Formular und wird erst mit „Speichern“ übernommen. Kontaktdaten, Hobbys usw. werden bewusst nicht übernommen. Gescannte PDFs ohne Texterkennung und alte .doc-Dateien gehen nicht.
+- **Drucken / PDF** über den Browser-Druckdialog (nur der Lebenslauf wird gedruckt).
+- Speichern mit **Strg+S**; Warnung bei ungespeicherten Änderungen.
+
+## Wer ist angemeldet? (Vorbereitung für Login)
+
+Der Profil-Service ermittelt den Mitarbeiter aus dem HTTP-Header `X-User-Id` (Name per `USER_HEADER` änderbar). Je Kennung gibt es genau ein Profil.
+
+- **Heute (ohne Login):** Fehlt der Header, wird `DEFAULT_USER_ID` verwendet (Standard: `mitarbeiter`). Zum Ausprobieren mehrerer Mitarbeiter: <http://localhost:3000/?user=anna> – die Kennung wird im Browser gemerkt.
+- **Später (mit Login):** Ein Login-Proxy vor dem Frontend (z. B. oauth2-proxy mit Keycloak/Entra ID) setzt den Header aus dem Anmeldetoken. Dann in `frontend/nginx.conf` den vom Browser kommenden Header durch den des Proxys ersetzen und `DEFAULT_USER_ID` leer setzen; ohne Header antwortet der Service dann mit 401.
+
+## API
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/api/me` | Eigenes Profil (`{ownerId, de, en, createdAt, updatedAt}`), 404 solange nichts gespeichert ist |
+| PUT | `/api/me` | Eigenes Profil anlegen oder ersetzen, Body `{de: {...}, en: {...}}` |
+| POST | `/api/me/import` | Lebenslauf hochladen (multipart, Feld `file`), Antwort: Profilentwurf `{de, en}`, speichert nichts |
+| GET | `/api/health` | Datenbank-Check |
+
+## Lebenslauf-Import: welches LLM?
+
+Standard ist ein lokales Modell über Ollama, die Daten verlassen den Rechner nicht. Einstellungen in `.env` (siehe `.env.example`):
+
+- `OLLAMA_MODEL`: Standard `qwen2.5:7b`. Schneller, aber ungenauer: `qwen2.5:3b`. Genauer, braucht mehr RAM: `qwen2.5:14b`. Nach einer Änderung `docker compose up -d` ausführen, `ollama-pull` lädt das neue Modell.
+- Ohne Grafikkarte dauert ein Import mit `qwen2.5:7b` je nach Rechner ein bis mehrere Minuten (zwei Durchgänge: Deutsch und Englisch). Mit NVIDIA-Grafikkarte in `docker-compose.yml` beim Dienst `ollama` den `deploy`-Block einkommentieren.
+- Läuft Ollama schon direkt unter Windows: `OLLAMA_URL=http://host.docker.internal:11434`.
+- Alternativ Claude über die Anthropic-API: `LLM_PROVIDER=anthropic` und `ANTHROPIC_API_KEY=...` setzen. Dann geht der Lebenslauftext an Anthropic.
+
+## Tracing mit Langfuse
+
+Jeder Lebenslauf-Import kann als Trace in [Langfuse](https://langfuse.com) erscheinen: Wer hat importiert, wie lange hat die Text-Extraktion gedauert, welches Modell lief, welche Prompts und Antworten, wie viele Tokens, wo ist ein Fehler aufgetreten. Ohne Keys ist das Tracing aus und der Service verhält sich wie bisher.
+
+Aufbau eines Traces `lebenslauf-import` (Benutzer = Mitarbeiterkennung, Tags `import` und der LLM-Anbieter):
+
+- `text-extraktion`: Aufruf des Text-Extraktors
+- `llm-zuordnung-de` und `llm-zuordnung-en` (Ollama) bzw. `llm-zuordnung` (Claude): Generations mit Modell, Parametern, Prompt, Antwort und Tokens
+- `nachbearbeitung`: Bereinigung des Entwurfs
+
+**Langfuse lokal mitstarten** (Daten bleiben auf dem Rechner):
+
+1. In `.env` die Langfuse-Zeilen aus `.env.example` übernehmen und `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` und `LANGFUSE_ADMIN_PASSWORD` setzen. Die Keys sind frei wählbar (`pk-lf-…` / `sk-lf-…`); Langfuse legt beim ersten Start damit das Projekt „firefly-ARC“ und den Admin-Zugang an.
+2. `docker compose --profile langfuse up -d --build`
+3. <http://localhost:3100> öffnen, mit `LANGFUSE_ADMIN_EMAIL` (Standard `admin@firefly.local`) und dem Passwort anmelden, einen Lebenslauf importieren, unter „Tracing“ nachsehen.
+
+Ohne `--profile langfuse` startet Langfuse nicht mit; der Profil-Service versucht dann zwar zu senden, das schadet aber nicht. Langfuse braucht zusätzlich Postgres, ClickHouse, Redis und MinIO (ca. 2–3 GB RAM). Die Passwörter dieser Dienste in `docker-compose.yml` sind nur für den lokalen Betrieb gedacht.
+
+**Vorhandenes Langfuse oder Langfuse Cloud:** Keys aus den Projekteinstellungen dort eintragen und `LANGFUSE_BASE_URL` setzen (z. B. `https://cloud.langfuse.com`). Dann gehen Lebenslauftexte an diesen Dienst. Mit `LANGFUSE_CAPTURE_CONTENT=false` werden keine Inhalte (Lebenslauftext, Dateiname, Prompts, Antworten) übertragen, nur Ablauf, Dauer, Modell, Tokens und Fehler.
+
+## Struktur
+
+```
+docker-compose.yml
+frontend/                    Oberfläche (statisch, ohne Build-Schritt) + nginx
+  public/schema.js           Europass-Felder – steuert Formular und Vorschau
+  public/form.js             Formular
+  public/preview.js          Lebenslauf-Vorschau
+  public/i18n.js             Englische Beschriftungen für Formular und Lebenslauf
+  public/tokens.css          Design-Tokens: Farben, Schriften, Textgrößen, Abstände (hier das Aussehen ändern)
+  public/styles.css          Aufbau der Bausteine, liest alle Werte aus tokens.css
+services/profile-service/    Python-Microservice (FastAPI + PyMongo Async)
+  app/main.py                REST-Endpunkte
+  app/db.py                  MongoDB-Anbindung
+  app/cv_import.py           Lebenslauf-Import: Extraktor aufrufen, LLM-Anbindung (Ollama/Claude), Zielschema
+  app/tracing.py             Langfuse-Tracing (optional)
+  tests/                     API-Tests (pytest, benötigen eine laufende MongoDB)
+services/text-extractor/     Python-Microservice: Text aus PDF/.docx (POST /extract)
+```
+
+Neue Felder ergänzt man in `frontend/public/schema.js` (Formular) und bei Bedarf in `frontend/public/preview.js` (Darstellung). Der Service speichert das Profil-Dokument so, wie es kommt, und muss dafür nicht angepasst werden.
+
+## Aussehen anpassen
+
+Alle visuellen Werte stehen zentral in `frontend/public/tokens.css` als CSS-Variablen, jeweils mit Kommentar, wo sie wirken. Wert ändern, speichern, Seite neu laden (Strg+F5), fertig. Kein Build nötig; im Docker-Betrieb `docker compose up -d --build frontend`.
+
+- **Alle Texte größer oder kleiner:** `--ui-text-scale` (z. B. `1.1` = 10 % größer). Für den Lebenslauf getrennt: `--cv-text-scale`.
+- **Einzelne Textgrößen:** `--text-label` (Feldbeschriftungen), `--text-page-title`, `--text-section-title` usw.
+- **Abstände und Padding:** `--editor-padding`, `--form-padding`, `--input-padding`, `--button-padding`, `--field-gap-y` usw.
+- **Rundungen:** `--radius-card`, `--radius-button`, `--radius-input` usw.
+- **Farben:** heller Modus in Abschnitt 6, dunkler Modus in Abschnitt 8. Der Lebenslauf hat eigene Farben (`--cv-…`) und bleibt in beiden Modi hell.
+
+`styles.css` muss man dafür nicht anfassen.
+
+## Tests
+
+```bash
+docker compose up -d mongo
+cd services/profile-service
+pip install -r requirements-dev.txt
+set MONGODB_URI=mongodb://localhost:27018   # Linux/macOS: export ...
+pytest
+# Text-Extraktor (ohne Datenbank):
+cd ../text-extractor && pip install -r requirements-dev.txt && pytest
+```
