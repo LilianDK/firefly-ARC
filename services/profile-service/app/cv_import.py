@@ -2,8 +2,10 @@
 
 Das LLM ist austauschbar: ``map_cv_text`` wählt anhand von ``LLM_PROVIDER`` die
 Umsetzung. Standard ist ``ollama`` (lokales Modell, die Daten verlassen den Rechner
-nicht). Alternativ ``anthropic`` (Claude über die API, braucht einen Key). Weitere
-Anbieter lassen sich als eigene Funktion mit derselben Signatur ergänzen.
+nicht). ``openai`` spricht jeden LLM-Server mit OpenAI-kompatibler Schnittstelle an
+(LM Studio, vLLM, llama.cpp, LocalAI, Ollama ...), so lässt sich ein beliebiges lokales
+oder im eigenen Netz betriebenes Modell anschließen. Weitere Anbieter lassen sich als
+eigene Funktion mit derselben Signatur ergänzen.
 """
 
 import json
@@ -11,7 +13,6 @@ import logging
 import re
 from typing import Any
 
-import anthropic
 import httpx
 from fastapi import HTTPException
 
@@ -207,81 +208,10 @@ def normalize(raw: dict) -> dict:
     return result
 
 
-# ---------------------------------------------------------------- LLM: Claude
-
-
-async def _map_with_anthropic(text: str) -> dict:
-    if not config.ANTHROPIC_API_KEY:
-        raise HTTPException(503, "Kein LLM konfiguriert: Bitte ANTHROPIC_API_KEY in der .env-Datei setzen und den Profil-Service neu starten.")
-    client = anthropic.AsyncAnthropic(api_key=config.ANTHROPIC_API_KEY, timeout=300)
-    user_prompt = f"<lebenslauf>\n{text}\n</lebenslauf>\n\nÜbertrage diesen Lebenslauf in das Profil (de und en)."
-    with tracing.observation(
-        "llm-zuordnung",
-        as_type="generation",
-        model=config.ANTHROPIC_MODEL,
-        model_parameters={"effort": config.ANTHROPIC_EFFORT, "max_tokens": 64000},
-        input=tracing.content([{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user_prompt}]),
-        metadata={"provider": "anthropic"},
-    ) as generation:
-        message = await _anthropic_request(client, user_prompt)
-        usage = message.usage
-        generation.update(
-            model=getattr(message, "model", None) or config.ANTHROPIC_MODEL,
-            usage_details={
-                k: v for k, v in {
-                    "input": usage.input_tokens,
-                    "output": usage.output_tokens,
-                    "cache_read_input_tokens": getattr(usage, "cache_read_input_tokens", None),
-                    "cache_creation_input_tokens": getattr(usage, "cache_creation_input_tokens", None),
-                }.items() if isinstance(v, int)
-            },
-            metadata={"stopReason": message.stop_reason},
-        )
-        if message.stop_reason == "refusal":
-            raise HTTPException(422, "Das LLM hat die Verarbeitung dieses Dokuments abgelehnt.")
-        if message.stop_reason == "max_tokens":
-            raise HTTPException(422, "Der Lebenslauf ist zu lang für einen Durchgang.")
-        text_out = next((b.text for b in message.content if b.type == "text"), "")
-        generation.update(output=tracing.content(text_out))
-    try:
-        return json.loads(text_out)
-    except json.JSONDecodeError:
-        log.error("LLM-Antwort war kein JSON: %.200s", text_out)
-        raise HTTPException(502, "Die Antwort des LLM konnte nicht gelesen werden.")
-
-
-async def _anthropic_request(client: anthropic.AsyncAnthropic, user_prompt: str):
-    try:
-        async with client.beta.messages.stream(
-            model=config.ANTHROPIC_MODEL,
-            max_tokens=64000,
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
-            output_config={
-                "effort": config.ANTHROPIC_EFFORT,
-                "format": {"type": "json_schema", "schema": OUTPUT_SCHEMA},
-            },
-            system=SYSTEM_PROMPT,
-            messages=[{"role": "user", "content": user_prompt}],
-        ) as stream:
-            return await stream.get_final_message()
-    except anthropic.AuthenticationError:
-        raise HTTPException(503, "Der API-Key für das LLM ist ungültig. Bitte ANTHROPIC_API_KEY prüfen.")
-    except anthropic.PermissionDeniedError:
-        raise HTTPException(503, "Der API-Key hat keine Berechtigung für dieses Modell.")
-    except anthropic.RateLimitError:
-        raise HTTPException(429, "Das LLM ist gerade ausgelastet. Bitte in einer Minute erneut versuchen.")
-    except anthropic.APIStatusError as exc:
-        log.error("LLM-Fehler %s: %s", exc.status_code, exc.message)
-        raise HTTPException(502, "Das LLM hat einen Fehler gemeldet. Bitte später erneut versuchen.")
-    except anthropic.APIConnectionError:
-        raise HTTPException(502, "Das LLM ist nicht erreichbar. Internetverbindung prüfen.")
-
-
 # ---------------------------------------------------------------- LLM: lokal über Ollama
 
 
-def _ollama_prompt(lang: str) -> str:
+def _single_language_prompt(lang: str) -> str:
     target = "Deutsch" if lang == "de" else "Englisch"
     return (
         SYSTEM_PROMPT
@@ -308,7 +238,7 @@ async def _ollama_request(client: httpx.AsyncClient, text: str, lang: str, gener
         "format": CV_SCHEMA,
         "options": {"temperature": 0, "num_ctx": config.OLLAMA_NUM_CTX},
         "messages": [
-            {"role": "system", "content": _ollama_prompt(lang)},
+            {"role": "system", "content": _single_language_prompt(lang)},
             {"role": "user", "content": f"<lebenslauf>\n{text}\n</lebenslauf>"},
         ],
     }
@@ -351,7 +281,126 @@ async def _map_with_ollama(text: str) -> dict:
     return {"de": de, "en": en}
 
 
-PROVIDERS = {"ollama": _map_with_ollama, "anthropic": _map_with_anthropic}
+# ---------------------------------------------------------------- LLM: OpenAI-kompatibler Server
+
+_THINK_RE = re.compile(r"<think>.*?</think>", re.S)
+_FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$")
+
+
+def _parse_json_answer(content: str) -> Any:
+    """JSON aus der Antwort lesen; Denk-Blöcke und Markdown-Codezäune vorher entfernen."""
+    text = _FENCE_RE.sub("", _THINK_RE.sub("", content or "").strip()).strip()
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        # manche Modelle schreiben Text um das JSON herum
+        start, end = text.find("{"), text.rfind("}")
+        if start >= 0 and end > start:
+            return json.loads(text[start:end + 1])
+        raise
+
+
+def _response_format() -> dict | None:
+    mode = config.LLM_RESPONSE_FORMAT
+    if mode == "json_schema":
+        return {"type": "json_schema", "json_schema": {"name": "lebenslauf", "strict": True, "schema": CV_SCHEMA}}
+    if mode == "json_object":
+        return {"type": "json_object"}
+    return None
+
+
+def _openai_headers() -> dict:
+    return {"Authorization": f"Bearer {config.LLM_API_KEY}"} if config.LLM_API_KEY else {}
+
+
+async def _openai_cv(client: httpx.AsyncClient, text: str, lang: str) -> dict:
+    with tracing.observation(
+        f"llm-zuordnung-{lang}",
+        as_type="generation",
+        model=config.LLM_MODEL,
+        model_parameters={"temperature": 0, "max_tokens": config.LLM_MAX_TOKENS, "response_format": config.LLM_RESPONSE_FORMAT},
+        metadata={"provider": "openai", "baseUrl": config.LLM_BASE_URL, "language": lang},
+    ) as generation:
+        return await _openai_request(client, text, lang, generation)
+
+
+async def _openai_request(client: httpx.AsyncClient, text: str, lang: str, generation: Any) -> dict:
+    system = _single_language_prompt(lang)
+    if config.LLM_RESPONSE_FORMAT != "json_schema":
+        # ohne Schema-Zwang bekommt das Modell das Schema als Text
+        system += "\n\nDas JSON folgt genau diesem JSON-Schema:\n" + json.dumps(CV_SCHEMA, ensure_ascii=False)
+    payload: dict = {
+        "model": config.LLM_MODEL,
+        "temperature": 0,
+        "max_tokens": config.LLM_MAX_TOKENS,
+        "stream": False,
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": f"<lebenslauf>\n{text}\n</lebenslauf>"},
+        ],
+    }
+    response_format = _response_format()
+    if response_format:
+        payload["response_format"] = response_format
+    generation.update(input=tracing.content(payload["messages"]))
+    url = f"{config.LLM_BASE_URL.rstrip('/')}/chat/completions"
+    try:
+        resp = await client.post(url, json=payload, headers=_openai_headers())
+    except httpx.TimeoutException:
+        raise HTTPException(504, "Das lokale Modell hat zu lange gebraucht. Bitte erneut versuchen oder LLM_TIMEOUT erhöhen.")
+    except httpx.HTTPError as exc:
+        log.error("LLM-Server %s nicht erreichbar: %s", url, exc)
+        raise HTTPException(502, "Der LLM-Server ist nicht erreichbar. Bitte LLM_BASE_URL prüfen und ob der Server läuft.")
+    if resp.status_code in (401, 403):
+        raise HTTPException(503, "Der LLM-Server lehnt den Zugriff ab. Bitte LLM_API_KEY prüfen.")
+    if resp.status_code == 404:
+        log.error("LLM-Server 404 für %s: %.300s", url, resp.text)
+        raise HTTPException(503, f"Der LLM-Server kennt das Modell „{config.LLM_MODEL}“ oder den Pfad /chat/completions nicht. Bitte LLM_MODEL und LLM_BASE_URL (mit /v1) prüfen.")
+    if resp.status_code >= 400:
+        log.error("LLM-Server-Fehler %s: %.300s", resp.status_code, resp.text)
+        hint = " Falls der Server kein JSON-Schema unterstützt: LLM_RESPONSE_FORMAT=json_object setzen." if resp.status_code in (400, 422) and response_format else ""
+        raise HTTPException(502, "Der LLM-Server hat einen Fehler gemeldet." + hint)
+    try:
+        body = resp.json()
+        choice = (body.get("choices") or [{}])[0]
+        content = (choice.get("message") or {}).get("content") or ""
+    except (ValueError, AttributeError, IndexError):
+        raise HTTPException(502, "Die Antwort des LLM-Servers hatte ein unerwartetes Format.")
+    usage_raw = body.get("usage") or {}
+    usage = {k: usage_raw[src] for k, src in (("input", "prompt_tokens"), ("output", "completion_tokens")) if isinstance(usage_raw.get(src), int)}
+    generation.update(
+        model=body.get("model") or config.LLM_MODEL,
+        output=tracing.content(content),
+        usage_details=usage or None,
+        metadata={"finishReason": choice.get("finish_reason")},
+    )
+    if choice.get("finish_reason") == "length":
+        raise HTTPException(422, "Die Antwort des Modells wurde abgeschnitten. Bitte LLM_MAX_TOKENS erhöhen.")
+    try:
+        data = _parse_json_answer(content)
+    except json.JSONDecodeError:
+        log.error("LLM-Antwort war kein JSON: %.200s", content)
+        raise HTTPException(502, "Die Antwort des lokalen Modells konnte nicht gelesen werden.")
+    if not isinstance(data, dict):
+        raise HTTPException(502, "Die Antwort des lokalen Modells hatte ein unerwartetes Format.")
+    return data
+
+
+async def _map_with_openai(text: str) -> dict:
+    if not config.LLM_MODEL:
+        raise HTTPException(503, "Kein Modell konfiguriert: Bitte LLM_MODEL in der .env-Datei setzen (Name des Modells auf dem LLM-Server) und den Profil-Service neu starten.")
+    # wie bei Ollama: eine Sprache pro Durchgang
+    async with httpx.AsyncClient(timeout=config.LLM_TIMEOUT) as client:
+        de = await _openai_cv(client, text, "de")
+        en = await _openai_cv(client, text, "en")
+    return {"de": de, "en": en}
+
+
+PROVIDERS = {
+    "ollama": _map_with_ollama,
+    "openai": _map_with_openai,
+    "openai-compatible": _map_with_openai,
+}
 
 
 async def map_cv_text(text: str) -> dict:

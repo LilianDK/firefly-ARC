@@ -43,7 +43,7 @@ set STATIC_DIR=..\..\frontend\public   # Linux/macOS: export STATIC_DIR=../../fr
 uvicorn app.main:app --port 3000
 ```
 
-Konfiguration über Umgebungsvariablen: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR`, `CORS_ORIGINS`, `USER_HEADER`, `DEFAULT_USER_ID`, für den Import `EXTRACTOR_URL` (Standard `http://localhost:8001`), `LLM_PROVIDER`, `OLLAMA_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT`, `ANTHROPIC_API_KEY`, für das Tracing `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`, `LANGFUSE_CAPTURE_CONTENT`. Den Text-Extraktor startet man ebenso mit `uvicorn app.main:app --port 8001` in `services/text-extractor`.
+Konfiguration über Umgebungsvariablen: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR`, `CORS_ORIGINS`, `USER_HEADER`, `DEFAULT_USER_ID`, für den Import `EXTRACTOR_URL` (Standard `http://localhost:8001`), `LLM_PROVIDER`, `OLLAMA_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_TIMEOUT`, `LLM_MAX_TOKENS`, `LLM_RESPONSE_FORMAT`, für das Tracing `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`, `LANGFUSE_CAPTURE_CONTENT`. Den Text-Extraktor startet man ebenso mit `uvicorn app.main:app --port 8001` in `services/text-extractor`.
 
 ## Funktionen
 
@@ -78,7 +78,57 @@ Standard ist ein lokales Modell über Ollama, die Daten verlassen den Rechner ni
 - `OLLAMA_MODEL`: Standard `qwen2.5:7b`. Schneller, aber ungenauer: `qwen2.5:3b`. Genauer, braucht mehr RAM: `qwen2.5:14b`. Nach einer Änderung `docker compose up -d` ausführen, `ollama-pull` lädt das neue Modell.
 - Ohne Grafikkarte dauert ein Import mit `qwen2.5:7b` je nach Rechner ein bis mehrere Minuten (zwei Durchgänge: Deutsch und Englisch). Mit NVIDIA-Grafikkarte in `docker-compose.yml` beim Dienst `ollama` den `deploy`-Block einkommentieren.
 - Läuft Ollama schon direkt unter Windows: `OLLAMA_URL=http://host.docker.internal:11434`.
-- Alternativ Claude über die Anthropic-API: `LLM_PROVIDER=anthropic` und `ANTHROPIC_API_KEY=...` setzen. Dann geht der Lebenslauftext an Anthropic.
+
+### Eigenes lokales LLM anschließen
+
+Statt des mitgelieferten Ollama lässt sich jeder LLM-Server mit **OpenAI-kompatibler Schnittstelle** (`/v1/chat/completions`) anschließen, z. B. LM Studio, vLLM, llama.cpp-Server, LocalAI oder ein vorhandenes Ollama. Der Server kann auf demselben Rechner oder im eigenen Netz laufen. Eine Public-Cloud-API ist nicht vorgesehen; die Voreinstellungen zeigen nur auf den eigenen Rechner.
+
+In `.env`:
+
+```bash
+LLM_PROVIDER=openai
+LLM_BASE_URL=http://host.docker.internal:1234/v1   # Adresse des Servers inkl. /v1
+LLM_MODEL=qwen2.5-7b-instruct                       # Modellname, wie ihn der Server unter /v1/models nennt
+```
+
+Danach `docker compose up -d profile-service`. `host.docker.internal` ist aus dem Container heraus der eigene Rechner (Windows, macOS und Linux).
+
+| Server | `LLM_BASE_URL` (Server auf demselben Rechner) | Hinweis |
+|---|---|---|
+| LM Studio | `http://host.docker.internal:1234/v1` | Unter „Developer“ den Server starten, Modell laden |
+| vLLM | `http://host.docker.internal:8000/v1` | `vllm serve <modell>` |
+| llama.cpp | `http://host.docker.internal:8080/v1` | `llama-server -m modell.gguf` |
+| Ollama (vorhanden) | `http://host.docker.internal:11434/v1` | Alternativ `LLM_PROVIDER=ollama` mit `OLLAMA_URL` |
+| Server im Netz | z. B. `http://llm.intern:8000/v1` | Bei Bedarf `LLM_API_KEY` setzen |
+
+Weitere Einstellungen:
+
+- `LLM_API_KEY`: nur, falls der Server einen Schlüssel verlangt (wird als `Authorization: Bearer …` gesendet).
+- `LLM_RESPONSE_FORMAT`: Standard `json_schema`, das Modell muss dann genau das Profil-Schema liefern. Meldet der Server einen Fehler, weil er kein JSON-Schema kennt, `json_object` oder `none` setzen; das Schema steht dann im Prompt.
+- `LLM_TIMEOUT` (Sekunden je Sprachdurchgang, Standard 600) und `LLM_MAX_TOKENS` (Standard 8192).
+- Wie bei Ollama läuft der Import in zwei Durchgängen (Deutsch und Englisch). Modelle mit Denkphase (`<think>…</think>`) werden unterstützt, der Denkteil wird verworfen.
+- Wer das mitgelieferte Ollama dann nicht braucht, startet ohne Ollama und ohne Modell-Download: `docker compose up -d --scale ollama=0 --scale ollama-pull=0`.
+
+## Docker-Images (Docker Hub)
+
+Die drei eigenen Images liegen in **einem** Docker-Hub-Repository `<namespace>/firefly-arc`, je Dienst ein Tag: `firefly-arc:profile-service`, `firefly-arc:text-extractor`, `firefly-arc:frontend`. Versionierte Stände tragen die Version im Tag, z. B. `firefly-arc:profile-service-0.5.0`.
+
+**Fertige Images verwenden** (ohne Bauen): `docker compose pull` holt sie standardmäßig von `schiggyldk/firefly-arc` (anderer Namespace: `DOCKERHUB_NAMESPACE` in `.env`; für eine bestimmte Version zusätzlich z. B. `IMAGE_TAG_SUFFIX=-0.5.0`):
+
+```bash
+docker compose pull profile-service text-extractor frontend
+docker compose up -d
+```
+
+**Selbst bauen und hochladen:**
+
+```bash
+docker login
+docker compose build profile-service text-extractor frontend
+docker compose push profile-service text-extractor frontend
+```
+
+Automatisch: Der GitHub-Workflow `.github/workflows/docker-publish.yml` testet bei jedem Push und Pull Request, baut die Images bei jedem Push auf `main` (Tags `profile-service` usw.) und bei Versions-Tags `v*` (z. B. `v0.5.0` → `profile-service-0.5.0`) und lädt sie für `linux/amd64` und `linux/arm64` hoch. Dafür im GitHub-Repository unter *Settings → Secrets and variables → Actions* die Secrets `DOCKERHUB_USERNAME` (Docker-Hub-Benutzername, zugleich Namespace) und `DOCKERHUB_TOKEN` (Access Token von hub.docker.com mit Schreibrecht) anlegen.
 
 ## Tracing mit Langfuse
 
@@ -87,7 +137,7 @@ Jeder Lebenslauf-Import kann als Trace in [Langfuse](https://langfuse.com) ersch
 Aufbau eines Traces `lebenslauf-import` (Benutzer = Mitarbeiterkennung, Tags `import` und der LLM-Anbieter):
 
 - `text-extraktion`: Aufruf des Text-Extraktors
-- `llm-zuordnung-de` und `llm-zuordnung-en` (Ollama) bzw. `llm-zuordnung` (Claude): Generations mit Modell, Parametern, Prompt, Antwort und Tokens
+- `llm-zuordnung-de` und `llm-zuordnung-en`: Generations mit Modell, Parametern, Prompt, Antwort und Tokens
 - `nachbearbeitung`: Bereinigung des Entwurfs
 
 **Langfuse lokal mitstarten** (Daten bleiben auf dem Rechner):
@@ -114,7 +164,7 @@ frontend/                    Oberfläche (statisch, ohne Build-Schritt) + nginx
 services/profile-service/    Python-Microservice (FastAPI + PyMongo Async)
   app/main.py                REST-Endpunkte
   app/db.py                  MongoDB-Anbindung
-  app/cv_import.py           Lebenslauf-Import: Extraktor aufrufen, LLM-Anbindung (Ollama/Claude), Zielschema
+  app/cv_import.py           Lebenslauf-Import: Extraktor aufrufen, LLM-Anbindung (Ollama, OpenAI-kompatible Server), Zielschema
   app/tracing.py             Langfuse-Tracing (optional)
   tests/                     API-Tests (pytest, benötigen eine laufende MongoDB)
 services/text-extractor/     Python-Microservice: Text aus PDF/.docx (POST /extract)

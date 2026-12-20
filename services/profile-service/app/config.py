@@ -18,18 +18,28 @@ DEFAULT_USER_ID = os.getenv("DEFAULT_USER_ID", "mitarbeiter")
 EXTRACTOR_URL = os.getenv("EXTRACTOR_URL", "http://localhost:8001")
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "15"))
 # Welches LLM ordnet den Text den Feldern zu?
-# "ollama": lokales Modell (Standard, Daten bleiben im Haus) | "anthropic": Claude über die API
-LLM_PROVIDER = os.getenv("LLM_PROVIDER", "ollama")
+# "ollama": lokales Modell über Ollama (Standard, Daten bleiben im Haus)
+# "openai": beliebiger LLM-Server mit OpenAI-kompatibler Schnittstelle (/v1/chat/completions),
+#           z. B. LM Studio, vLLM, llama.cpp-Server, LocalAI, Ollama, auch ein LLM im eigenen Netz
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "ollama").strip().lower()
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:7b")
 OLLAMA_NUM_CTX = int(os.getenv("OLLAMA_NUM_CTX", "16384"))
 # Sekunden je Sprachdurchgang; ohne Grafikkarte braucht ein 7B-Modell mehrere Minuten
 OLLAMA_TIMEOUT = float(os.getenv("OLLAMA_TIMEOUT", "600"))
-ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
-ANTHROPIC_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-opus-5-5")
-ANTHROPIC_EFFORT = os.getenv("ANTHROPIC_EFFORT", "medium")
+# OpenAI-kompatibler Server (LLM_PROVIDER=openai)
+# Basis-URL inkl. /v1, z. B. LM Studio http://host.docker.internal:1234/v1, vLLM http://vllm:8000/v1
+LLM_BASE_URL = os.getenv("LLM_BASE_URL", "http://localhost:1234/v1")
+LLM_MODEL = os.getenv("LLM_MODEL", "")
+# Nur falls der Server einen Schlüssel verlangt (lokale Server meist nicht)
+LLM_API_KEY = os.getenv("LLM_API_KEY", "")
+LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "600"))
+LLM_MAX_TOKENS = int(os.getenv("LLM_MAX_TOKENS", "8192"))
+# Wie das JSON erzwungen wird: "json_schema" (Standard, LM Studio, vLLM, llama.cpp, Ollama),
+# "json_object" (nur gültiges JSON) oder "none" (Server kennt response_format nicht)
+LLM_RESPONSE_FORMAT = os.getenv("LLM_RESPONSE_FORMAT", "json_schema").strip().lower()
 
-SERVICE_VERSION = "0.4.0"
+SERVICE_VERSION = "0.5.0"
 
 # Langfuse-Tracing (optional): aktiv, sobald beide Keys gesetzt sind
 LANGFUSE_PUBLIC_KEY = os.getenv("LANGFUSE_PUBLIC_KEY", "")
