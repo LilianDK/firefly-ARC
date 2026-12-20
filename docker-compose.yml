@@ -16,6 +16,7 @@ services:
   # Python-Microservice (FastAPI): eigenes Profil lesen/speichern, Lebenslauf importieren
   profile-service:
     build: ./services/profile-service
+    image: ${DOCKERHUB_NAMESPACE:-firefly-arc}/firefly-arc-profile-service:${IMAGE_TAG:-latest}
     restart: unless-stopped
     depends_on:
       mongo:
@@ -30,13 +31,22 @@ services:
       OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b}
       OLLAMA_TIMEOUT: ${OLLAMA_TIMEOUT:-600}
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # Eigener lokaler LLM-Server mit OpenAI-kompatibler Schnittstelle (LLM_PROVIDER=openai)
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:1234/v1}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_TIMEOUT: ${LLM_TIMEOUT:-600}
+      LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-8192}
+      LLM_RESPONSE_FORMAT: ${LLM_RESPONSE_FORMAT:-json_schema}
       # Langfuse-Tracing: aktiv, sobald beide Keys gesetzt sind (siehe .env.example)
       LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
       LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
       LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-http://langfuse-web:3000}
       LANGFUSE_ENVIRONMENT: ${LANGFUSE_ENVIRONMENT:-}
       LANGFUSE_CAPTURE_CONTENT: ${LANGFUSE_CAPTURE_CONTENT:-true}
+    # host.docker.internal = der eigene Rechner, auch unter Linux
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       # API-Doku: http://localhost:8010/docs (Port per .env änderbar)
       - "127.0.0.1:${PROFILE_SERVICE_PORT:-8010}:8000"
@@ -44,6 +54,7 @@ services:
   # Python-Microservice (FastAPI): Text aus PDF- und Word-Dateien (.docx) extrahieren
   text-extractor:
     build: ./services/text-extractor
+    image: ${DOCKERHUB_NAMESPACE:-firefly-arc}/firefly-arc-text-extractor:${IMAGE_TAG:-latest}
     restart: unless-stopped
 
   # Lokales LLM für den Lebenslauf-Import. Modelle liegen im Volume ollama-data.
@@ -76,6 +87,7 @@ services:
   # Oberfläche (nginx): Formular + Live-Lebenslauf, leitet /api an den Service weiter
   frontend:
     build: ./frontend
+    image: ${DOCKERHUB_NAMESPACE:-firefly-arc}/firefly-arc-frontend:${IMAGE_TAG:-latest}
     restart: unless-stopped
     depends_on:
       - profile-service
