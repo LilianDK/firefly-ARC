@@ -30,6 +30,14 @@ const period = [
   { key: 'current', label: 'Aktuell', type: 'checkbox' },
 ];
 
+// Eigenleistung in einem mit hornet verknüpften Projekt (STAR-Prinzip)
+export const STAR_FIELDS = [
+  { key: 'situation', label: 'Situation', type: 'textarea', rows: 2, placeholder: 'In welcher Ausgangslage bist du dazugekommen?' },
+  { key: 'task', label: 'Aufgabe (Task)', type: 'textarea', rows: 2, placeholder: 'Wofür warst du verantwortlich, was war dein Ziel?' },
+  { key: 'action', label: 'Vorgehen (Action)', type: 'textarea', rows: 3, placeholder: 'Was hast du konkret selbst getan?' },
+  { key: 'result', label: 'Ergebnis (Result)', type: 'textarea', rows: 2, placeholder: 'Was hat dein Beitrag bewirkt, möglichst messbar?' },
+];
+
 export const SECTIONS = [
   {
     id: 'personal',
@@ -114,7 +122,8 @@ export const SECTIONS = [
     title: 'Projekte',
     kind: 'list',
     itemLabel: 'Projekt',
-    summary: (it) => it.title,
+    hornet: true,   // Projekte aus hornet-ARC suchen und verknüpfen
+    summary: (it) => it.cvTitle || it.title,
     fields: [
       { key: 'title', label: 'Projekttitel', type: 'text', proof: true },
       { key: 'role', label: 'Rolle', type: 'text', proof: true, half: true },

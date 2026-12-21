@@ -1,27 +1,12 @@
-import { SECTIONS, CEFR, CEFR_LABELS } from './schema.js';
-import { t } from './i18n.js';
+import { SECTIONS, CEFR, CEFR_LABELS, STAR_FIELDS } from './schema.js';
+import { el } from './dom.js';
+import { isLinked, linkedItem, renderHornetInfo, renderHornetSearch, starDone } from './hornet.js';
+import { t, getLang } from './i18n.js';
 import { attachProofread } from './proofread.js';
 
 // Merkt sich, welche Abschnitte/Einträge aufgeklappt sind, damit ein
 // Neuaufbau des Formulars (z. B. nach "Eintrag hinzufügen") nichts zuklappt.
 const openState = new Set(SECTIONS.filter((s) => s.open).map((s) => s.id));
-
-function el(tag, attrs = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (v === undefined || v === null || v === false) continue;
-    if (k === 'class') node.className = v;
-    else if (k === 'text') node.textContent = v;
-    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
-    else if (v === true) node.setAttribute(k, '');
-    else node.setAttribute(k, v);
-  }
-  for (const c of children.flat()) {
-    if (c === null || c === undefined || c === false) continue;
-    node.append(c instanceof Node ? c : document.createTextNode(String(c)));
-  }
-  return node;
-}
 
 let uid = 0;
 const nextId = () => `f${++uid}`;
@@ -38,7 +23,7 @@ export function renderForm(root, state, onChange, hooks = {}) {
     renderForm(root, state, onChange, hooks);
     root.scrollTop = scroll;
   };
-  const ctx = { onChange, rebuild, onShared: hooks.onShared };
+  const ctx = { onChange, rebuild, onShared: hooks.onShared, onLinked: hooks.onLinked };
   root.replaceChildren(...SECTIONS.map((s) => renderSection(s, state, ctx)));
 }
 
@@ -75,14 +60,38 @@ function renderSection(section, state, ctx) {
 function renderList(def, parent, key, ctx, idBase) {
   const arr = parent[key];
   const wrap = el('div', { class: 'list' });
+  if (def.hornet) {
+    wrap.append(renderHornetSearch(arr, (project) => {
+      const item = linkedItem(project);
+      item.__k = Math.random().toString(36).slice(2);
+      arr.push(item);
+      openState.add(`${idBase}.${item.__k}`);
+      ctx.onLinked?.(project);
+      ctx.onChange();
+      ctx.rebuild();
+      // Jetzt fehlt nur noch die Eigenleistung: gleich ins erste STAR-Feld
+      document.querySelector(`[data-item="${item.__k}"] .star-fields textarea`)?.focus();
+    }));
+  }
   arr.forEach((item, i) => {
     const id = `${idBase}.${item.__k ||= Math.random().toString(36).slice(2)}`;
     const fallback = `${t('Neuer Eintrag')}: ${t(def.itemLabel)}`;
     const summaryText = el('span', { class: 'item-summary', text: def.summary(item) || fallback });
+    const linked = isLinked(item);
+    const starState = linked ? el('span', { class: 'star-state' }) : null;
+    const drawStar = () => {
+      if (!linked) return;
+      const done = starDone(item);
+      starState.textContent = done === STAR_FIELDS.length ? 'STAR ✓' : `STAR ${done}/${STAR_FIELDS.length}`;
+      starState.classList.toggle('open', done < STAR_FIELDS.length);
+      starState.title = done < STAR_FIELDS.length ? t('Eigenleistung noch unvollständig') : t('Eigenleistung vollständig');
+    };
+    drawStar();
     const itemCtx = {
       ...ctx,
       onChange: () => {
         summaryText.textContent = def.summary(item) || fallback;
+        drawStar();
         ctx.onChange();
       },
     };
@@ -108,7 +117,10 @@ function renderList(def, parent, key, ctx, idBase) {
         },
       }, '✕'),
     );
-    wrap.append(collapsible(id, el('span', { class: 'item-head' }, summaryText, actions), renderFields(def.fields, item, itemCtx), 'item'));
+    const body = linked ? renderLinked(item, itemCtx) : renderFields(def.fields, item, itemCtx);
+    const node = collapsible(id, el('span', { class: 'item-head' }, summaryText, starState, actions), body, 'item');
+    node.dataset.item = item.__k;
+    wrap.append(node);
   });
   wrap.append(el('button', {
     type: 'button', class: 'add',
@@ -121,6 +133,22 @@ function renderList(def, parent, key, ctx, idBase) {
     },
   }, `+ ${t(def.itemLabel)} ${t('hinzufügen')}`));
   return wrap;
+}
+
+// Mit hornet verknüpftes Projekt: Projektdaten nur lesen, auszufüllen ist die Eigenleistung
+function renderLinked(item, ctx) {
+  item.star ||= {};
+  // Eigener Titel, wo der aus hornet nicht passt: englische Fassung oder vertrauliches Projekt
+  const ownTitle = getLang() === 'en' || item.hornet.confidential
+    ? renderFields([{ key: 'cvTitle', label: 'Titel im Lebenslauf (leer = Titel aus hornet)', type: 'text', proof: true, placeholder: item.title }], item, ctx)
+    : null;
+  return [
+    renderHornetInfo(item),
+    ownTitle,
+    el('h4', { class: 'star-title', text: t('Deine Eigenleistung in diesem Projekt') }),
+    el('p', { class: 'star-intro', text: t('Beschreibe nach dem STAR-Prinzip, was du selbst beigetragen hast.') }),
+    el('div', { class: 'star-fields' }, renderFields(STAR_FIELDS, item.star, ctx)),
+  ];
 }
 
 function renderFields(fields, obj, ctx) {

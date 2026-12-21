@@ -44,7 +44,7 @@ set STATIC_DIR=..\..\frontend\public   # Linux/macOS: export STATIC_DIR=../../fr
 uvicorn app.main:app --port 3000
 ```
 
-Konfiguration über Umgebungsvariablen: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR`, `CORS_ORIGINS`, `USER_HEADER`, `DEFAULT_USER_ID`, für den Import `EXTRACTOR_URL` (Standard `http://localhost:8001`), `LLM_PROVIDER`, `OLLAMA_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_TIMEOUT`, `LLM_MAX_TOKENS`, `LLM_RESPONSE_FORMAT`, `LLM_VERIFY_TLS`, `PROOFREAD_TIMEOUT`, für das Tracing `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`, `LANGFUSE_CAPTURE_CONTENT`. Den Text-Extraktor startet man ebenso mit `uvicorn app.main:app --port 8001` in `services/text-extractor`.
+Konfiguration über Umgebungsvariablen: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR`, `CORS_ORIGINS`, `USER_HEADER`, `DEFAULT_USER_ID`, für den Import `EXTRACTOR_URL` (Standard `http://localhost:8001`), `LLM_PROVIDER`, `OLLAMA_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_TIMEOUT`, `LLM_MAX_TOKENS`, `LLM_RESPONSE_FORMAT`, `LLM_VERIFY_TLS`, `PROOFREAD_TIMEOUT`, für hornet `HORNET_URL`, `HORNET_TIMEOUT`, `HORNET_VERIFY_TLS`, für das Tracing `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`, `LANGFUSE_CAPTURE_CONTENT`. Den Text-Extraktor startet man ebenso mit `uvicorn app.main:app --port 8001` in `services/text-extractor`.
 
 ## Funktionen
 
@@ -53,6 +53,7 @@ Konfiguration über Umgebungsvariablen: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR
 - **Formular** mit den Europass-Abschnitten: Persönliche Informationen (akademischer Titel, Vor-/Nachname, Position, Foto, Staatsangehörigkeit, „Über mich“), Berufserfahrung, Schul- und Berufsbildung (inkl. Abschlussarbeit), Sprachkenntnisse (GER-Raster A1–C2), Digitale Kompetenzen (Freitext), Projekte, Veröffentlichungen, Zertifikate, Konferenzen, Mitgliedschaften.
 - **Live-Vorschau** im A4-Layout; leere Abschnitte werden ausgeblendet. Mehrzeilige Beschreibungen werden zu Aufzählungen.
 - **Lebenslauf importieren (Initial Load):** Bisherigen Lebenslauf als PDF oder Word-Datei (.docx) hochladen. Der Text-Extraktor liest den Text, ein lokales LLM ordnet ihn den Feldern zu und erstellt die deutsche und die englische Fassung. Das Ergebnis erscheint im Formular und wird erst mit „Speichern“ übernommen. Kontaktdaten, Hobbys usw. werden bewusst nicht übernommen. Gescannte PDFs ohne Texterkennung und alte .doc-Dateien gehen nicht.
+- **Projekte aus hornet verknüpfen:** Im Abschnitt „Projekte“ sucht man das Projekt in [hornet-ARC](https://github.com/LilianDK/hornet-ARC) und verknüpft es. Titel, Auftraggeber, Zeitraum und Beschreibung kommen aus hornet, auszufüllen ist nur die Eigenleistung nach STAR (Situation, Aufgabe, Vorgehen, Ergebnis). Siehe „Projekte aus hornet“.
 - **Korrekturvorschläge beim Tippen:** Nach einer kurzen Tipp-Pause prüft das Sprachmodell aus der „KI-Verbindung“ die geänderte Zeile auf Tippfehler und Grammatik, auf Deutsch oder Englisch je nach Fassung. Vorschläge stehen unter dem Feld und lassen sich übernehmen (Strg+Z geht) oder verwerfen, von selbst wird nichts geändert. Geprüft werden mehrzeilige Felder und Felder mit `proof: true` in `schema.js`, also keine Namen, Firmen oder Orte. Abschaltbar über das Häkchen über dem Formular (gilt je Browser).
 - **Drucken / PDF** über den Browser-Druckdialog (nur der Lebenslauf wird gedruckt).
 - Speichern mit **Strg+S**; Warnung bei ungespeicherten Änderungen.
@@ -72,7 +73,26 @@ Der Profil-Service ermittelt den Mitarbeiter aus dem HTTP-Header `X-User-Id` (Na
 | PUT | `/api/me` | Eigenes Profil anlegen oder ersetzen, Body `{de: {...}, en: {...}}` |
 | POST | `/api/me/import` | Lebenslauf hochladen (multipart, Feld `file`), Antwort: Profilentwurf `{de, en}`, speichert nichts |
 | POST | `/api/proofread` | Eine Zeile prüfen, Body `{lang, text}`, Antwort `{corrections: [{start, end, original, replacement}]}`, speichert nichts |
+| GET | `/api/hornet/projects?q=…` | Projekte in hornet suchen, Antwort `{projects, total}` (höchstens 20 Treffer) |
+| POST | `/api/hornet/projects/lookup` | Aktueller Stand verknüpfter Projekte, Body `{ids}`, Antwort `{projects, missing}` |
 | GET | `/api/health` | Datenbank-Check |
+
+## Projekte aus hornet
+
+Der Profil-Service liest die Projektreferenzen über die REST-API von hornet-ARC (`GET /api/referenzen`), geschrieben wird dort nichts. Adresse über `HORNET_URL`:
+
+| Betrieb | Standard |
+|---|---|
+| Docker Compose | `http://host.docker.internal:38471` (hornet läuft auf demselben Rechner) |
+| Ohne Docker | `http://localhost:38471` |
+| Helm-Chart (`hornet.url`) | `http://hornet-arc-hornet-arc.hornet-arc.svc` (hornet-Chart im Namespace `hornet-arc`) |
+
+Unter Linux ist der hornet-Container aus firefly heraus nur erreichbar, wenn er nicht allein an 127.0.0.1 gebunden ist (in hornet `HORNET_BIND` setzen). Leerer Wert schaltet die Anbindung ab. Weitere Einstellungen: `HORNET_TIMEOUT`, `HORNET_VERIFY_TLS`.
+
+- **Verknüpfung:** Am Projekteintrag im Profil stehen die hornet-ID, eine Kopie der Angaben für den Lebenslauf und die Eigenleistung (`star`). Beim Laden des Profils werden die Angaben aus hornet aufgefrischt; ist hornet nicht erreichbar oder das Projekt dort gelöscht, bleibt der letzte Stand.
+- **Vertrauliche Projekte:** Bei „Vertraulich“, „Streng vertraulich“ oder fehlender Einstufung werden Auftraggeber und Beschreibung weder im Profil gespeichert noch im Lebenslauf gezeigt. Der Titel lässt sich dann für den Lebenslauf ändern.
+- **Zwei Sprachen:** Ein verknüpftes Projekt kommt auch in die andere Fassung, wenn diese schon Inhalte hat. Die Texte aus hornet sind deutsch, deshalb entfällt die Beschreibung im englischen Lebenslauf, und der Titel ist dort änderbar.
+- Projekte, die nicht in hornet stehen, legt man weiterhin von Hand an. Der Lebenslauf-Import lässt verknüpfte Projekte stehen.
 
 ## Lebenslauf-Import: welches LLM?
 
@@ -251,6 +271,8 @@ frontend/                    Oberfläche (statisch, ohne Build-Schritt) + nginx
   public/schema.js           Europass-Felder – steuert Formular und Vorschau
   public/form.js             Formular
   public/proofread.js        Korrekturvorschläge beim Tippen
+  public/hornet.js           Projekte aus hornet suchen und verknüpfen
+  public/dom.js              Helfer zum Bauen von DOM-Elementen
   public/preview.js          Lebenslauf-Vorschau
   public/i18n.js             Englische Beschriftungen für Formular und Lebenslauf
   public/tokens.css          Design-Tokens: Farben, Schriften, Textgrößen, Abstände (hier das Aussehen ändern)
@@ -261,6 +283,7 @@ services/profile-service/    Python-Microservice (FastAPI + PyMongo Async)
   app/llm_settings.py        KI-Verbindung: Standard aus der Umgebung, in der Oberfläche änderbar (MongoDB)
   app/cv_import.py           Lebenslauf-Import: Extraktor aufrufen, LLM-Anbindung (Ollama, OpenAI-kompatible Server), Zielschema
   app/proofread.py           Korrekturvorschläge: LLM-Aufruf und Wortvergleich
+  app/hornet.py              Projekte aus hornet-ARC lesen
   app/tracing.py             Langfuse-Tracing (optional)
   tests/                     API-Tests (pytest, benötigen eine laufende MongoDB)
 services/text-extractor/     Python-Microservice: Text aus PDF/.docx (POST /extract)

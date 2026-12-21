@@ -4,6 +4,7 @@ import { renderPreview } from './preview.js';
 import { t, setLang, getLang } from './i18n.js';
 import { initLlm } from './llm.js';
 import { initProofread } from './proofread.js';
+import { initHornet, isLinked, linkedItem, refreshLinked } from './hornet.js';
 
 const $ = (s) => document.querySelector(s);
 const formEl = $('#form');
@@ -93,6 +94,21 @@ function onShared(key, value) {
   else target[key] = structuredClone(value);
 }
 
+// Ein verknüpftes hornet-Projekt gehört auch in die andere Fassung, sofern sie schon gepflegt wird
+// (eine leere Fassung bleibt leer, sie wird später als Ganzes übernommen)
+function onLinked(project) {
+  const target = data[other(getLang())];
+  if (hasOwnContent(target) && !target.projects.some((it) => it.hornet?.id === project.id)) target.projects.push(linkedItem(project));
+}
+
+// Angaben zu verknüpften Projekten aus hornet auffrischen
+async function syncHornet() {
+  if (!await refreshLinked(() => LANGS.map((l) => data[l]))) return;
+  refreshPreview();
+  // Wer schon tippt, behält sein Feld; die Angaben erscheinen beim nächsten Neuaufbau
+  if (!formEl.contains(document.activeElement)) renderForm(formEl, cv(), onChange, { onShared, onLinked });
+}
+
 // Hat eine Sprachfassung eigene Inhalte (über Name/Kontakt hinaus)?
 function hasOwnContent(profile) {
   const filled = (v) => {
@@ -131,7 +147,7 @@ function translateStatic() {
 
 function render() {
   translateStatic();
-  renderForm(formEl, cv(), onChange, { onShared });
+  renderForm(formEl, cv(), onChange, { onShared, onLinked });
   renderPreview(previewEl, cv());
   updateBanner();
   updateStatus();
@@ -170,6 +186,7 @@ async function load() {
   }
   dirty = false;
   render();
+  syncHornet();
 }
 
 async function save() {
@@ -190,7 +207,7 @@ let importing = false;
 function startImport() {
   if (importing) return;
   const hasData = LANGS.some((l) => hasOwnContent(data[l]));
-  if (hasData && !confirm(t('Der Import ersetzt die bisherigen Angaben in beiden Sprachen. Fortfahren?'))) return;
+  if (hasData && !confirm(t('Der Import ersetzt die bisherigen Angaben in beiden Sprachen. Mit hornet verknüpfte Projekte bleiben erhalten. Fortfahren?'))) return;
   $('#import-file').click();
 }
 
@@ -211,6 +228,8 @@ async function runImport(file) {
     // Ein vorhandenes Foto bleibt erhalten
     const photo = data.de.personal.photo || data.en.personal.photo;
     if (photo) for (const l of LANGS) next[l].personal.photo = photo;
+    // Verknüpfte Projekte samt Eigenleistung auch
+    for (const l of LANGS) next[l].projects.unshift(...data[l].projects.filter(isLinked));
     data = next;
     dirty = true;
     importing = false;
@@ -272,5 +291,6 @@ document.querySelectorAll('.pane-tabs .tab').forEach((tab) => {
 // ---------- Start ----------
 setLang(store('firefly-lang') || (navigator.language?.startsWith('de') ? 'de' : 'en'));
 initProofread(api, store);
+initHornet(api);
 load();
 initLlm(api);

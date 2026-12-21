@@ -8,13 +8,13 @@ from datetime import datetime, timezone
 from typing import Any
 
 import httpx
-from fastapi import Body, Depends, FastAPI, HTTPException, Request, UploadFile
+from fastapi import Body, Depends, FastAPI, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pymongo import ReturnDocument
 from pymongo.errors import PyMongoError
 
-from . import config, cv_import, llm_settings, proofread, tracing
+from . import config, cv_import, hornet, llm_settings, proofread, tracing
 from .db import database
 
 log = logging.getLogger("profile-service")
@@ -194,6 +194,21 @@ async def proofread_text(request: Request, body: Any = Body(...), _user: str = D
         return {"corrections": task.result()}
     finally:
         task.cancel()
+
+
+# ---------------------------------------------------------------- Projekte aus hornet
+
+
+@app.get("/api/hornet/projects")
+async def search_hornet_projects(q: str = Query("", max_length=200), _user: str = Depends(current_user)):
+    """Projekte in hornet suchen: {projects: [...], total}. Speichert nichts."""
+    return await hornet.search(q)
+
+
+@app.post("/api/hornet/projects/lookup")
+async def lookup_hornet_projects(body: Any = Body(...), _user: str = Depends(current_user)):
+    """Aktueller Stand verknüpfter Projekte: {ids: [...]} -> {projects: [...], missing: [...]}."""
+    return await hornet.lookup(body.get("ids") if isinstance(body, dict) else None)
 
 
 # ---------------------------------------------------------------- KI-Verbindung
