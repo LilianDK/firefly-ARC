@@ -21,3 +21,8 @@ ollama:
     tag: ollama-model-qwen2.5-7b
   pull:
     enabled: false
+
+# Die HTTPRoute der Plattform (firefly-httproute) zeigt auf diesen Service-Namen
+service:
+  aliases:
+    - firefly-arc-firefly-arc

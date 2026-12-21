@@ -77,3 +77,20 @@ spec:
     - name: http
       port: {{ .Values.service.port }}
       targetPort: http
+{{- range .Values.service.aliases }}
+---
+# Zusätzlicher Name für die Oberfläche, falls die HTTPRoute der Plattform einen anderen Service-Namen erwartet
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ . }}
+  labels:
+    {{- include "firefly-arc.labels" (list $ "frontend") | nindent 4 }}
+spec:
+  selector:
+    {{- include "firefly-arc.selectorLabels" (list $ "frontend") | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ $.Values.service.port }}
+      targetPort: http
+{{- end }}
