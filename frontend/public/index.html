@@ -23,7 +23,7 @@
         <button type="button" role="radio" data-lang="de" aria-checked="true" title="Deutsch">DE</button>
         <button type="button" role="radio" data-lang="en" aria-checked="false" title="English">EN</button>
       </div>
-      <button type="button" id="btn-theme" class="theme-toggle" data-i18n-title="Hell/Dunkel umschalten" title="Hell/Dunkel umschalten" aria-label="Hell/Dunkel umschalten"><span aria-hidden="true"></span></button>
+      <button type="button" id="btn-theme" class="theme-toggle" data-i18n-title="Hell/Dunkel umschalten" title="Hell/Dunkel umschalten" aria-label="Hell/Dunkel umschalten"><span class="theme-icon" aria-hidden="true"></span><span class="theme-label to-dark" data-i18n="Dunkel">Dunkel</span><span class="theme-label to-light" data-i18n="Hell">Hell</span></button>
       <span id="status" class="status" aria-live="polite"></span>
       <button id="btn-import" data-i18n="Lebenslauf importieren" data-i18n-title="PDF oder Word-Datei hochladen und das Profil automatisch befüllen" title="PDF oder Word-Datei hochladen und das Profil automatisch befüllen">Lebenslauf importieren</button>
       <input id="import-file" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
@@ -45,8 +45,7 @@
       </header>
       <div id="import-hint" class="import-hint" hidden>
         <strong data-i18n="Noch kein Profil?">Noch kein Profil?</strong>
-        <span data-i18n="Lade deinen bisherigen Lebenslauf als PDF oder Word-Datei hoch, die Felder werden automatisch ausgefüllt.">Lade deinen bisherigen Lebenslauf als PDF oder Word-Datei hoch, die Felder werden automatisch ausgefüllt.</span>
-        <button type="button" id="btn-import-hint" class="primary" data-i18n="Lebenslauf importieren">Lebenslauf importieren</button>
+        <span data-i18n="Über „Lebenslauf importieren“ oben rechts kannst du deinen bisherigen Lebenslauf als PDF oder Word-Datei hochladen, die Felder werden dann automatisch ausgefüllt.">Über „Lebenslauf importieren“ oben rechts kannst du deinen bisherigen Lebenslauf als PDF oder Word-Datei hochladen, die Felder werden dann automatisch ausgefüllt.</span>
       </div>
       <div id="lang-banner" class="lang-banner" hidden>
         <span id="lang-banner-text"></span>

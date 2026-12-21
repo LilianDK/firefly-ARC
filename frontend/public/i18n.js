@@ -15,6 +15,8 @@ const EN = {
   'firefly-ARC dient dazu, Mitarbeiterprofile im Europass-Format zu pflegen. Hier bearbeiten Sie Ihr eigenes Profil auf Deutsch und Englisch, rechts entsteht der Lebenslauf live zum Drucken oder als PDF. Eine Suche oder Liste über andere Profile gibt es nicht. Beim Import eines bisherigen Lebenslaufs (PDF oder Word) liest ein internes Sprachmodell das Dokument und füllt die Felder vor. Bitte prüfen Sie das Ergebnis vor dem Speichern. firefly-ARC ist ein Prototyp. Funktionen und gespeicherte Daten können sich noch ändern, deshalb ist ein langfristig stabiler Betrieb nicht garantiert. Die Anwendung läuft auf unserer internen Infrastruktur und unterliegt damit denselben Informationssicherheitsfreigaben wie unsere übrigen internen Anwendungen. Eine Anbindung an eine Public Cloud, wie beispielsweise an Copilot, besteht nicht.':
     'firefly-ARC is used to maintain employee profiles in the Europass format. Here you edit your own profile in German and English, while the CV builds live on the right for printing or as a PDF. There is no search or list of other profiles. When you import an existing CV (PDF or Word), an internal language model reads the document and pre-fills the fields. Please check the result before saving. firefly-ARC is a prototype. Features and stored data may still change, so long-term stable operation is not guaranteed. The application runs on our internal infrastructure and is therefore subject to the same information security approvals as our other internal applications. There is no connection to a public cloud, such as Copilot.',
   'Hell/Dunkel umschalten': 'Toggle light/dark mode',
+  'Dunkel': 'Dark',
+  'Hell': 'Light',
   // Abschnitte
   'Persönliche Informationen': 'Personal information',
   'Berufserfahrung': 'Work experience',
@@ -140,7 +142,7 @@ const EN = {
   'Lebenslauf importieren': 'Import CV',
   'PDF oder Word-Datei hochladen und das Profil automatisch befüllen': 'Upload a PDF or Word file and fill in the profile automatically',
   'Noch kein Profil?': 'No profile yet?',
-  'Lade deinen bisherigen Lebenslauf als PDF oder Word-Datei hoch, die Felder werden automatisch ausgefüllt.': 'Upload your existing CV as a PDF or Word file and the fields will be filled in automatically.',
+  'Über „Lebenslauf importieren“ oben rechts kannst du deinen bisherigen Lebenslauf als PDF oder Word-Datei hochladen, die Felder werden dann automatisch ausgefüllt.': 'Use “Import CV” at the top right to upload your existing CV as a PDF or Word file and the fields will be filled in automatically.',
   'Der Import ersetzt die bisherigen Angaben in beiden Sprachen. Fortfahren?': 'The import replaces the current entries in both languages. Continue?',
   'Lebenslauf wird gelesen … das kann einige Minuten dauern': 'Reading CV … this can take a few minutes',
   'Import fertig: bitte prüfen und speichern': 'Import done: please review and save',

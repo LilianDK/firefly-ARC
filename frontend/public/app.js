@@ -227,7 +227,6 @@ async function runImport(file) {
 
 // ---------- Events ----------
 $('#btn-import').addEventListener('click', startImport);
-$('#btn-import-hint').addEventListener('click', startImport);
 $('#import-file').addEventListener('change', (e) => {
   const file = e.target.files[0];
   e.target.value = '';

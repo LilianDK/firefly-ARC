@@ -73,9 +73,11 @@ button.add { align-self: flex-start; border-style: dashed; color: var(--accent);
 .topbar .lang-switch button[aria-checked=true], .topbar .lang-switch button[aria-checked=true]:hover:not(:disabled) { background: var(--topbar-lang-active-bg); color: var(--accent); }
 
 /* Hell/Dunkel-Umschalter */
-.topbar button.theme-toggle { width: 34px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: var(--text-theme-toggle); line-height: 1; }
-.theme-toggle span::before { content: "☾"; }
-:root[data-theme=dark] .theme-toggle span::before { content: "☀"; }
+.topbar button.theme-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-theme-toggle); line-height: 1.6; }
+.theme-icon::before { content: "☾"; }
+:root[data-theme=dark] .theme-icon::before { content: "☀"; }
+.theme-toggle .to-light, :root[data-theme=dark] .theme-toggle .to-dark { display: none; }
+:root[data-theme=dark] .theme-toggle .to-light { display: inline; }
 
 /* ---------- 4. Layout und Hinweise ---------- */
 .layout {
@@ -91,17 +93,17 @@ body.importing .editor { opacity: .55; pointer-events: none; }
 /* Seitentitel mit App-Beschreibung */
 .page-intro { margin: var(--page-intro-margin); }
 .page-intro h1 { margin: 0 0 6px; font-size: var(--text-page-title); font-weight: var(--weight-heavy); color: var(--ink); letter-spacing: var(--tracking-page-title); }
-.page-intro p { margin: 0; font-size: var(--text-page-intro); line-height: var(--leading-intro); color: var(--muted); }
+.page-intro p { margin: 0; font-size: var(--text-page-intro); line-height: var(--leading-intro); color: var(--ink); opacity: .78; max-width: 1000px; }
 
 /* „Noch kein Profil?“ – Lebenslauf-Import */
-.import-hint { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; margin: 0 0 12px; padding: 18px 16px; border: var(--border-width) dashed var(--import-border); border-radius: var(--radius-button); background: var(--field); font-size: var(--text-small); color: var(--muted); }
+.import-hint { display: flex; flex-direction: column; gap: 2px; margin: 0 0 12px; padding: var(--banner-padding); background: var(--panel); border: var(--border-width) solid var(--line); border-left: var(--banner-accent-width) solid var(--accent); border-radius: var(--radius-small); box-shadow: var(--card-shadow); font-size: var(--text-small); color: var(--ink); }
 .import-hint[hidden] { display: none; }
 .import-hint strong { color: var(--ink); font-size: var(--text-body); }
 
 /* Banner „andere Sprachfassung übernehmen“ */
 .lang-banner {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-  background: var(--panel); border: var(--border-width) solid var(--line); border-left: var(--banner-accent-width) solid var(--accent); color: var(--ink); border-radius: var(--radius-small);
+  background: var(--panel); border: var(--border-width) solid var(--line); border-left: var(--banner-accent-width) solid var(--accent); color: var(--ink); border-radius: var(--radius-small); box-shadow: var(--card-shadow);
   padding: var(--banner-padding); margin-bottom: 10px; font-size: var(--text-body);
 }
 .lang-banner[hidden] { display: none; }
@@ -109,29 +111,26 @@ body.importing .editor { opacity: .55; pointer-events: none; }
 .shared-note { margin: 0 0 10px; font-size: var(--text-note); color: var(--muted); }
 
 /* ---------- 5. Formular ---------- */
-.form {
-  display: flex; flex-direction: column; gap: var(--form-gap); counter-reset: sec;
-  background: var(--fireflies) 80px 40px / var(--fireflies-size) var(--fireflies-size) repeat, var(--panel);
-  border: var(--border-width) solid var(--line); border-radius: var(--radius-card); padding: var(--form-padding);
-}
+.form { display: flex; flex-direction: column; gap: var(--form-gap); }
 
 /* Aufklappbare Abschnitte */
-details.section { counter-increment: sec; }
+details.section {
+  background: var(--fireflies) 80px 40px / var(--fireflies-size) var(--fireflies-size) repeat, var(--panel);
+  border: var(--border-width) solid var(--line); border-radius: var(--radius-card); padding: var(--card-padding); box-shadow: var(--card-shadow);
+}
 details.section > summary {
   list-style: none; cursor: pointer; padding: var(--section-title-padding); user-select: none;
   display: flex; align-items: center; gap: 8px;
-  font-family: var(--font-mono); font-size: var(--text-section-title); font-weight: var(--weight-normal); text-transform: uppercase; letter-spacing: var(--tracking-section); color: var(--muted);
-  border-bottom: var(--border-width) solid var(--line);
+  font-size: var(--text-section-title); font-weight: var(--weight-bold); color: var(--ink);
 }
-details.section > summary .section-title::before { content: counter(sec) " · "; }
 details > summary::-webkit-details-marker { display: none; }
 details > summary::before { content: "▸"; color: var(--muted); transition: transform .15s; display: inline-block; width: 12px; }
-details.section > summary::before { content: "▾"; transform: rotate(-90deg); width: 10px; font-size: 11px; }
+details.section > summary::before { content: "▾"; transform: rotate(-90deg); width: 12px; font-size: 12px; color: var(--muted); }
 details.section[open] > summary::before { transform: none; }
 details[open] > summary::before { transform: rotate(90deg); }
-details.section[open] > summary { color: var(--muted); }
+details.section[open] > summary { color: var(--ink); }
 .section-head { display: flex; align-items: center; gap: 8px; flex: 1; }
-.badge { background: var(--accent); color: var(--on-accent); font-family: var(--font-badge); font-size: var(--text-badge); font-weight: var(--weight-bold); letter-spacing: .3px; padding: 1px 7px; border-radius: var(--radius-badge); }
+.badge { background: var(--accent); color: var(--on-accent); font-family: var(--font-badge); font-size: var(--text-badge); font-weight: var(--weight-bold); letter-spacing: .3px; min-width: 18px; text-align: center; padding: 1px 6px; border-radius: var(--radius-badge); }
 .section-body { padding: var(--section-body-padding); display: flex; flex-direction: column; gap: var(--section-body-gap); }
 .sublist-title { margin: 6px 0 0; font-size: var(--text-body); color: var(--muted); font-weight: var(--weight-bold); }
 
