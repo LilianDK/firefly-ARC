@@ -4,11 +4,11 @@
 # Die Image-Tags setzt der CI-Workflow automatisch (<dienst>-sha-xxxxxxx).
 
 frontend:
-  tag: frontend-sha-ed8244d
+  tag: frontend-sha-5d16106
 profileService:
-  tag: profile-service-sha-ed8244d
+  tag: profile-service-sha-5d16106
 textExtractor:
-  tag: text-extractor-sha-ed8244d
+  tag: text-extractor-sha-5d16106
 llm:
   provider: ollama
   ollama:
@@ -21,7 +21,6 @@ ollama:
     tag: ollama-model-qwen2.5-7b
   pull:
     enabled: false
-
 # Die HTTPRoute der Plattform (firefly-httproute) zeigt auf diesen Service-Namen
 service:
   aliases:
