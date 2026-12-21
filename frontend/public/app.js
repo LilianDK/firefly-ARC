@@ -35,10 +35,11 @@ if (urlUser) store('firefly-user', urlUser);
 const userId = urlUser || store('firefly-user');
 
 // ---------- API ----------
+// Relative Pfade, damit die App auch unter einem Unterpfad wie /firefly/ läuft
 async function api(path, opts = {}) {
   const headers = { 'Content-Type': 'application/json' };
   if (userId) headers['X-User-Id'] = userId;
-  const res = await fetch(`/api${path}`, { headers, ...opts });
+  const res = await fetch(`api${path}`, { headers, ...opts });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
     const err = new Error(typeof body.detail === 'string' ? body.detail : `Fehler ${res.status}`);
@@ -201,7 +202,7 @@ async function runImport(file) {
     const form = new FormData();
     form.append('file', file);
     const headers = userId ? { 'X-User-Id': userId } : {};
-    const res = await fetch('/api/me/import', { method: 'POST', body: form, headers });
+    const res = await fetch('api/me/import', { method: 'POST', body: form, headers });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(typeof body.detail === 'string' ? body.detail : `Fehler ${res.status}`);
     const next = { de: normalize(body.de || {}), en: normalize(body.en || {}) };
