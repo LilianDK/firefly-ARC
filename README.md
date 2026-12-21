@@ -44,7 +44,7 @@ set STATIC_DIR=..\..\frontend\public   # Linux/macOS: export STATIC_DIR=../../fr
 uvicorn app.main:app --port 3000
 ```
 
-Konfiguration über Umgebungsvariablen: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR`, `CORS_ORIGINS`, `USER_HEADER`, `DEFAULT_USER_ID`, für den Import `EXTRACTOR_URL` (Standard `http://localhost:8001`), `LLM_PROVIDER`, `OLLAMA_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_TIMEOUT`, `LLM_MAX_TOKENS`, `LLM_RESPONSE_FORMAT`, `LLM_VERIFY_TLS`, für das Tracing `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`, `LANGFUSE_CAPTURE_CONTENT`. Den Text-Extraktor startet man ebenso mit `uvicorn app.main:app --port 8001` in `services/text-extractor`.
+Konfiguration über Umgebungsvariablen: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR`, `CORS_ORIGINS`, `USER_HEADER`, `DEFAULT_USER_ID`, für den Import `EXTRACTOR_URL` (Standard `http://localhost:8001`), `LLM_PROVIDER`, `OLLAMA_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_TIMEOUT`, `LLM_MAX_TOKENS`, `LLM_RESPONSE_FORMAT`, `LLM_VERIFY_TLS`, `PROOFREAD_TIMEOUT`, für das Tracing `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`, `LANGFUSE_CAPTURE_CONTENT`. Den Text-Extraktor startet man ebenso mit `uvicorn app.main:app --port 8001` in `services/text-extractor`.
 
 ## Funktionen
 
@@ -53,6 +53,7 @@ Konfiguration über Umgebungsvariablen: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR
 - **Formular** mit den Europass-Abschnitten: Persönliche Informationen (akademischer Titel, Vor-/Nachname, Position, Foto, Staatsangehörigkeit, „Über mich“), Berufserfahrung, Schul- und Berufsbildung (inkl. Abschlussarbeit), Sprachkenntnisse (GER-Raster A1–C2), Digitale Kompetenzen (Freitext), Projekte, Veröffentlichungen, Zertifikate, Konferenzen, Mitgliedschaften.
 - **Live-Vorschau** im A4-Layout; leere Abschnitte werden ausgeblendet. Mehrzeilige Beschreibungen werden zu Aufzählungen.
 - **Lebenslauf importieren (Initial Load):** Bisherigen Lebenslauf als PDF oder Word-Datei (.docx) hochladen. Der Text-Extraktor liest den Text, ein lokales LLM ordnet ihn den Feldern zu und erstellt die deutsche und die englische Fassung. Das Ergebnis erscheint im Formular und wird erst mit „Speichern“ übernommen. Kontaktdaten, Hobbys usw. werden bewusst nicht übernommen. Gescannte PDFs ohne Texterkennung und alte .doc-Dateien gehen nicht.
+- **Korrekturvorschläge beim Tippen:** Nach einer kurzen Tipp-Pause prüft das Sprachmodell aus der „KI-Verbindung“ die geänderte Zeile auf Tippfehler und Grammatik, auf Deutsch oder Englisch je nach Fassung. Vorschläge stehen unter dem Feld und lassen sich übernehmen (Strg+Z geht) oder verwerfen, von selbst wird nichts geändert. Geprüft werden mehrzeilige Felder und Felder mit `proof: true` in `schema.js`, also keine Namen, Firmen oder Orte. Abschaltbar über das Häkchen über dem Formular (gilt je Browser).
 - **Drucken / PDF** über den Browser-Druckdialog (nur der Lebenslauf wird gedruckt).
 - Speichern mit **Strg+S**; Warnung bei ungespeicherten Änderungen.
 
@@ -70,6 +71,7 @@ Der Profil-Service ermittelt den Mitarbeiter aus dem HTTP-Header `X-User-Id` (Na
 | GET | `/api/me` | Eigenes Profil (`{ownerId, de, en, createdAt, updatedAt}`), 404 solange nichts gespeichert ist |
 | PUT | `/api/me` | Eigenes Profil anlegen oder ersetzen, Body `{de: {...}, en: {...}}` |
 | POST | `/api/me/import` | Lebenslauf hochladen (multipart, Feld `file`), Antwort: Profilentwurf `{de, en}`, speichert nichts |
+| POST | `/api/proofread` | Eine Zeile prüfen, Body `{lang, text}`, Antwort `{corrections: [{start, end, original, replacement}]}`, speichert nichts |
 | GET | `/api/health` | Datenbank-Check |
 
 ## Lebenslauf-Import: welches LLM?
@@ -83,6 +85,10 @@ Standard ist ein lokales Modell über Ollama, die Daten verlassen den Rechner ni
 - `OLLAMA_MODEL`: Standard `qwen2.5:7b`. Schneller, aber ungenauer: `qwen2.5:3b`. Genauer, braucht mehr RAM: `qwen2.5:14b`. Nach einer Änderung `docker compose up -d` ausführen, `ollama-pull` lädt das neue Modell.
 - Ohne Grafikkarte dauert ein Import mit `qwen2.5:7b` je nach Rechner ein bis mehrere Minuten (zwei Durchgänge: Deutsch und Englisch). Mit NVIDIA-Grafikkarte in `docker-compose.yml` beim Dienst `ollama` den `deploy`-Block einkommentieren.
 - Läuft Ollama schon direkt unter Windows: `OLLAMA_URL=http://host.docker.internal:11434`.
+
+### Tempo der Korrekturvorschläge
+
+Je Browser läuft immer nur eine Prüfung; wer weiterschreibt, bricht die überholte Anfrage auch im LLM ab. Nach einem Fehler oder Timeout (`PROOFREAD_TIMEOUT`, Standard 90 Sekunden, im Chart `llm.proofreadTimeout`) pausiert die Prüfung eine Minute, das Formular bleibt benutzbar. Ohne Grafikkarte dauert eine Prüfung mit `qwen2.5:7b` spürbar; ein Server mit Grafikkarte oder ein kleineres Modell macht sie flüssig. Läuft gerade ein Import auf demselben Ollama, warten die Vorschläge. Die Prüfungen erscheinen nicht in Langfuse.
 
 ### Eigenes lokales LLM anschließen
 
@@ -244,6 +250,7 @@ ollama-model/Dockerfile      Image mit fertig geladenem Modell (Cluster ohne Int
 frontend/                    Oberfläche (statisch, ohne Build-Schritt) + nginx
   public/schema.js           Europass-Felder – steuert Formular und Vorschau
   public/form.js             Formular
+  public/proofread.js        Korrekturvorschläge beim Tippen
   public/preview.js          Lebenslauf-Vorschau
   public/i18n.js             Englische Beschriftungen für Formular und Lebenslauf
   public/tokens.css          Design-Tokens: Farben, Schriften, Textgrößen, Abstände (hier das Aussehen ändern)
@@ -253,6 +260,7 @@ services/profile-service/    Python-Microservice (FastAPI + PyMongo Async)
   app/db.py                  MongoDB-Anbindung
   app/llm_settings.py        KI-Verbindung: Standard aus der Umgebung, in der Oberfläche änderbar (MongoDB)
   app/cv_import.py           Lebenslauf-Import: Extraktor aufrufen, LLM-Anbindung (Ollama, OpenAI-kompatible Server), Zielschema
+  app/proofread.py           Korrekturvorschläge: LLM-Aufruf und Wortvergleich
   app/tracing.py             Langfuse-Tracing (optional)
   tests/                     API-Tests (pytest, benötigen eine laufende MongoDB)
 services/text-extractor/     Python-Microservice: Text aus PDF/.docx (POST /extract)

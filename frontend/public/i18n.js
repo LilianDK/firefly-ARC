@@ -182,9 +182,19 @@ const EN = {
   'Verstehen': 'Understanding',
   'Niveaustufen: A1 und A2: Elementare Sprachverwendung – B1 und B2: Selbständige Sprachverwendung – C1 und C2: Kompetente Sprachverwendung (Gemeinsamer Europäischer Referenzrahmen für Sprachen)':
     'Levels: A1 and A2: Basic user – B1 and B2: Independent user – C1 and C2: Proficient user (Common European Framework of Reference for Languages)',
+  // Korrekturvorschläge
+  'Korrekturvorschläge beim Tippen': 'Correction suggestions while typing',
+  'KI prüft …': 'AI is checking …',
+  'Übernehmen': 'Apply',
+  'Alle übernehmen': 'Apply all',
+  'Verwerfen': 'Dismiss',
+  'Vorschlag': 'Suggestion',
+  'Das Sprachmodell antwortet zu langsam.': 'The language model is responding too slowly.',
+  'Das Sprachmodell ist nicht erreichbar.': 'The language model is not reachable.',
+  'Zurzeit keine Vorschläge, ein neuer Versuch folgt beim Weiterschreiben.': 'No suggestions right now; it will try again as you keep typing.',
   // KI-Verbindung
   'KI-Verbindung': 'AI connection',
-  'Hier wird das Sprachmodell für den Lebenslauf-Import angeschlossen, z. B. ein lokales Ollama oder LM Studio oder ein KI-Server im internen Netz. Unterstützt wird Ollama und jede OpenAI-kompatible Schnittstelle. Die Einstellung gilt für alle Nutzer dieser Installation.': 'Connects the language model used for CV import, e.g. a local Ollama or LM Studio or an AI server on the internal network. Ollama and any OpenAI-compatible API are supported. The setting applies to all users of this installation.',
+  'Hier wird das Sprachmodell für den Lebenslauf-Import und die Korrekturvorschläge angeschlossen, z. B. ein lokales Ollama oder LM Studio oder ein KI-Server im internen Netz. Unterstützt wird Ollama und jede OpenAI-kompatible Schnittstelle. Die Einstellung gilt für alle Nutzer dieser Installation.': 'Connects the language model used for CV import and correction suggestions, e.g. a local Ollama or LM Studio or an AI server on the internal network. Ollama and any OpenAI-compatible API are supported. The setting applies to all users of this installation.',
   'Vorlage': 'Preset',
   'Eigene Adresse (OpenAI-kompatibel)': 'Custom address (OpenAI-compatible)',
   'Adresse': 'Address',

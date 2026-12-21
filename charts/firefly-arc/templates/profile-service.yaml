@@ -76,6 +76,8 @@ spec:
               value: {{ .Values.llm.openai.responseFormat | quote }}
             - name: LLM_VERIFY_TLS
               value: {{ .Values.llm.verifyTls | quote }}
+            - name: PROOFREAD_TIMEOUT
+              value: {{ .Values.llm.proofreadTimeout | quote }}
             {{- with .Values.langfuse.baseUrl }}
             - name: LANGFUSE_BASE_URL
               value: {{ . | quote }}

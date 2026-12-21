@@ -1,5 +1,7 @@
 // Europass-Lebenslauf: Abschnitte und Felder.
 // Diese Beschreibung steuert Formular und Vorschau gleichermaßen.
+// proof: true = Live-Korrekturvorschläge auch in diesem einzeiligen Feld (mehrzeilige
+// Felder haben sie immer). Nicht für Namen, Firmen, Orte und Links.
 
 export const CEFR = ['', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
@@ -37,7 +39,7 @@ export const SECTIONS = [
     fields: [
       { shared: true, key: 'photo', label: 'Foto', type: 'photo' },
       { shared: true, key: 'title', label: 'Akademischer Titel', type: 'combo', options: ACADEMIC_TITLES, half: true, placeholder: 'z. B. Dr.' },
-      { key: 'jobTitle', label: 'Position / Berufsbezeichnung', type: 'text', half: true, placeholder: 'z. B. Senior Data Scientist' },
+      { key: 'jobTitle', label: 'Position / Berufsbezeichnung', type: 'text', proof: true, half: true, placeholder: 'z. B. Senior Data Scientist' },
       { shared: true, key: 'firstName', label: 'Vorname(n)', type: 'text', half: true, required: true },
       { shared: true, key: 'lastName', label: 'Nachname(n)', type: 'text', half: true, required: true },
       { key: 'nationality', label: 'Staatsangehörigkeit(en)', type: 'tags', placeholder: 'Eingabe + Enter' },
@@ -51,7 +53,7 @@ export const SECTIONS = [
     itemLabel: 'Tätigkeit',
     summary: (it) => [it.position, it.employer].filter(Boolean).join(' – '),
     fields: [
-      { key: 'position', label: 'Beruf oder Funktion', type: 'text' },
+      { key: 'position', label: 'Beruf oder Funktion', type: 'text', proof: true },
       { key: 'employer', label: 'Arbeitgeber', type: 'text' },
       ...place,
       ...period,
@@ -65,12 +67,12 @@ export const SECTIONS = [
     itemLabel: 'Abschluss',
     summary: (it) => [it.qualification, it.organisation].filter(Boolean).join(' – '),
     fields: [
-      { key: 'qualification', label: 'Bezeichnung der erworbenen Qualifikation', type: 'text', placeholder: 'z. B. Master of Science Informatik' },
+      { key: 'qualification', label: 'Bezeichnung der erworbenen Qualifikation', type: 'text', proof: true, placeholder: 'z. B. Master of Science Informatik' },
       { key: 'organisation', label: 'Bildungs- oder Ausbildungseinrichtung', type: 'text' },
       ...place,
       ...period,
-      { key: 'fieldOfStudy', label: 'Studienfach / Fachrichtung', type: 'text' },
-      { key: 'thesis', label: 'Titel der Abschlussarbeit', type: 'text' },
+      { key: 'fieldOfStudy', label: 'Studienfach / Fachrichtung', type: 'text', proof: true },
+      { key: 'thesis', label: 'Titel der Abschlussarbeit', type: 'text', proof: true },
       { key: 'description', label: 'Hauptfächer / erworbene Kompetenzen', type: 'textarea', rows: 3 },
     ],
   },
@@ -114,8 +116,8 @@ export const SECTIONS = [
     itemLabel: 'Projekt',
     summary: (it) => it.title,
     fields: [
-      { key: 'title', label: 'Projekttitel', type: 'text' },
-      { key: 'role', label: 'Rolle', type: 'text', half: true },
+      { key: 'title', label: 'Projekttitel', type: 'text', proof: true },
+      { key: 'role', label: 'Rolle', type: 'text', proof: true, half: true },
       { key: 'link', label: 'Link', type: 'url', half: true },
       ...period,
       { key: 'description', label: 'Beschreibung', type: 'textarea', rows: 3 },
@@ -174,7 +176,7 @@ export const SECTIONS = [
     summary: (it) => it.organisation,
     fields: [
       { key: 'organisation', label: 'Organisation / Netzwerk', type: 'text', half: true },
-      { key: 'role', label: 'Funktion', type: 'text', half: true },
+      { key: 'role', label: 'Funktion', type: 'text', proof: true, half: true },
       ...period,
       { key: 'description', label: 'Beschreibung', type: 'textarea', rows: 2 },
     ],

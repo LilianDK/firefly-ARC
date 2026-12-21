@@ -1,5 +1,6 @@
 import { SECTIONS, CEFR, CEFR_LABELS } from './schema.js';
 import { t } from './i18n.js';
+import { attachProofread } from './proofread.js';
 
 // Merkt sich, welche Abschnitte/Einträge aufgeklappt sind, damit ein
 // Neuaufbau des Formulars (z. B. nach "Eintrag hinzufügen") nichts zuklappt.
@@ -210,7 +211,15 @@ function renderField(f, obj, ctx, inputsByKey) {
     input._def = f;
     inputsByKey[f.key] = input;
   }
-  return el('div', { class: cls }, label, control, f.hint ? el('small', { class: 'hint', text: t(f.hint) }) : null);
+  const hint = f.hint ? el('small', { class: 'hint', text: t(f.hint) }) : null;
+  if (f.type === 'textarea' || f.proof) {
+    // Live-Korrekturvorschläge: Zustand neben der Beschriftung, Vorschläge unter dem Feld
+    const state = el('span', { class: 'proof-state' });
+    const list = el('div', { class: 'proof-list', 'aria-live': 'polite', hidden: true });
+    attachProofread({ input, state, list, owner: obj, key: f.key });
+    return el('div', { class: cls }, el('div', { class: 'field-head' }, label, state), control, list, hint);
+  }
+  return el('div', { class: cls }, label, control, hint);
 }
 
 function renderTags(id, f, obj, set) {
