@@ -47,7 +47,7 @@
       <details id="llm-panel" class="llm-panel">
         <summary><span class="llm-title" data-i18n="KI-Verbindung">KI-Verbindung</span> <span id="llm-badge" class="llm-badge"></span></summary>
         <div class="llm-body">
-          <p class="llm-intro" data-i18n="Hier wird das Sprachmodell für den Lebenslauf-Import angeschlossen, z. B. ein lokales Ollama oder LM Studio oder ein KI-Server im internen Netz. Unterstützt wird Ollama und jede OpenAI-kompatible Schnittstelle. Die Einstellung gilt für alle Nutzer dieser Installation.">Hier wird das Sprachmodell für den Lebenslauf-Import angeschlossen, z. B. ein lokales Ollama oder LM Studio oder ein KI-Server im internen Netz. Unterstützt wird Ollama und jede OpenAI-kompatible Schnittstelle. Die Einstellung gilt für alle Nutzer dieser Installation.</p>
+          <p class="llm-intro" data-i18n="Hier wird das Sprachmodell für den Lebenslauf-Import und die Korrekturvorschläge angeschlossen, z. B. ein lokales Ollama oder LM Studio oder ein KI-Server im internen Netz. Unterstützt wird Ollama und jede OpenAI-kompatible Schnittstelle. Die Einstellung gilt für alle Nutzer dieser Installation.">Hier wird das Sprachmodell für den Lebenslauf-Import und die Korrekturvorschläge angeschlossen, z. B. ein lokales Ollama oder LM Studio oder ein KI-Server im internen Netz. Unterstützt wird Ollama und jede OpenAI-kompatible Schnittstelle. Die Einstellung gilt für alle Nutzer dieser Installation.</p>
           <div class="llm-grid">
             <label for="llm-preset" data-i18n="Vorlage">Vorlage</label>
             <select id="llm-preset">
@@ -92,6 +92,10 @@
         <button type="button" id="btn-copy-lang"></button>
       </div>
       <p class="shared-note" data-i18n="Name und Foto gelten für beide Sprachen.">Name und Foto gelten für beide Sprachen.</p>
+      <p class="proof-toggle">
+        <label class="checkbox"><input id="proof-on" type="checkbox" checked> <span data-i18n="Korrekturvorschläge beim Tippen">Korrekturvorschläge beim Tippen</span></label>
+        <span id="proof-status" class="proof-status" aria-live="polite"></span>
+      </p>
       <form id="form" class="form" autocomplete="off" onsubmit="return false"></form>
     </section>
 

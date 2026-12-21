@@ -188,6 +188,26 @@ details.section[open] > summary { color: var(--ink); }
 .field.check { justify-content: flex-end; }
 .checkbox { display: inline-flex; gap: 6px; align-items: center; font-size: var(--text-body); cursor: pointer; }
 
+/* Live-Korrekturvorschläge */
+.proof-toggle { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 10px; font-size: var(--text-note); }
+.proof-toggle .checkbox { font-size: inherit; }
+.proof-status { color: var(--muted); }
+.field-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.field-head > label { flex: 1; min-width: 0; font-size: var(--text-label); color: var(--ink); font-weight: var(--weight-bold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.proof-state { flex-shrink: 0; font-size: var(--text-hint); color: var(--muted); }
+.proof-list { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.proof-list[hidden] { display: none; }
+.proof-item { display: inline-flex; align-items: stretch; max-width: 100%; border: var(--border-width) solid var(--line); border-radius: var(--radius-button); background: var(--surface); font-size: var(--text-small); overflow: hidden; }
+.proof-item button { border: 0; border-radius: 0; background: transparent; font-size: inherit; padding: 3px 8px; }
+.proof-item button:hover { background: var(--accent-soft); }
+.proof-item button:focus-visible { outline: var(--focus-ring-width) solid var(--accent); outline-offset: calc(-1 * var(--focus-ring-width)); }
+.proof-apply { min-width: 0; text-align: left; overflow-wrap: anywhere; }
+.proof-item del { color: var(--danger); }
+.proof-item ins { color: var(--accent); font-weight: var(--weight-bold); text-decoration: none; }
+.proof-item .proof-dismiss { color: var(--muted); border-left: var(--border-width) solid var(--line); }
+:root[data-theme=dark] .proof-item ins { color: var(--highlight); }
+.proof-list .link { font-size: var(--text-small); }
+
 /* ---------- 6. Formular: Tags, Chips, Foto ---------- */
 .tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; cursor: text; padding: 5px 8px; min-height: 36px; }
 .tags input { border: 0 !important; outline: none !important; padding: 2px !important; flex: 1; min-width: 120px; width: auto !important; }

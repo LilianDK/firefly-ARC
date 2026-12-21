@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from pymongo import ReturnDocument
 from pymongo.errors import PyMongoError
 
-from . import config, cv_import, llm_settings, tracing
+from . import config, cv_import, llm_settings, proofread, tracing
 from .db import database
 
 log = logging.getLogger("profile-service")
@@ -169,6 +169,31 @@ async def import_cv(file: UploadFile, user: str = Depends(current_user)):
         span.update(output=tracing.content(draft), metadata={"characters": len(text)})
     return {**draft, "source": {"filename": file.filename, "characters": len(text)}}
 
+
+# ---------------------------------------------------------------- Korrekturvorschläge
+
+
+@app.post("/api/proofread")
+async def proofread_text(request: Request, body: Any = Body(...), _user: str = Depends(current_user)):
+    """Eine Zeile oder einen Satz prüfen: {text, lang} -> {corrections: [{start, end, original, replacement}]}.
+
+    Bricht der Browser ab, weil weitergetippt wurde, endet auch die Anfrage an das LLM.
+    Sonst rechnet ein Modell ohne Grafikkarte an längst überholten Texten weiter.
+    """
+    text = body.get("text") if isinstance(body, dict) else None
+    lang = body.get("lang") if isinstance(body, dict) else None
+    if lang not in LANGUAGES:
+        raise HTTPException(400, "„lang“ muss de oder en sein")
+    if not isinstance(text, str) or not text.strip() or len(text) > proofread.MAX_CHARS:
+        raise HTTPException(400, f"„text“ muss 1 bis {proofread.MAX_CHARS} Zeichen haben")
+    task = asyncio.create_task(proofread.proofread(text, lang, await llm_settings.current()))
+    try:
+        while not (await asyncio.wait({task}, timeout=0.5))[0]:
+            if await request.is_disconnected():
+                raise HTTPException(499, "Abgebrochen")
+        return {"corrections": task.result()}
+    finally:
+        task.cancel()
 
 
 # ---------------------------------------------------------------- KI-Verbindung

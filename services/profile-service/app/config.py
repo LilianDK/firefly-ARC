@@ -40,7 +40,9 @@ LLM_MAX_TOKENS = int(os.getenv("LLM_MAX_TOKENS", "8192"))
 LLM_RESPONSE_FORMAT = os.getenv("LLM_RESPONSE_FORMAT", "json_schema").strip().lower()
 # Zertifikat des LLM-Servers prüfen (false nur bei selbstsignierten Zertifikaten im eigenen Netz)
 LLM_VERIFY_TLS = os.getenv("LLM_VERIFY_TLS", "true").strip().lower() not in ("0", "false", "no", "nein", "off")
-# Alle Werte oben sind nur der Standard: In der Oberfläche („KI-Verbindung“) lassen sie sich
+# Live-Korrekturvorschläge: so viele Sekunden darf eine Prüfung dauern (gilt für beide Anbieter)
+PROOFREAD_TIMEOUT = float(os.getenv("PROOFREAD_TIMEOUT", "90"))
+# Alle Verbindungswerte oben sind nur der Standard: In der Oberfläche („KI-Verbindung“) lassen sie sich
 # für die ganze Installation überschreiben (gespeichert in MongoDB).
 
 SERVICE_VERSION = "0.5.0"

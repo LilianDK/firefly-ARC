@@ -39,6 +39,7 @@ services:
       LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-8192}
       LLM_RESPONSE_FORMAT: ${LLM_RESPONSE_FORMAT:-json_schema}
       LLM_VERIFY_TLS: ${LLM_VERIFY_TLS:-true}
+      PROOFREAD_TIMEOUT: ${PROOFREAD_TIMEOUT:-90}
       # Langfuse-Tracing: aktiv, sobald beide Keys gesetzt sind (siehe .env.example)
       LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
       LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}

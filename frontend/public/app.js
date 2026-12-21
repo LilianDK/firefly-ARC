@@ -3,6 +3,7 @@ import { renderForm } from './form.js';
 import { renderPreview } from './preview.js';
 import { t, setLang, getLang } from './i18n.js';
 import { initLlm } from './llm.js';
+import { initProofread } from './proofread.js';
 
 const $ = (s) => document.querySelector(s);
 const formEl = $('#form');
@@ -270,5 +271,6 @@ document.querySelectorAll('.pane-tabs .tab').forEach((tab) => {
 
 // ---------- Start ----------
 setLang(store('firefly-lang') || (navigator.language?.startsWith('de') ? 'de' : 'en'));
+initProofread(api, store);
 load();
 initLlm(api);

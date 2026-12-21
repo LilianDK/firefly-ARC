@@ -77,6 +77,8 @@ llm:
   model: ""
   # false nur bei selbstsignierten Zertifikaten im eigenen Netz
   verifyTls: true
+  # Live-Korrekturvorschläge beim Tippen: so viele Sekunden darf eine Prüfung dauern
+  proofreadTimeout: 90
   # ollama = Ollama (mitgeliefert, siehe ollama.enabled, oder vorhanden über llm.ollama.url)
   # openai = eigener LLM-Server mit OpenAI-kompatibler Schnittstelle (vLLM, llama.cpp, LocalAI …)
   provider: ollama
