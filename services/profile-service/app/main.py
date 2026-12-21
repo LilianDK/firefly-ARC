@@ -7,13 +7,14 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Any
 
+import httpx
 from fastapi import Body, Depends, FastAPI, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pymongo import ReturnDocument
 from pymongo.errors import PyMongoError
 
-from . import config, cv_import, tracing
+from . import config, cv_import, llm_settings, tracing
 from .db import database
 
 log = logging.getLogger("profile-service")
@@ -154,18 +155,75 @@ async def import_cv(file: UploadFile, user: str = Depends(current_user)):
         raise HTTPException(400, "Die Datei ist leer.")
     if len(content) > limit:
         raise HTTPException(413, f"Die Datei ist zu groß (maximal {config.MAX_UPLOAD_MB} MB).")
+    settings = await llm_settings.current()
     with tracing.trace(
         "lebenslauf-import",
         user_id=user,
-        tags=["import", config.LLM_PROVIDER],
+        tags=["import", settings.provider],
         input=tracing.content({"filename": file.filename}),
-        metadata={"bytes": len(content), "contentType": file.content_type, "llmProvider": config.LLM_PROVIDER},
+        metadata={"bytes": len(content), "contentType": file.content_type, "llmProvider": settings.provider, "llmModel": settings.model},
     ) as span:
         text = await cv_import.extract_text(file.filename or "upload", content, file.content_type)
-        log.info("Import für %s: %s Zeichen Text, LLM %s", user, len(text), config.LLM_PROVIDER)
-        draft = await cv_import.map_cv_text(text)
+        log.info("Import für %s: %s Zeichen Text, LLM %s (%s)", user, len(text), settings.provider, settings.model)
+        draft = await cv_import.map_cv_text(text, settings)
         span.update(output=tracing.content(draft), metadata={"characters": len(text)})
     return {**draft, "source": {"filename": file.filename, "characters": len(text)}}
+
+
+
+# ---------------------------------------------------------------- KI-Verbindung
+# Gilt für alle Nutzer der Installation. Der API-Schlüssel verlässt den Server nie.
+
+
+async def _llm_settings_out() -> dict:
+    settings, saved = await llm_settings.current_with_source()
+    return {**settings.public(), "source": "saved" if saved else "env", "defaults": llm_settings.defaults().public(),
+            # Adresse des Ollama aus der Installation, für die Vorlage „Ollama“
+            "ollamaUrl": config.OLLAMA_URL}
+
+
+@app.get("/api/settings/llm")
+async def get_llm_settings(_user: str = Depends(current_user)):
+    return await _llm_settings_out()
+
+
+@app.put("/api/settings/llm")
+async def save_llm_settings(body: Any = Body(...), user: str = Depends(current_user)):
+    """Speichern. Leerer apiKey = bisherigen Schlüssel behalten, clearApiKey: true = löschen."""
+    settings = await llm_settings.from_body(body)
+    await llm_settings.save(settings, user)
+    log.info("KI-Verbindung geändert von %s: %s %s (%s)", user, settings.provider, settings.base_url, settings.model)
+    return await _llm_settings_out()
+
+
+@app.delete("/api/settings/llm")
+async def reset_llm_settings(user: str = Depends(current_user)):
+    """Gespeicherte Einstellung verwerfen, wieder die Werte aus der .env verwenden."""
+    await llm_settings.reset()
+    log.info("KI-Verbindung auf .env-Werte zurückgesetzt von %s", user)
+    return await _llm_settings_out()
+
+
+@app.post("/api/settings/llm/test")
+async def test_llm_settings(body: Any = Body(...), _user: str = Depends(current_user)):
+    """Formularwerte prüfen, ohne zu speichern: Server erreichbar, Modell vorhanden?"""
+    return await llm_settings.check(await llm_settings.from_body(body))
+
+
+@app.get("/api/status")
+async def status(_user: str = Depends(current_user)):
+    """Bereitschaft für den Import: Text-Extraktor und Sprachmodell erreichbar?"""
+    settings = await llm_settings.current()
+
+    async def extractor() -> bool:
+        try:
+            async with httpx.AsyncClient(timeout=5) as c:
+                return (await c.get(f"{config.EXTRACTOR_URL.rstrip('/')}/health")).status_code < 400
+        except httpx.HTTPError:
+            return False
+
+    extractor_ok, llm = await asyncio.gather(extractor(), llm_settings.check(settings))
+    return {"extractor": extractor_ok, "llm": {**llm, "model": settings.model}, "ok": extractor_ok and llm["ok"]}
 
 
 if config.STATIC_DIR:

@@ -88,7 +88,7 @@ def test_import_reports_missing_model(monkeypatch):
     monkeypatch.setattr(config, "LLM_PROVIDER", "ollama")
     with TestClient(app) as client:
         r = client.post("/api/me/import", files={"file": ("cv.pdf", b"%PDF", "application/pdf")})
-    assert r.status_code == 503 and "noch nicht geladen" in r.json()["detail"]
+    assert r.status_code == 503 and "nicht vorhanden" in r.json()["detail"]
 
 
 def test_extractor_errors_are_passed_on(monkeypatch):
@@ -186,19 +186,19 @@ def test_openai_without_response_format_tolerates_think_and_fences(openai_server
 def test_openai_requires_model(openai_server):
     openai_server(LLM_MODEL="")
     r = _import()
-    assert r.status_code == 503 and "LLM_MODEL" in r.json()["detail"]
+    assert r.status_code == 503 and "Kein Modell" in r.json()["detail"]
 
 
 def test_openai_unknown_model(openai_server):
     openai_server(status=404)
     r = _import()
-    assert r.status_code == 503 and "LLM_MODEL" in r.json()["detail"]
+    assert r.status_code == 503 and "qwen2.5-7b-instruct" in r.json()["detail"]
 
 
 def test_openai_schema_not_supported_hint(openai_server):
     openai_server(status=400)
     r = _import()
-    assert r.status_code == 502 and "LLM_RESPONSE_FORMAT=json_object" in r.json()["detail"]
+    assert r.status_code == 502 and "JSON-Modus" in r.json()["detail"]
 
 
 def test_openai_server_unreachable(monkeypatch):
@@ -211,7 +211,7 @@ def test_openai_server_unreachable(monkeypatch):
     monkeypatch.setattr(config, "LLM_PROVIDER", "openai")
     monkeypatch.setattr(config, "LLM_MODEL", "m")
     r = _import()
-    assert r.status_code == 502 and "LLM_BASE_URL" in r.json()["detail"]
+    assert r.status_code == 502 and "Adresse" in r.json()["detail"]
 
 
 def test_unknown_provider_is_rejected(monkeypatch):

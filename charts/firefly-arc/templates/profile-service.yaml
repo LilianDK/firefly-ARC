@@ -49,29 +49,33 @@ spec:
               value: {{ .Values.auth.userHeader | quote }}
             - name: DEFAULT_USER_ID
               value: {{ .Values.auth.defaultUserId | quote }}
+            # Standardwerte der KI-Verbindung; in der Oberfläche änderbar (gespeichert in MongoDB)
             - name: LLM_PROVIDER
-              value: {{ .Values.llm.provider | quote }}
-            {{- if eq .Values.llm.provider "ollama" }}
+              value: {{ include "firefly-arc.llmProvider" . | quote }}
+            {{- if or .Values.ollama.enabled .Values.llm.ollama.url }}
             - name: OLLAMA_URL
               value: {{ include "firefly-arc.ollamaUrl" . | quote }}
+            {{- end }}
             - name: OLLAMA_MODEL
               value: {{ .Values.llm.ollama.model | quote }}
             - name: OLLAMA_NUM_CTX
               value: {{ .Values.llm.ollama.numCtx | quote }}
             - name: OLLAMA_TIMEOUT
               value: {{ .Values.llm.ollama.timeout | quote }}
-            {{- else }}
+            {{- with include "firefly-arc.llmBaseUrl" . }}
             - name: LLM_BASE_URL
-              value: {{ .Values.llm.openai.baseUrl | quote }}
+              value: {{ . | quote }}
+            {{- end }}
             - name: LLM_MODEL
-              value: {{ .Values.llm.openai.model | quote }}
+              value: {{ include "firefly-arc.llmModel" . | quote }}
             - name: LLM_TIMEOUT
               value: {{ .Values.llm.openai.timeout | quote }}
             - name: LLM_MAX_TOKENS
               value: {{ .Values.llm.openai.maxTokens | quote }}
             - name: LLM_RESPONSE_FORMAT
               value: {{ .Values.llm.openai.responseFormat | quote }}
-            {{- end }}
+            - name: LLM_VERIFY_TLS
+              value: {{ .Values.llm.verifyTls | quote }}
             {{- with .Values.langfuse.baseUrl }}
             - name: LANGFUSE_BASE_URL
               value: {{ . | quote }}

@@ -1,13 +1,13 @@
 {{- /* Klare Fehlermeldung bei unvollständigen Werten, bevor Argo CD synct */ -}}
-{{- $p := .Values.llm.provider -}}
+{{- $p := include "firefly-arc.llmProvider" . -}}
 {{- if not (has $p (list "ollama" "openai")) -}}
 {{- fail (printf "llm.provider: 'ollama' oder 'openai', nicht '%s'" $p) -}}
 {{- end -}}
 {{- if and (eq $p "ollama") (not .Values.ollama.enabled) (not .Values.llm.ollama.url) -}}
 {{- fail "llm.provider=ollama: ollama.enabled=true oder llm.ollama.url setzen" -}}
 {{- end -}}
-{{- if and (eq $p "openai") (not .Values.llm.openai.baseUrl) -}}
-{{- fail "llm.provider=openai: llm.openai.baseUrl ist Pflicht" -}}
+{{- if and (eq $p "openai") (not (include "firefly-arc.llmBaseUrl" .)) -}}
+{{- fail "llm.provider=openai: llm.baseUrl (oder llm.openai.baseUrl) ist Pflicht" -}}
 {{- end -}}
 {{- if and .Values.httpRoute.enabled (not .Values.httpRoute.parentRefs) -}}
 {{- fail "httpRoute.enabled: httpRoute.parentRefs ist Pflicht" -}}
