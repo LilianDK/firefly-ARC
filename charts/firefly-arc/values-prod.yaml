@@ -4,16 +4,15 @@
 # Die Image-Tags setzt der CI-Workflow automatisch (<dienst>-sha-xxxxxxx).
 
 frontend:
-  tag: frontend-sha-75a8d1b
+  tag: frontend-sha-ed8244d
 profileService:
-  tag: profile-service-sha-75a8d1b
+  tag: profile-service-sha-ed8244d
 textExtractor:
-  tag: text-extractor-sha-75a8d1b
+  tag: text-extractor-sha-ed8244d
 llm:
   provider: ollama
   ollama:
     model: qwen2.5:7b
-
 # Kein Internet im Cluster: Modell kommt aus dem Modell-Image, kein Download-Job.
 # Mit Registry-Spiegel: global.imageRegistry setzen.
 ollama:
