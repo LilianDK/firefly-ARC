@@ -44,7 +44,7 @@ set STATIC_DIR=..\..\frontend\public   # Linux/macOS: export STATIC_DIR=../../fr
 uvicorn app.main:app --port 3000
 ```
 
-Konfiguration über Umgebungsvariablen: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR`, `CORS_ORIGINS`, `USER_HEADER`, `DEFAULT_USER_ID`, für den Import `EXTRACTOR_URL` (Standard `http://localhost:8001`), `LLM_PROVIDER`, `OLLAMA_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_TIMEOUT`, `LLM_MAX_TOKENS`, `LLM_RESPONSE_FORMAT`, für das Tracing `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`, `LANGFUSE_CAPTURE_CONTENT`. Den Text-Extraktor startet man ebenso mit `uvicorn app.main:app --port 8001` in `services/text-extractor`.
+Konfiguration über Umgebungsvariablen: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR`, `CORS_ORIGINS`, `USER_HEADER`, `DEFAULT_USER_ID`, für den Import `EXTRACTOR_URL` (Standard `http://localhost:8001`), `LLM_PROVIDER`, `OLLAMA_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_TIMEOUT`, `LLM_MAX_TOKENS`, `LLM_RESPONSE_FORMAT`, `LLM_VERIFY_TLS`, für das Tracing `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`, `LANGFUSE_CAPTURE_CONTENT`. Den Text-Extraktor startet man ebenso mit `uvicorn app.main:app --port 8001` in `services/text-extractor`.
 
 ## Funktionen
 
@@ -73,6 +73,10 @@ Der Profil-Service ermittelt den Mitarbeiter aus dem HTTP-Header `X-User-Id` (Na
 | GET | `/api/health` | Datenbank-Check |
 
 ## Lebenslauf-Import: welches LLM?
+
+**In der Oberfläche einstellbar:** Über das Feld „KI-Verbindung“ (oberhalb des Formulars) lässt sich das Sprachmodell ohne Neustart wechseln: Vorlage (Ollama, LM Studio oder eigene OpenAI-kompatible Adresse), Adresse, Modell, API-Schlüssel, „JSON-Modus“ und „Zertifikat prüfen“. „Verbindung testen“ fragt die Modellliste des Servers ab, „Speichern“ legt die Einstellung in MongoDB ab (Sammlung `settings`). Sie gilt für alle Nutzer der Installation. Der API-Schlüssel bleibt auf dem Server und wird nie an die Oberfläche zurückgegeben (leer lassen = behalten). „Werte aus .env verwenden“ verwirft die gespeicherte Einstellung. Darüber zeigt eine Statuszeile, ob Text-Extraktor und LLM erreichbar sind. Die Umgebungsvariablen unten (bzw. die Helm-Values) sind nur der Standard.
+
+API: `GET/PUT/DELETE /api/settings/llm`, `POST /api/settings/llm/test`, `GET /api/status`.
 
 Standard ist ein lokales Modell über Ollama, die Daten verlassen den Rechner nicht. Einstellungen in `.env` (siehe `.env.example`):
 
@@ -107,6 +111,7 @@ Weitere Einstellungen:
 - `LLM_API_KEY`: nur, falls der Server einen Schlüssel verlangt (wird als `Authorization: Bearer …` gesendet).
 - `LLM_RESPONSE_FORMAT`: Standard `json_schema`, das Modell muss dann genau das Profil-Schema liefern. Meldet der Server einen Fehler, weil er kein JSON-Schema kennt, `json_object` oder `none` setzen; das Schema steht dann im Prompt.
 - `LLM_TIMEOUT` (Sekunden je Sprachdurchgang, Standard 600) und `LLM_MAX_TOKENS` (Standard 8192).
+- `LLM_VERIFY_TLS`: Standard `true`; `false` nur bei selbstsignierten Zertifikaten im eigenen Netz.
 - Wie bei Ollama läuft der Import in zwei Durchgängen (Deutsch und Englisch). Modelle mit Denkphase (`<think>…</think>`) werden unterstützt, der Denkteil wird verworfen.
 - Wer das mitgelieferte Ollama dann nicht braucht, startet ohne Ollama und ohne Modell-Download: `docker compose up -d --scale ollama=0 --scale ollama-pull=0`.
 
@@ -183,6 +188,8 @@ ollama:
   enabled: false
 ```
 
+Kurzform, auch als Parameter in Argo CD: `llm.baseUrl` (z. B. `https://ai-models.intern/api/v1`) und `llm.model` setzen; damit gilt automatisch `provider: openai`. Bei selbstsignierten Zertifikaten `llm.verifyTls: false`, ein API-Schlüssel kommt als `LLM_API_KEY` ins Secret. Alternativ alles in der Oberfläche unter „KI-Verbindung“ eintragen, dann braucht es keine Values.
+
 Der frühere Download-Job (`ollama.pull.enabled`) ist standardmäßig aus; er braucht Internet.
 
 **Registry:** Alle Images (firefly-arc, Ollama, Modell-Image, MongoDB) kommen aus `global.imageRegistry`, falls gesetzt (z. B. ein Harbor-Spiegel im eigenen Netz), sonst von Docker Hub. Zugangsdaten über `imagePullSecrets`.
@@ -244,6 +251,7 @@ frontend/                    Oberfläche (statisch, ohne Build-Schritt) + nginx
 services/profile-service/    Python-Microservice (FastAPI + PyMongo Async)
   app/main.py                REST-Endpunkte
   app/db.py                  MongoDB-Anbindung
+  app/llm_settings.py        KI-Verbindung: Standard aus der Umgebung, in der Oberfläche änderbar (MongoDB)
   app/cv_import.py           Lebenslauf-Import: Extraktor aufrufen, LLM-Anbindung (Ollama, OpenAI-kompatible Server), Zielschema
   app/tracing.py             Langfuse-Tracing (optional)
   tests/                     API-Tests (pytest, benötigen eine laufende MongoDB)

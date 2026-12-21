@@ -16,7 +16,8 @@ from typing import Any
 import httpx
 from fastapi import HTTPException
 
-from . import config, tracing
+from . import config, llm_settings, tracing
+from .llm_settings import LlmSettings
 
 log = logging.getLogger("profile-service.import")
 
@@ -220,38 +221,39 @@ def _single_language_prompt(lang: str) -> str:
     )
 
 
-async def _ollama_cv(client: httpx.AsyncClient, text: str, lang: str) -> dict:
+async def _ollama_cv(client: httpx.AsyncClient, s: LlmSettings, text: str, lang: str) -> dict:
     with tracing.observation(
         f"llm-zuordnung-{lang}",
         as_type="generation",
-        model=config.OLLAMA_MODEL,
+        model=s.model,
         model_parameters={"temperature": 0, "num_ctx": config.OLLAMA_NUM_CTX},
-        metadata={"provider": "ollama", "language": lang},
+        metadata={"provider": "ollama", "baseUrl": s.base_url, "language": lang},
     ) as generation:
-        return await _ollama_request(client, text, lang, generation)
+        return await _ollama_request(client, s, text, lang, generation)
 
 
-async def _ollama_request(client: httpx.AsyncClient, text: str, lang: str, generation: Any) -> dict:
-    payload = {
-        "model": config.OLLAMA_MODEL,
+async def _ollama_request(client: httpx.AsyncClient, s: LlmSettings, text: str, lang: str, generation: Any) -> dict:
+    payload: dict = {
+        "model": s.model,
         "stream": False,
-        "format": CV_SCHEMA,
         "options": {"temperature": 0, "num_ctx": config.OLLAMA_NUM_CTX},
         "messages": [
             {"role": "system", "content": _single_language_prompt(lang)},
             {"role": "user", "content": f"<lebenslauf>\n{text}\n</lebenslauf>"},
         ],
     }
+    if s.json_mode:
+        payload["format"] = CV_SCHEMA
     generation.update(input=tracing.content(payload["messages"]))
     try:
-        resp = await client.post(f"{config.OLLAMA_URL.rstrip('/')}/api/chat", json=payload)
+        resp = await client.post(f"{s.base_url.rstrip('/')}/api/chat", json=payload, headers=llm_settings.headers(s))
     except httpx.TimeoutException:
         raise HTTPException(504, "Das lokale Modell hat zu lange gebraucht. Bitte erneut versuchen oder OLLAMA_TIMEOUT erhöhen.")
     except httpx.HTTPError as exc:
         log.error("Ollama nicht erreichbar: %s", exc)
-        raise HTTPException(502, "Das lokale Modell (Ollama) ist nicht erreichbar.")
+        raise HTTPException(502, "Das lokale Modell (Ollama) ist nicht erreichbar. Bitte die KI-Verbindung prüfen.")
     if resp.status_code == 404:
-        raise HTTPException(503, f"Das Modell „{config.OLLAMA_MODEL}“ ist noch nicht geladen. Bitte warten, bis der Download fertig ist (docker compose logs ollama-pull).")
+        raise HTTPException(503, f"Das Modell „{s.model}“ ist auf dem Ollama-Server nicht vorhanden. Bitte warten, bis der Download fertig ist, oder in der KI-Verbindung ein vorhandenes Modell wählen.")
     if resp.status_code >= 400:
         log.error("Ollama-Fehler %s: %.300s", resp.status_code, resp.text)
         raise HTTPException(502, "Das lokale Modell hat einen Fehler gemeldet.")
@@ -273,11 +275,11 @@ async def _ollama_request(client: httpx.AsyncClient, text: str, lang: str, gener
     return data
 
 
-async def _map_with_ollama(text: str) -> dict:
+async def _map_with_ollama(s: LlmSettings, text: str) -> dict:
     # Kleine lokale Modelle arbeiten zuverlässiger mit einer Sprache pro Durchgang
-    async with httpx.AsyncClient(timeout=config.OLLAMA_TIMEOUT) as client:
-        de = await _ollama_cv(client, text, "de")
-        en = await _ollama_cv(client, text, "en")
+    async with llm_settings.client(s, config.OLLAMA_TIMEOUT) as client:
+        de = await _ollama_cv(client, s, text, "de")
+        en = await _ollama_cv(client, s, text, "en")
     return {"de": de, "en": en}
 
 
@@ -300,8 +302,8 @@ def _parse_json_answer(content: str) -> Any:
         raise
 
 
-def _response_format() -> dict | None:
-    mode = config.LLM_RESPONSE_FORMAT
+def _response_format(s: LlmSettings) -> dict | None:
+    mode = s.response_format
     if mode == "json_schema":
         return {"type": "json_schema", "json_schema": {"name": "lebenslauf", "strict": True, "schema": CV_SCHEMA}}
     if mode == "json_object":
@@ -309,28 +311,24 @@ def _response_format() -> dict | None:
     return None
 
 
-def _openai_headers() -> dict:
-    return {"Authorization": f"Bearer {config.LLM_API_KEY}"} if config.LLM_API_KEY else {}
-
-
-async def _openai_cv(client: httpx.AsyncClient, text: str, lang: str) -> dict:
+async def _openai_cv(client: httpx.AsyncClient, s: LlmSettings, text: str, lang: str) -> dict:
     with tracing.observation(
         f"llm-zuordnung-{lang}",
         as_type="generation",
-        model=config.LLM_MODEL,
-        model_parameters={"temperature": 0, "max_tokens": config.LLM_MAX_TOKENS, "response_format": config.LLM_RESPONSE_FORMAT},
-        metadata={"provider": "openai", "baseUrl": config.LLM_BASE_URL, "language": lang},
+        model=s.model,
+        model_parameters={"temperature": 0, "max_tokens": config.LLM_MAX_TOKENS, "response_format": s.response_format},
+        metadata={"provider": "openai", "baseUrl": s.base_url, "language": lang},
     ) as generation:
-        return await _openai_request(client, text, lang, generation)
+        return await _openai_request(client, s, text, lang, generation)
 
 
-async def _openai_request(client: httpx.AsyncClient, text: str, lang: str, generation: Any) -> dict:
+async def _openai_request(client: httpx.AsyncClient, s: LlmSettings, text: str, lang: str, generation: Any) -> dict:
     system = _single_language_prompt(lang)
-    if config.LLM_RESPONSE_FORMAT != "json_schema":
+    if s.response_format != "json_schema":
         # ohne Schema-Zwang bekommt das Modell das Schema als Text
         system += "\n\nDas JSON folgt genau diesem JSON-Schema:\n" + json.dumps(CV_SCHEMA, ensure_ascii=False)
     payload: dict = {
-        "model": config.LLM_MODEL,
+        "model": s.model,
         "temperature": 0,
         "max_tokens": config.LLM_MAX_TOKENS,
         "stream": False,
@@ -339,26 +337,26 @@ async def _openai_request(client: httpx.AsyncClient, text: str, lang: str, gener
             {"role": "user", "content": f"<lebenslauf>\n{text}\n</lebenslauf>"},
         ],
     }
-    response_format = _response_format()
+    response_format = _response_format(s)
     if response_format:
         payload["response_format"] = response_format
     generation.update(input=tracing.content(payload["messages"]))
-    url = f"{config.LLM_BASE_URL.rstrip('/')}/chat/completions"
+    url = f"{s.base_url.rstrip('/')}/chat/completions"
     try:
-        resp = await client.post(url, json=payload, headers=_openai_headers())
+        resp = await client.post(url, json=payload, headers=llm_settings.headers(s))
     except httpx.TimeoutException:
         raise HTTPException(504, "Das lokale Modell hat zu lange gebraucht. Bitte erneut versuchen oder LLM_TIMEOUT erhöhen.")
     except httpx.HTTPError as exc:
         log.error("LLM-Server %s nicht erreichbar: %s", url, exc)
-        raise HTTPException(502, "Der LLM-Server ist nicht erreichbar. Bitte LLM_BASE_URL prüfen und ob der Server läuft.")
+        raise HTTPException(502, "Der LLM-Server ist nicht erreichbar. Bitte die Adresse in der KI-Verbindung prüfen und ob der Server läuft.")
     if resp.status_code in (401, 403):
-        raise HTTPException(503, "Der LLM-Server lehnt den Zugriff ab. Bitte LLM_API_KEY prüfen.")
+        raise HTTPException(503, "Der LLM-Server lehnt den Zugriff ab. Bitte den API-Schlüssel in der KI-Verbindung prüfen.")
     if resp.status_code == 404:
         log.error("LLM-Server 404 für %s: %.300s", url, resp.text)
-        raise HTTPException(503, f"Der LLM-Server kennt das Modell „{config.LLM_MODEL}“ oder den Pfad /chat/completions nicht. Bitte LLM_MODEL und LLM_BASE_URL (mit /v1) prüfen.")
+        raise HTTPException(503, f"Der LLM-Server kennt das Modell „{s.model}“ oder den Pfad /chat/completions nicht. Bitte Modell und Adresse (mit /v1) in der KI-Verbindung prüfen.")
     if resp.status_code >= 400:
         log.error("LLM-Server-Fehler %s: %.300s", resp.status_code, resp.text)
-        hint = " Falls der Server kein JSON-Schema unterstützt: LLM_RESPONSE_FORMAT=json_object setzen." if resp.status_code in (400, 422) and response_format else ""
+        hint = " Falls der Server kein response_format kennt: in der KI-Verbindung „JSON-Modus“ abschalten." if resp.status_code in (400, 422) and response_format else ""
         raise HTTPException(502, "Der LLM-Server hat einen Fehler gemeldet." + hint)
     try:
         body = resp.json()
@@ -369,7 +367,7 @@ async def _openai_request(client: httpx.AsyncClient, text: str, lang: str, gener
     usage_raw = body.get("usage") or {}
     usage = {k: usage_raw[src] for k, src in (("input", "prompt_tokens"), ("output", "completion_tokens")) if isinstance(usage_raw.get(src), int)}
     generation.update(
-        model=body.get("model") or config.LLM_MODEL,
+        model=body.get("model") or s.model,
         output=tracing.content(content),
         usage_details=usage or None,
         metadata={"finishReason": choice.get("finish_reason")},
@@ -386,13 +384,13 @@ async def _openai_request(client: httpx.AsyncClient, text: str, lang: str, gener
     return data
 
 
-async def _map_with_openai(text: str) -> dict:
-    if not config.LLM_MODEL:
-        raise HTTPException(503, "Kein Modell konfiguriert: Bitte LLM_MODEL in der .env-Datei setzen (Name des Modells auf dem LLM-Server) und den Profil-Service neu starten.")
+async def _map_with_openai(s: LlmSettings, text: str) -> dict:
+    if not s.model:
+        raise HTTPException(503, "Kein Modell konfiguriert: Bitte in der KI-Verbindung ein Modell eintragen (oder LLM_MODEL in der .env-Datei setzen).")
     # wie bei Ollama: eine Sprache pro Durchgang
-    async with httpx.AsyncClient(timeout=config.LLM_TIMEOUT) as client:
-        de = await _openai_cv(client, text, "de")
-        en = await _openai_cv(client, text, "en")
+    async with llm_settings.client(s, config.LLM_TIMEOUT) as client:
+        de = await _openai_cv(client, s, text, "de")
+        en = await _openai_cv(client, s, text, "en")
     return {"de": de, "en": en}
 
 
@@ -403,11 +401,12 @@ PROVIDERS = {
 }
 
 
-async def map_cv_text(text: str) -> dict:
-    provider = PROVIDERS.get(config.LLM_PROVIDER)
+async def map_cv_text(text: str, settings: LlmSettings | None = None) -> dict:
+    s = settings or await llm_settings.current()
+    provider = PROVIDERS.get(s.provider)
     if provider is None:
-        raise HTTPException(503, f"Unbekannter LLM_PROVIDER „{config.LLM_PROVIDER}“.")
-    raw = await provider(text)
+        raise HTTPException(503, f"Unbekannter LLM_PROVIDER „{s.provider}“.")
+    raw = await provider(s, text)
     with tracing.observation("nachbearbeitung") as span:
         result = normalize(raw)
         span.update(output=tracing.content(result))

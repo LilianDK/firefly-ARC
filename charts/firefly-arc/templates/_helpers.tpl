@@ -48,6 +48,20 @@ imagePullSecrets:
 {{- end }}
 {{- end -}}
 
+{{/* LLM: llm.baseUrl (Kurzform, z. B. als Argo-CD-Parameter) schaltet auf einen
+OpenAI-kompatiblen Server um und hat Vorrang vor llm.openai.baseUrl */}}
+{{- define "firefly-arc.llmProvider" -}}
+{{- if .Values.llm.baseUrl -}}openai{{- else -}}{{ .Values.llm.provider }}{{- end -}}
+{{- end -}}
+
+{{- define "firefly-arc.llmBaseUrl" -}}
+{{- .Values.llm.baseUrl | default .Values.llm.openai.baseUrl -}}
+{{- end -}}
+
+{{- define "firefly-arc.llmModel" -}}
+{{- .Values.llm.model | default .Values.llm.openai.model -}}
+{{- end -}}
+
 {{- define "firefly-arc.ollamaUrl" -}}
 {{- if .Values.llm.ollama.url -}}
 {{- .Values.llm.ollama.url -}}
