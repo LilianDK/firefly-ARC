@@ -10,7 +10,7 @@ Mitarbeiterprofile im **Europass-Format** pflegen: links das Formular mit allen 
 | `profile-service` | Python 3.13, FastAPI | 8010 | REST-Microservice für Mitarbeiterprofile, API-Doku unter <http://localhost:8010/docs> |
 | `text-extractor` | Python 3.13, FastAPI, pypdf, python-docx | intern | Liest den Text aus PDF- und Word-Dateien (.docx) |
 | `ollama` | Ollama | intern | Lokales LLM (Standard `qwen2.5:7b`), ordnet beim Import den Text den Feldern zu |
-| `ollama-pull` | Ollama | – | Lädt beim ersten Start das Modell herunter und beendet sich dann |
+| `ollama-pull` | Ollama | – | Lädt beim ersten Start das Modell herunter und beendet sich dann (nur lokal mit Docker Compose; im Cluster siehe „LLM (lokal, ohne Internet)“) |
 | `mongo` | MongoDB Community 4.4 | 27018 | Datenbank `firefly_arc`, Collection `profiles` |
 | `langfuse-*` | Langfuse 4 (optional, Profil `langfuse`) | 3100 | Tracing der LLM-Aufrufe beim Import |
 
@@ -143,7 +143,7 @@ Für den Betrieb im Cluster gibt es den Helm-Chart [`charts/firefly-arc`](charts
  Argo CD synct charts/firefly-arc + values-prod.yaml ──▶ Namespace firefly-arc:
    HTTPRoute/ListenerSet (Plattform) ─▶ frontend (nginx) ─▶ profile-service ─▶ text-extractor
                                                                   ├─▶ mongodb (StatefulSet + Volume)
-                                                                  └─▶ ollama (Deployment + Volume, Job lädt das Modell)
+                                                                  └─▶ ollama (Deployment + Volume, Modell aus dem Modell-Image)
 ```
 
 **Einrichtung in Argo CD (UI):** *+ New App*
@@ -167,7 +167,11 @@ Für den Betrieb im Cluster gibt es den Helm-Chart [`charts/firefly-arc`](charts
 
 **Im App-Portal einbinden:** Dort steht firefly-ARC schon in `charts/app-portal/values-prod.yaml` (Bereich ARC). Sobald die Adresse feststeht, nur `url` der Kachel `firefly` darauf ändern.
 
-**LLM:** Standard ist das mitgelieferte Ollama mit `qwen2.5:7b` (Volume 20 Gi, ohne Grafikkarte langsam; GPU über `ollama.resources.limits` und `ollama.nodeSelector`/`tolerations`). Ein Job lädt das Modell nach jedem Sync. Ein vorhandener LLM-Server im eigenen Netz geht so:
+**LLM (lokal, ohne Internet):** Der Cluster braucht keinen Internetzugang. Standard ist das mitgelieferte Ollama mit `qwen2.5:7b` (Volume 20 Gi, ohne Grafikkarte langsam; GPU über `ollama.resources.limits` und `ollama.nodeSelector`/`tolerations`). Das Modell kommt auf einem dieser Wege ins Volume, ohne Download aus dem Cluster:
+
+1. **Modell-Image (Standard in `values-prod.yaml`):** Der Workflow [`ollama-model.yml`](.github/workflows/ollama-model.yml) baut auf GitHub ein Image mit fertig geladenem Modell (`schiggyldk/firefly-arc:ollama-model-qwen2.5-7b`, ca. 5 GB). Ein Init-Container kopiert es beim Start ins Volume. Anderes Modell: Workflow unter *Actions → Ollama-Modell-Image → Run workflow* mit dem Modellnamen starten, dann `llm.ollama.model` und `ollama.modelImage.tag` anpassen.
+2. **Vorbefülltes Volume:** `ollama.persistence.existingClaim` auf ein PVC setzen, in dem das Ollama-Modellverzeichnis (`blobs/`, `manifests/`) schon liegt, `ollama.modelImage.enabled: false`.
+3. **Vorhandener LLM-Server im eigenen Netz** (Ollama über `llm.ollama.url` oder OpenAI-kompatibel wie vLLM):
 
 ```yaml
 llm:
@@ -178,6 +182,10 @@ llm:
 ollama:
   enabled: false
 ```
+
+Der frühere Download-Job (`ollama.pull.enabled`) ist standardmäßig aus; er braucht Internet.
+
+**Registry:** Alle Images (firefly-arc, Ollama, Modell-Image, MongoDB) kommen aus `global.imageRegistry`, falls gesetzt (z. B. ein Harbor-Spiegel im eigenen Netz), sonst von Docker Hub. Zugangsdaten über `imagePullSecrets`.
 
 Es werden nur lokal bzw. im eigenen Netz betriebene Modelle eingetragen, keine Public-Cloud-Dienste.
 
@@ -225,6 +233,7 @@ Ohne `--profile langfuse` startet Langfuse nicht mit; der Profil-Service versuch
 docker-compose.yml
 charts/firefly-arc/          Helm-Chart für Argo CD (values-prod.yaml = Cluster-Werte)
 argocd/application.yaml      Argo-CD-Application als Referenz
+ollama-model/Dockerfile      Image mit fertig geladenem Modell (Cluster ohne Internet)
 frontend/                    Oberfläche (statisch, ohne Build-Schritt) + nginx
   public/schema.js           Europass-Felder – steuert Formular und Vorschau
   public/form.js             Formular

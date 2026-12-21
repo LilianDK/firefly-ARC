@@ -12,3 +12,6 @@
 {{- if and .Values.httpRoute.enabled (not .Values.httpRoute.parentRefs) -}}
 {{- fail "httpRoute.enabled: httpRoute.parentRefs ist Pflicht" -}}
 {{- end -}}
+{{- if and .Values.ollama.enabled .Values.ollama.modelImage.enabled (not .Values.ollama.modelImage.tag) -}}
+{{- fail "ollama.modelImage.enabled: ollama.modelImage.tag ist Pflicht" -}}
+{{- end -}}

@@ -23,10 +23,29 @@ app.kubernetes.io/managed-by: {{ $.Release.Service }}
 helm.sh/chart: {{ printf "%s-%s" $.Chart.Name $.Chart.Version }}
 {{- end -}}
 
-{{/* Aufruf: include "firefly-arc.image" (list . .Values.frontend.tag) */}}
+{{/* Image mit optionaler eigener Registry davor.
+Aufruf: include "firefly-arc.imageRef" (list . "ollama/ollama" "0.6.8") */}}
+{{- define "firefly-arc.imageRef" -}}
+{{- $ := index . 0 -}}
+{{- $ref := printf "%s:%s" (index . 1) (toString (index . 2)) -}}
+{{- with $.Values.global.imageRegistry -}}
+{{- printf "%s/%s" (trimSuffix "/" .) $ref -}}
+{{- else -}}
+{{- $ref -}}
+{{- end -}}
+{{- end -}}
+
+{{/* Eigene Images. Aufruf: include "firefly-arc.image" (list . .Values.frontend.tag) */}}
 {{- define "firefly-arc.image" -}}
 {{- $ := index . 0 -}}
-{{- printf "%s:%s" $.Values.image.repository (toString (index . 1)) -}}
+{{- include "firefly-arc.imageRef" (list $ $.Values.image.repository (index . 1)) -}}
+{{- end -}}
+
+{{- define "firefly-arc.imagePullSecrets" -}}
+{{- with .Values.imagePullSecrets }}
+imagePullSecrets:
+  {{- toYaml . | nindent 2 }}
+{{- end }}
 {{- end -}}
 
 {{- define "firefly-arc.ollamaUrl" -}}

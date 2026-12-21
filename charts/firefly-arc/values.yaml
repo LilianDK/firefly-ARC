@@ -1,10 +1,19 @@
 # Standardwerte. Im Cluster werden sie durch values-prod.yaml überschrieben.
 
+global:
+  # Eigene Registry bzw. Spiegel (z. B. Harbor), wird vor ALLE Images gesetzt:
+  # firefly-arc, Ollama, Modell-Image und MongoDB. Leer = Docker Hub.
+  # Beispiel: harbor.intern.example/dockerhub -> harbor.intern.example/dockerhub/ollama/ollama:0.6.8
+  # Offizielle Docker-Hub-Images brauchen bei manchen Spiegeln das Präfix library/
+  # (dann mongodb.image.repository: library/mongo).
+  imageRegistry: ""
+
 # Ein Docker-Hub-Repository, je Dienst ein Tag (siehe README, „Docker-Images“)
 image:
   repository: schiggyldk/firefly-arc
   pullPolicy: IfNotPresent
 
+# Gilt für alle Pods (auch Ollama und MongoDB), z. B. [{name: registry-zugang}]
 imagePullSecrets: []
 
 # Oberfläche (nginx): liefert die Seite aus und leitet /api an den Profil-Service weiter
@@ -76,14 +85,28 @@ llm:
     # json_schema, json_object oder none
     responseFormat: json_schema
 
-# Mitgeliefertes Ollama. Ein Job lädt nach jedem Sync das Modell (llm.ollama.model),
-# beim ersten Mal einige GB. Ohne Grafikkarte dauert ein Import mehrere Minuten.
+# Mitgeliefertes Ollama, läuft komplett im Cluster. Ohne Grafikkarte dauert ein Import
+# mehrere Minuten. Das Modell (llm.ollama.model) kommt OHNE Internet ins Volume:
+# über das Modell-Image (modelImage) oder ein vorbefülltes Volume (persistence.existingClaim).
 ollama:
   enabled: true
   image:
     repository: ollama/ollama
     tag: 0.6.8
+  # Image mit fertig geladenem Modell (baut .github/workflows/ollama-model.yml aus
+  # ollama-model/Dockerfile). Ein Init-Container kopiert path ins Volume.
+  modelImage:
+    enabled: false
+    repository: schiggyldk/firefly-arc
+    tag: ollama-model-qwen2.5-7b
+    path: /models
+  # Lädt das Modell per Job aus dem Internet (registry.ollama.ai). Nur mit Internetzugang!
+  pull:
+    enabled: false
   persistence:
+    enabled: true
+    # Vorhandenes PVC, in dem die Modelle schon liegen (Ollama-Verzeichnis mit blobs/ und manifests/)
+    existingClaim: ""
     size: 20Gi
     storageClass: ""
   resources:
