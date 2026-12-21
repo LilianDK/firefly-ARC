@@ -11,7 +11,7 @@ Mitarbeiterprofile im **Europass-Format** pflegen: links das Formular mit allen 
 | `text-extractor` | Python 3.13, FastAPI, pypdf, python-docx | intern | Liest den Text aus PDF- und Word-Dateien (.docx) |
 | `ollama` | Ollama | intern | Lokales LLM (Standard `qwen2.5:7b`), ordnet beim Import den Text den Feldern zu |
 | `ollama-pull` | Ollama | – | Lädt beim ersten Start das Modell herunter und beendet sich dann |
-| `mongo` | MongoDB Community 8 | 27018 | Datenbank `firefly_arc`, Collection `profiles` |
+| `mongo` | MongoDB Community 4.4 | 27018 | Datenbank `firefly_arc`, Collection `profiles` |
 | `langfuse-*` | Langfuse 4 (optional, Profil `langfuse`) | 3100 | Tracing der LLM-Aufrufe beim Import |
 
 ## Starten (empfohlen: Docker)
@@ -26,6 +26,7 @@ Dann im Browser öffnen: <http://localhost:3000>
 
 - Ports belegt? `.env.example` nach `.env` kopieren und `FRONTEND_PORT`, `PROFILE_SERVICE_PORT` oder `MONGO_PORT` ändern. Service und MongoDB sind nur von diesem Rechner aus erreichbar (127.0.0.1).
 - Daten liegen im Docker-Volume `mongo-data` und bleiben bei Neustarts erhalten.
+- Wechsel von MongoDB 8 auf 4.4: MongoDB 4.4 kann Daten, die MongoDB 8 geschrieben hat, nicht öffnen und startet dann nicht. Vorhandene Profile vorher mit `mongodump` sichern, das Volume mit `docker compose down -v` leeren und nach dem Start mit `mongorestore` zurückspielen. Ohne wichtige Daten reicht `docker compose down -v`. Im Cluster gilt das Gleiche für das Volume der MongoDB.
 - Beim ersten Start lädt `ollama-pull` das Sprachmodell (ca. 4,7 GB) ins Volume `ollama-data`. Fortschritt: `docker compose logs -f ollama-pull`. Bis der Download fertig ist, meldet der Import „Modell noch nicht geladen“.
 - Stoppen: `docker compose down` (Daten bleiben). Alles inkl. Daten löschen: `docker compose down -v`.
 
