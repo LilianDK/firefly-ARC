@@ -40,10 +40,11 @@
   --text-brand:         calc(17px   * var(--ui-text-scale)); /* „Mein Profil“ neben dem App-Namen */
   --text-app-version:   calc(11.5px * var(--ui-text-scale)); /* „v0.1.0“ */
   --text-status:        calc(13px   * var(--ui-text-scale)); /* „Gespeichert“ usw. */
-  --text-theme-toggle:  calc(16px   * var(--ui-text-scale)); /* Mond/Sonne */
-  --text-page-title:    calc(24px   * var(--ui-text-scale)); /* Überschrift „Mein Profil“ */
-  --text-page-intro:    calc(13px   * var(--ui-text-scale)); /* Beschreibung darunter */
-  --text-section-title: calc(11.5px * var(--ui-text-scale)); /* „1 · PERSÖNLICHE INFORMATIONEN“ */
+  --text-theme-toggle:  calc(13px   * var(--ui-text-scale)); /* „☾ Dunkel“ / „☀ Hell“ */
+  --text-page-title:    calc(30px   * var(--ui-text-scale)); /* Überschrift „Mein Profil“ */
+  --text-page-intro:    calc(14px   * var(--ui-text-scale)); /* Beschreibung darunter */
+  --text-section-title: calc(16px   * var(--ui-text-scale)); /* Abschnittstitel „Persönliche Informationen“ */
+  --text-mono-label:    calc(11px   * var(--ui-text-scale)); /* kleine Monospace-Beschriftungen, z. B. „LEBENSLAUF“ */
   --text-badge:         calc(10.5px * var(--ui-text-scale)); /* Zähler neben Abschnittstiteln */
   --text-label:         calc(13px   * var(--ui-text-scale)); /* Feldbeschriftungen */
   --text-hint:          calc(12px   * var(--ui-text-scale)); /* Hinweise unter Feldern */
@@ -73,11 +74,11 @@
   --topbar-gap:        16px;   /* zwischen App-Name und Werkzeugleiste */
   --toolbar-gap:       8px;    /* zwischen den Buttons oben */
 
-  --editor-padding:    16px;   /* Rand um die linke Spalte */
-  --form-padding:      8px 18px 18px;  /* Innenabstand der Formularkarte */
-  --form-gap:          6px;    /* Abstand zwischen den Abschnitten */
-  --section-title-padding: 12px 0 6px;
-  --section-body-padding:  12px 0 10px;
+  --editor-padding:    28px 28px 32px;   /* Rand um die linke Spalte */
+  --card-padding:      14px 20px;      /* Innenabstand einer Abschnittskarte */
+  --form-gap:          12px;   /* Abstand zwischen den Abschnittskarten */
+  --section-title-padding: 0;
+  --section-body-padding:  16px 0 6px;
   --section-body-gap:  12px;   /* zwischen Feldern/Blöcken eines Abschnitts */
   --field-gap-y:       10px;   /* Zeilenabstand im Feldraster */
   --field-gap-x:       12px;   /* Spaltenabstand im Feldraster */
@@ -88,7 +89,7 @@
   --item-head-padding: 8px 10px;
   --item-body-padding: 12px;
   --banner-padding:    10px 14px;
-  --page-intro-margin: 2px 2px 16px;
+  --page-intro-margin: 4px 2px 22px;
 
   --preview-padding:   24px;   /* Rand um das Lebenslauf-Blatt */
 
@@ -102,7 +103,8 @@
   /* ---------------------------------------------------------------
      4. Rundungen, Linien, Schatten
      --------------------------------------------------------------- */
-  --radius-card:   8px;   /* Formularkarte */
+  --radius-card:   8px;   /* Karten */
+  --card-shadow:   0 1px 2px #0f1c3310, 0 1px 6px #0f1c330a;
   --radius-button: 6px;   /* Buttons, Listeneinträge, Foto */
   --radius-input:  5px;
   --radius-small:  4px;   /* Banner, Fehlerstatus */
@@ -115,7 +117,9 @@
   --banner-accent-width: 3px;  /* farbiger Strich links am Banner */
 
   /* ---------------------------------------------------------------
-     5. Hintergrundmuster (Glühwürmchen)
+     5. Hintergrundmuster
+        Standard: keins (schlichte Fläche). Zum Einschalten unten bei
+        --fireflies url("img/fireflies-light.svg") eintragen.
      --------------------------------------------------------------- */
   --fireflies-size: 300px;
 
@@ -143,10 +147,10 @@
   --muted:         #6b7a90;   /* Nebentext */
   --line:          #dfe5ee;   /* Rahmen und Trennlinien */
   --hint-line:     #9fdcfb;   /* Rahmen der Buttons im Sprach-Banner */
-  --import-border: #a9bfdf;   /* gestrichelter Rahmen „Noch kein Profil?“ */
+  --import-border: #a9bfdf;   /* (nicht mehr genutzt) */
   --danger:        #c0392b;   /* Fehler, Pflichtfeld-Stern, Löschen */
-  --preview-bg:    #dde4ee;   /* Hintergrund hinter dem Lebenslauf */
-  --fireflies:     url("img/fireflies-light.svg");
+  --preview-bg:    var(--bg);   /* Hintergrund hinter dem Lebenslauf */
+  --fireflies:     none;
 
   /* Kopfzeile (liegt immer auf Navy, daher eigene helle Töne) */
   --topbar-bg:           var(--navy);
@@ -177,7 +181,7 @@
   --cv-placeholder: #c4cad5;   /* „Vorname Nachname“, solange leer */
   --cv-rule:        #c9d6ec;   /* Linie unter Abschnittstiteln, Zitatstrich */
   --cv-table-line:  #d5dbe6;
-  --cv-shadow:      0 6px 32px #00000066;
+  --cv-shadow:      0 1px 3px #0f1c331a, 0 4px 16px #0f1c3314;
 
   --cv-width:       794px;     /* A4 bei 96 dpi */
   --cv-min-height:  1123px;
@@ -226,6 +230,8 @@
   --hint-line:     #1f5f99;
   --import-border: #2c4f8a;
   --danger:        #ff6b5e;
-  --preview-bg:    linear-gradient(180deg, #030c22, #020817);
-  --fireflies:     url("img/fireflies-dark.svg");
+  --preview-bg:    var(--bg);
+  --card-shadow:   none;
+  --cv-shadow:     0 4px 24px #00000066;
+  --fireflies:     none;
 }
