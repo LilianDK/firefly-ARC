@@ -78,6 +78,12 @@ spec:
               value: {{ .Values.llm.verifyTls | quote }}
             - name: PROOFREAD_TIMEOUT
               value: {{ .Values.llm.proofreadTimeout | quote }}
+            - name: HORNET_URL
+              value: {{ .Values.hornet.url | quote }}
+            - name: HORNET_TIMEOUT
+              value: {{ .Values.hornet.timeout | quote }}
+            - name: HORNET_VERIFY_TLS
+              value: {{ .Values.hornet.verifyTls | quote }}
             {{- with .Values.langfuse.baseUrl }}
             - name: LANGFUSE_BASE_URL
               value: {{ . | quote }}

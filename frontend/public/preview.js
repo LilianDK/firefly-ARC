@@ -59,6 +59,14 @@ function section(title, content) {
 
 const hasContent = (obj) => Object.entries(obj || {}).some(([k, v]) => !k.startsWith('__') && (Array.isArray(v) ? v.length : v));
 
+// Eigenleistung in einem mit hornet verknüpften Projekt
+function star(s = {}) {
+  const rows = [['Situation', s.situation], ['Aufgabe', s.task], ['Vorgehen', s.action], ['Ergebnis', s.result]]
+    .filter(([, text]) => text?.trim());
+  if (!rows.length) return '';
+  return `<dl class="cv-star">${rows.map(([label, text]) => `<dt>${esc(t(label))}</dt><dd>${rich(text)}</dd>`).join('')}</dl>`;
+}
+
 const RENDERERS = {
   work: (items) => items.map((it) => entry({
     when: period(it),
@@ -101,9 +109,10 @@ const RENDERERS = {
 
   projects: (items) => items.map((it) => entry({
     when: period(it),
-    title: esc(it.title),
-    sub: join([esc(it.role), it.link ? link(it.link) : ''], ' · '),
-    body: rich(it.description),
+    title: esc(it.cvTitle || it.title),
+    sub: join([esc(it.hornet?.customer), esc(it.role), it.link ? link(it.link) : ''], ' · '),
+    // Die Beschreibung aus hornet ist deutsch, in der englischen Fassung entfällt sie
+    body: (it.hornet && getLang() === 'de' ? rich(it.hornet.summary) : '') + rich(it.description) + star(it.star),
   })).join(''),
 
   publications: (items) => items.map((it) => entry({

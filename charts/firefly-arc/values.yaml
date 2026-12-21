@@ -151,6 +151,13 @@ mongodb:
     limits:
       memory: 1Gi
 
+# Projekte aus hornet-ARC suchen und mit dem Profil verknüpfen (nur lesend).
+# Standard: hornet-Chart im Namespace hornet-arc desselben Clusters. Leer = abgeschaltet.
+hornet:
+  url: http://hornet-arc-hornet-arc.hornet-arc.svc
+  timeout: 10
+  verifyTls: true
+
 # Langfuse-Tracing der LLM-Aufrufe (optional). Aktiv, sobald LANGFUSE_PUBLIC_KEY und
 # LANGFUSE_SECRET_KEY im Secret stehen. Nur eine selbst betriebene Instanz eintragen.
 langfuse:

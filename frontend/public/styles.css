@@ -236,6 +236,29 @@ details.item[open] > summary { border-bottom: var(--border-width) solid var(--li
 .item-actions { display: flex; gap: 2px; }
 .item-body { padding: var(--item-body-padding); }
 
+/* Projekte aus hornet: Suche, Projektangaben, Eigenleistung (STAR) */
+.hornet-search { display: flex; flex-direction: column; gap: var(--label-gap); margin-bottom: 4px; }
+.hornet-search > label { font-size: var(--text-label); font-weight: var(--weight-bold); color: var(--ink); }
+.hornet-search input { width: 100%; padding: var(--input-padding); border: var(--border-width) solid var(--field); border-radius: var(--radius-input); background: var(--field); }
+.hornet-search input:focus { outline: var(--focus-ring-width) solid color-mix(in srgb, var(--accent) 30%, transparent); border-color: var(--accent); background: var(--surface); }
+.hornet-status { margin: 2px 0 0; font-size: var(--text-hint); color: var(--muted); }
+.hornet-status.error { color: var(--danger); }
+.hornet-results { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow: auto; border: var(--border-width) solid var(--line); border-radius: var(--radius-button); background: var(--surface); }
+.hornet-results:empty, .hornet-results[hidden], .hornet-status[hidden] { display: none; }
+.hornet-results li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
+.hornet-results li + li { border-top: var(--border-width) solid var(--line); }
+.hornet-hit { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; font-size: var(--text-body); }
+.hornet-results button { flex-shrink: 0; font-size: var(--text-small); }
+.hornet-meta { font-size: var(--text-hint); color: var(--muted); }
+.hornet-info { font-size: var(--text-small); line-height: var(--leading-input); padding-left: 10px; border-left: var(--banner-accent-width) solid var(--accent); margin-bottom: 12px; }
+.hornet-info p { margin: 0 0 4px; overflow-wrap: anywhere; }
+.hornet-info summary { cursor: pointer; list-style: none; color: var(--accent); margin-bottom: 4px; }
+.hornet-info .hornet-warn { color: var(--danger); }
+.star-title { margin: 14px 0 2px; font-size: var(--text-body); color: var(--ink); }
+.star-intro { margin: 0 0 8px; font-size: var(--text-hint); color: var(--muted); }
+.star-state { flex-shrink: 0; font-family: var(--font-badge); font-size: var(--text-badge); color: var(--muted); }
+.star-state.open { color: var(--danger); font-weight: var(--weight-bold); }
+
 /* ---------- 8. Vorschau und Lebenslauf ---------- */
 .preview-pane { background: var(--fireflies) 150px 80px / var(--fireflies-size) var(--fireflies-size) repeat, var(--preview-bg); border-left: var(--border-width) solid var(--line); }
 .preview-scroll { padding: var(--preview-padding); display: flex; justify-content: center; }
@@ -283,6 +306,11 @@ details.item[open] > summary { border-bottom: var(--border-width) solid var(--li
 .cv ul { margin: 4px 0 0; padding-left: 18px; }
 .cv li { margin: 1px 0; }
 .cv blockquote { margin: 4px 0 0; padding-left: 10px; border-left: 3px solid var(--cv-rule); color: var(--cv-ink-3); font-style: italic; }
+/* Eigenleistung nach STAR */
+.cv-star { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 6px 0 0; }
+.cv-star dt { color: var(--cv-ink-4); font-size: var(--cv-text-small); padding-top: 1px; }
+.cv-star dd { margin: 0; min-width: 0; }
+.cv-star dd > p, .cv-star dd > ul { margin-top: 0; }
 .cv-sub { margin-bottom: 10px; }
 .cv-sub h3 { font-size: var(--cv-text-h3); margin: 0; font-weight: var(--weight-bold); }
 .cv-kv { margin: 0 0 6px !important; }
@@ -301,7 +329,7 @@ details.item[open] > summary { border-bottom: var(--border-width) solid var(--li
 /* ---------- 9. Schmale Bildschirme ---------- */
 /* Unter 1000px: Formular und Vorschau als Reiter statt nebeneinander */
 @media (max-width: 1000px) {
-  .layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; grid-template-areas: "tabs" "main"; }
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "tabs" "main"; }
   .pane-tabs { grid-area: tabs; display: flex; gap: 4px; padding: var(--mobile-tabs-padding); }
   .editor, .preview-pane { grid-area: main; }
   .preview-pane { display: none; }
@@ -317,6 +345,7 @@ details.item[open] > summary { border-bottom: var(--border-width) solid var(--li
   .layout { height: auto; }
   .editor, .preview-pane { overflow: visible; }
   .preview-scroll { padding: var(--mobile-preview-padding); }
+  .grid { column-gap: 6px; } /* 29 Lücken: größere sprengen die Bildschirmbreite */
   .field.half, .field.third { grid-column: span 30; }
   .field.fifth { grid-column: span 10; }
   .cv { padding: var(--mobile-cv-padding); min-height: 0; }

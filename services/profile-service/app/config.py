@@ -45,7 +45,12 @@ PROOFREAD_TIMEOUT = float(os.getenv("PROOFREAD_TIMEOUT", "90"))
 # Alle Verbindungswerte oben sind nur der Standard: In der Oberfläche („KI-Verbindung“) lassen sie sich
 # für die ganze Installation überschreiben (gespeichert in MongoDB).
 
-SERVICE_VERSION = "0.5.0"
+# hornet-ARC (Projektreferenzen): Projekte suchen und mit dem Profil verknüpfen. Leer = aus
+HORNET_URL = os.getenv("HORNET_URL", "http://localhost:38471").strip().rstrip("/")
+HORNET_TIMEOUT = float(os.getenv("HORNET_TIMEOUT", "10"))
+HORNET_VERIFY_TLS = os.getenv("HORNET_VERIFY_TLS", "true").strip().lower() not in ("0", "false", "no", "nein", "off")
+
+SERVICE_VERSION = "0.6.0"
 
 # Langfuse-Tracing (optional): aktiv, sobald beide Keys gesetzt sind
 LANGFUSE_PUBLIC_KEY = os.getenv("LANGFUSE_PUBLIC_KEY", "")
