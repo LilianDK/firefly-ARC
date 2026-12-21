@@ -151,6 +151,9 @@ langfuse:
 # die auf den Service der Oberfläche zeigt (<release>-frontend, Port service.port).
 service:
   port: 80
+  # Weitere Service-Namen für die Oberfläche, z. B. wenn die Plattform-Route
+  # <app>-<chart> erwartet: ["firefly-arc-firefly-arc"]
+  aliases: []
 
 # Optional: HTTPRoute aus diesem Chart, falls die Plattform keine anlegt
 httpRoute:

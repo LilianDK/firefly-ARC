@@ -163,7 +163,7 @@ Für den Betrieb im Cluster gibt es den Helm-Chart [`charts/firefly-arc`](charts
 
 [`argocd/application.yaml`](argocd/application.yaml) ist dasselbe als YAML. Die Images sind öffentlich, ein Pull-Secret ist nicht nötig.
 
-**Erreichbar machen:** Wie beim App-Portal legt die Plattform die HTTPRoute an, Ziel ist der Service `firefly-arc-frontend`, Port 80. Der Import kann einige Minuten dauern, das Timeout der Route also großzügig setzen. Alternativ legt der Chart die Route selbst an (`httpRoute.enabled`, `parentRefs`, `hostnames`).
+**Erreichbar machen:** Wie beim App-Portal legt die Plattform die HTTPRoute an, Ziel ist der Service `firefly-arc-frontend`, Port 80. Erwartet die Route einen anderen Namen (derzeit `firefly-arc-firefly-arc`), legt `service.aliases` einen zusätzlichen Service mit diesem Namen an. Der Import kann einige Minuten dauern, das Timeout der Route also großzügig setzen. Alternativ legt der Chart die Route selbst an (`httpRoute.enabled`, `parentRefs`, `hostnames`).
 
 **Im App-Portal einbinden:** Dort steht firefly-ARC schon in `charts/app-portal/values-prod.yaml` (Bereich ARC). Sobald die Adresse feststeht, nur `url` der Kachel `firefly` darauf ändern.
 
