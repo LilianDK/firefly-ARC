@@ -4,11 +4,11 @@
 # Die Image-Tags setzt der CI-Workflow automatisch (<dienst>-sha-xxxxxxx).
 
 frontend:
-  tag: frontend-sha-5d16106
+  tag: frontend-sha-8c6e9ea
 profileService:
-  tag: profile-service-sha-5d16106
+  tag: profile-service-sha-8c6e9ea
 textExtractor:
-  tag: text-extractor-sha-5d16106
+  tag: text-extractor-sha-8c6e9ea
 llm:
   provider: ollama
   ollama:
