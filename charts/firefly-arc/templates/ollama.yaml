@@ -1,5 +1,8 @@
 {{- if .Values.ollama.enabled }}
 {{- $name := printf "%s-ollama" (include "firefly-arc.fullname" .) -}}
+{{- $o := .Values.ollama -}}
+{{- $image := include "firefly-arc.imageRef" (list . $o.image.repository $o.image.tag) -}}
+{{- if and $o.persistence.enabled (not $o.persistence.existingClaim) }}
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -19,6 +22,7 @@ spec:
     requests:
       storage: {{ .Values.ollama.persistence.size }}
 ---
+{{- end }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -38,16 +42,43 @@ spec:
       labels:
         {{- include "firefly-arc.selectorLabels" (list . "ollama") | nindent 8 }}
     spec:
+      {{- include "firefly-arc.imagePullSecrets" . | nindent 6 }}
       securityContext:
         seccompProfile:
           type: RuntimeDefault
+      {{- if $o.modelImage.enabled }}
+      # Modell ohne Internet: aus einem Image der eigenen Registry ins Volume kopieren.
+      # Vorhandene Dateien bleiben unverändert, nach dem ersten Start geht das schnell.
+      initContainers:
+        - name: models
+          image: {{ include "firefly-arc.imageRef" (list . $o.modelImage.repository $o.modelImage.tag) | quote }}
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c"]
+          args:
+            - mkdir -p /target/blobs /target/manifests && cp -Rn "$SRC"/. /target/ && echo "Modelle kopiert"
+          env:
+            - name: SRC
+              value: {{ $o.modelImage.path | quote }}
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            - name: models
+              mountPath: /target
+      {{- end }}
       containers:
         - name: ollama
-          image: "{{ .Values.ollama.image.repository }}:{{ .Values.ollama.image.tag }}"
+          image: {{ $image | quote }}
           imagePullPolicy: IfNotPresent
           env:
             - name: OLLAMA_MODELS
               value: /models
+            # Kopierte Modelldateien beim Start nicht aufräumen
+            - name: OLLAMA_NOPRUNE
+              value: "1"
           ports:
             - name: http
               containerPort: 11434
@@ -66,8 +97,12 @@ spec:
               mountPath: /models
       volumes:
         - name: models
+          {{- if $o.persistence.enabled }}
           persistentVolumeClaim:
-            claimName: {{ $name }}
+            claimName: {{ $o.persistence.existingClaim | default $name }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
       {{- with .Values.ollama.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
@@ -94,8 +129,10 @@ spec:
     - name: http
       port: 11434
       targetPort: http
+{{- if $o.pull.enabled }}
 ---
-# Lädt das Modell nach jedem Sync (schon vorhandene Modelle werden nur geprüft)
+# Lädt das Modell nach jedem Sync aus dem Internet (registry.ollama.ai).
+# Nur mit Internetzugang des Clusters, sonst bricht der Job ab.
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -115,12 +152,13 @@ spec:
         {{- include "firefly-arc.selectorLabels" (list . "ollama-pull") | nindent 8 }}
     spec:
       restartPolicy: OnFailure
+      {{- include "firefly-arc.imagePullSecrets" . | nindent 6 }}
       securityContext:
         seccompProfile:
           type: RuntimeDefault
       containers:
         - name: pull
-          image: "{{ .Values.ollama.image.repository }}:{{ .Values.ollama.image.tag }}"
+          image: {{ $image | quote }}
           imagePullPolicy: IfNotPresent
           env:
             - name: OLLAMA_HOST
@@ -136,4 +174,5 @@ spec:
               memory: 32Mi
           securityContext:
             allowPrivilegeEscalation: false
+{{- end }}
 {{- end }}

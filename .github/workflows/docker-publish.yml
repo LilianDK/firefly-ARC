@@ -8,11 +8,15 @@ on:
     paths-ignore:
       - "charts/**"
       - "argocd/**"
+      - "ollama-model/**"
+      - ".github/workflows/ollama-model.yml"
       - "**.md"
   pull_request:
     paths-ignore:
       - "charts/**"
       - "argocd/**"
+      - "ollama-model/**"
+      - ".github/workflows/ollama-model.yml"
       - "**.md"
   workflow_dispatch:
 

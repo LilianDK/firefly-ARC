@@ -13,3 +13,12 @@ llm:
   provider: ollama
   ollama:
     model: qwen2.5:7b
+
+# Kein Internet im Cluster: Modell kommt aus dem Modell-Image, kein Download-Job.
+# Mit Registry-Spiegel: global.imageRegistry setzen.
+ollama:
+  modelImage:
+    enabled: true
+    tag: ollama-model-qwen2.5-7b
+  pull:
+    enabled: false

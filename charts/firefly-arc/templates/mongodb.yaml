@@ -17,6 +17,7 @@ spec:
       labels:
         {{- include "firefly-arc.selectorLabels" (list . "mongodb") | nindent 8 }}
     spec:
+      {{- include "firefly-arc.imagePullSecrets" . | nindent 6 }}
       securityContext:
         runAsNonRoot: true
         # Nutzer mongodb aus dem offiziellen Image
@@ -27,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mongodb
-          image: "{{ .Values.mongodb.image.repository }}:{{ .Values.mongodb.image.tag }}"
+          image: {{ include "firefly-arc.imageRef" (list . .Values.mongodb.image.repository .Values.mongodb.image.tag) | quote }}
           imagePullPolicy: IfNotPresent
           ports:
             - name: mongodb
