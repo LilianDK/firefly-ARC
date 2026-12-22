@@ -251,9 +251,9 @@ async def _ollama_request(client: httpx.AsyncClient, s: LlmSettings, text: str, 
         raise HTTPException(504, "Das lokale Modell hat zu lange gebraucht. Bitte erneut versuchen oder OLLAMA_TIMEOUT erhöhen.")
     except httpx.HTTPError as exc:
         log.error("Ollama nicht erreichbar: %s", exc)
-        raise HTTPException(502, "Das lokale Modell (Ollama) ist nicht erreichbar. Bitte die KI-Verbindung prüfen.")
+        raise HTTPException(502, "Das lokale Modell (Ollama) ist nicht erreichbar. Bitte OLLAMA_URL prüfen.")
     if resp.status_code == 404:
-        raise HTTPException(503, f"Das Modell „{s.model}“ ist auf dem Ollama-Server nicht vorhanden. Bitte warten, bis der Download fertig ist, oder in der KI-Verbindung ein vorhandenes Modell wählen.")
+        raise HTTPException(503, f"Das Modell „{s.model}“ ist auf dem Ollama-Server nicht vorhanden. Bitte warten, bis der Download fertig ist, oder OLLAMA_MODEL auf ein vorhandenes Modell setzen.")
     if resp.status_code >= 400:
         log.error("Ollama-Fehler %s: %.300s", resp.status_code, resp.text)
         raise HTTPException(502, "Das lokale Modell hat einen Fehler gemeldet.")
@@ -348,15 +348,15 @@ async def _openai_request(client: httpx.AsyncClient, s: LlmSettings, text: str, 
         raise HTTPException(504, "Das lokale Modell hat zu lange gebraucht. Bitte erneut versuchen oder LLM_TIMEOUT erhöhen.")
     except httpx.HTTPError as exc:
         log.error("LLM-Server %s nicht erreichbar: %s", url, exc)
-        raise HTTPException(502, "Der LLM-Server ist nicht erreichbar. Bitte die Adresse in der KI-Verbindung prüfen und ob der Server läuft.")
+        raise HTTPException(502, "Der LLM-Server ist nicht erreichbar. Bitte LLM_BASE_URL prüfen und ob der Server läuft.")
     if resp.status_code in (401, 403):
-        raise HTTPException(503, "Der LLM-Server lehnt den Zugriff ab. Bitte den API-Schlüssel in der KI-Verbindung prüfen.")
+        raise HTTPException(503, "Der LLM-Server lehnt den Zugriff ab. Bitte den API-Schlüssel (LLM_API_KEY) prüfen.")
     if resp.status_code == 404:
         log.error("LLM-Server 404 für %s: %.300s", url, resp.text)
-        raise HTTPException(503, f"Der LLM-Server kennt das Modell „{s.model}“ oder den Pfad /chat/completions nicht. Bitte Modell und Adresse (mit /v1) in der KI-Verbindung prüfen.")
+        raise HTTPException(503, f"Der LLM-Server kennt das Modell „{s.model}“ oder den Pfad /chat/completions nicht. Bitte LLM_MODEL und LLM_BASE_URL (mit /v1) prüfen.")
     if resp.status_code >= 400:
         log.error("LLM-Server-Fehler %s: %.300s", resp.status_code, resp.text)
-        hint = " Falls der Server kein response_format kennt: in der KI-Verbindung „JSON-Modus“ abschalten." if resp.status_code in (400, 422) and response_format else ""
+        hint = " Falls der Server kein response_format kennt: LLM_RESPONSE_FORMAT=none setzen." if resp.status_code in (400, 422) and response_format else ""
         raise HTTPException(502, "Der LLM-Server hat einen Fehler gemeldet." + hint)
     try:
         body = resp.json()
@@ -386,7 +386,7 @@ async def _openai_request(client: httpx.AsyncClient, s: LlmSettings, text: str, 
 
 async def _map_with_openai(s: LlmSettings, text: str) -> dict:
     if not s.model:
-        raise HTTPException(503, "Kein Modell konfiguriert: Bitte in der KI-Verbindung ein Modell eintragen (oder LLM_MODEL in der .env-Datei setzen).")
+        raise HTTPException(503, "Kein Modell konfiguriert: Bitte LLM_MODEL setzen.")
     # wie bei Ollama: eine Sprache pro Durchgang
     async with llm_settings.client(s, config.LLM_TIMEOUT) as client:
         de = await _openai_cv(client, s, text, "de")
@@ -402,7 +402,7 @@ PROVIDERS = {
 
 
 async def map_cv_text(text: str, settings: LlmSettings | None = None) -> dict:
-    s = settings or await llm_settings.current()
+    s = settings or llm_settings.current()
     provider = PROVIDERS.get(s.provider)
     if provider is None:
         raise HTTPException(503, f"Unbekannter LLM_PROVIDER „{s.provider}“.")

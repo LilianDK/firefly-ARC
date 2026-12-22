@@ -1,4 +1,4 @@
-"""KI-Verbindung: Einstellung in der Oberfläche, gespeichert in MongoDB."""
+"""KI-Verbindung: kommt nur aus der Umgebung (Argo-CD-Manifest bzw. .env)."""
 
 import json
 
@@ -6,7 +6,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app import config, cv_import, llm_settings
+from app import config, cv_import
 from app.main import app
 
 from .test_import import DE, EN
@@ -35,13 +35,6 @@ def llm_transport(calls):
     return httpx.MockTransport(handler)
 
 
-async def _wipe():
-    from app.db import database
-
-    await database.settings.delete_many({})
-    llm_settings._invalidate()
-
-
 @pytest.fixture()
 def env(monkeypatch):
     calls: list = []
@@ -53,76 +46,67 @@ def env(monkeypatch):
     monkeypatch.setattr(config, "OLLAMA_MODEL", "qwen2.5:7b")
     monkeypatch.setattr(config, "LLM_API_KEY", "")
     with TestClient(app) as client:
-        client.portal.call(_wipe)
         yield client, calls
-        client.portal.call(_wipe)
 
 
-SECURE = {
-    "provider": "openai", "baseUrl": "https://secure.llm/api/v1/", "model": "gemma-4",
-    "apiKey": "geheim", "jsonMode": False, "verifyTls": False,
-}
+@pytest.fixture()
+def secure(env, monkeypatch):
+    """Interner OpenAI-kompatibler Server, wie ihn der Chart aus llm.* einträgt."""
+    for key, value in {
+        "LLM_PROVIDER": "openai", "LLM_BASE_URL": "https://secure.llm/api/v1", "LLM_MODEL": "gemma-4",
+        "LLM_API_KEY": "geheim", "LLM_RESPONSE_FORMAT": "none", "LLM_VERIFY_TLS": False,
+    }.items():
+        monkeypatch.setattr(config, key, value)
+    return env
 
 
-def test_standard_kommt_aus_der_umgebung(env):
-    client, _ = env
-    body = client.get("/api/settings/llm").json()
-    assert body["source"] == "env"
-    assert body["provider"] == "ollama" and body["baseUrl"] == "http://ollama:11434" and body["model"] == "qwen2.5:7b"
-    assert body["apiKeySet"] is False
-
-
-def test_speichern_ohne_schluessel_herauszugeben(env):
-    client, _ = env
-    r = client.put("/api/settings/llm", json=SECURE)
-    assert r.status_code == 200
-    body = r.json()
-    assert body["source"] == "saved" and body["baseUrl"] == "https://secure.llm/api/v1"
-    assert body["apiKeySet"] is True and body["jsonMode"] is False and body["verifyTls"] is False
-    assert "geheim" not in r.text and "geheim" not in client.get("/api/settings/llm").text
-
-    # leerer Schlüssel = behalten
-    body = client.put("/api/settings/llm", json={**SECURE, "apiKey": "", "model": "qwen"}).json()
-    assert body["apiKeySet"] is True and body["model"] == "qwen"
-    # ausdrücklich löschen
-    body = client.put("/api/settings/llm", json={**SECURE, "apiKey": "", "clearApiKey": True}).json()
-    assert body["apiKeySet"] is False
-
-    body = client.delete("/api/settings/llm").json()
-    assert body["source"] == "env" and body["provider"] == "ollama"
-
-
-def test_ungueltige_werte(env):
-    client, _ = env
-    assert client.put("/api/settings/llm", json={**SECURE, "baseUrl": "ftp://x"}).status_code == 400
-    assert client.put("/api/settings/llm", json={**SECURE, "model": ""}).status_code == 400
-    assert client.put("/api/settings/llm", json={**SECURE, "provider": "cloud"}).status_code == 400
-    assert client.put("/api/settings/llm", json={**SECURE, "jsonMode": "ja"}).status_code == 400
-
-
-def test_verbindung_testen(env):
-    client, _ = env
-    r = client.post("/api/settings/llm/test", json=SECURE).json()
-    assert r["ok"] is True and r["models"] == ["gemma-4", "qwen"]
-    r = client.post("/api/settings/llm/test", json={**SECURE, "model": "fehlt"}).json()
-    assert r["ok"] is False and "fehlt" in r["message"]
-    r = client.post("/api/settings/llm/test", json={**SECURE, "apiKey": "falsch"}).json()
-    assert r["ok"] is False and "API-Schlüssel" in r["message"]
-    # ungespeichert, leerer Schlüssel: gespeicherter wird verwendet
-    client.put("/api/settings/llm", json=SECURE)
-    r = client.post("/api/settings/llm/test", json={**SECURE, "apiKey": ""}).json()
-    assert r["ok"] is True
-
-
-def test_status(env):
+def test_status_aus_der_umgebung(env):
     client, _ = env
     body = client.get("/api/status").json()
     assert body["ok"] is True and body["extractor"] is True and body["llm"]["model"] == "qwen2.5:7b"
 
 
-def test_import_nutzt_gespeicherte_verbindung(env):
-    client, calls = env
-    client.put("/api/settings/llm", json=SECURE)
+def test_status_mit_internem_server(secure, monkeypatch):
+    client, _ = secure
+    r = client.get("/api/status")
+    assert r.json()["ok"] is True and r.json()["llm"]["model"] == "gemma-4" and "geheim" not in r.text
+    monkeypatch.setattr(config, "LLM_MODEL", "fehlt")
+    llm = client.get("/api/status").json()["llm"]
+    assert llm["ok"] is False and "fehlt" in llm["message"]
+    monkeypatch.setattr(config, "LLM_API_KEY", "falsch")
+    llm = client.get("/api/status").json()["llm"]
+    assert llm["ok"] is False and "API-Schlüssel" in llm["message"]
+
+
+def test_frueher_gespeicherte_verbindung_wird_ignoriert(env):
+    """Früher überschrieb das Dokument settings/llm in MongoDB die Umgebung."""
+    from app.db import database
+
+    client, _ = env
+    old = {"_id": "llm", "provider": "openai", "baseUrl": "https://alt.llm/v1", "model": "alt"}
+
+    async def insert():
+        await database.db["settings"].replace_one({"_id": "llm"}, old, upsert=True)
+
+    async def remove():
+        await database.db["settings"].delete_one({"_id": "llm"})
+
+    client.portal.call(insert)
+    try:
+        assert client.get("/api/status").json()["llm"]["model"] == "qwen2.5:7b"
+    finally:
+        client.portal.call(remove)
+
+
+def test_verbindung_ist_ueber_die_api_nicht_aenderbar(env):
+    client, _ = env
+    for method in ("GET", "PUT", "DELETE"):
+        assert client.request(method, "/api/settings/llm").status_code == 404
+    assert client.post("/api/settings/llm/test", json={}).status_code == 404
+
+
+def test_import_nutzt_die_umgebung(secure):
+    client, calls = secure
     r = client.post("/api/me/import", files={"file": ("cv.pdf", b"%PDF-1.4 x", "application/pdf")})
     assert r.status_code == 200, r.text
     assert r.json()["de"]["personal"]["lastName"] == "Beispiel"

@@ -155,7 +155,7 @@ async def import_cv(file: UploadFile, user: str = Depends(current_user)):
         raise HTTPException(400, "Die Datei ist leer.")
     if len(content) > limit:
         raise HTTPException(413, f"Die Datei ist zu groß (maximal {config.MAX_UPLOAD_MB} MB).")
-    settings = await llm_settings.current()
+    settings = llm_settings.current()
     with tracing.trace(
         "lebenslauf-import",
         user_id=user,
@@ -186,7 +186,7 @@ async def proofread_text(request: Request, body: Any = Body(...), _user: str = D
         raise HTTPException(400, "„lang“ muss de oder en sein")
     if not isinstance(text, str) or not text.strip() or len(text) > proofread.MAX_CHARS:
         raise HTTPException(400, f"„text“ muss 1 bis {proofread.MAX_CHARS} Zeichen haben")
-    task = asyncio.create_task(proofread.proofread(text, lang, await llm_settings.current()))
+    task = asyncio.create_task(proofread.proofread(text, lang, llm_settings.current()))
     try:
         while not (await asyncio.wait({task}, timeout=0.5))[0]:
             if await request.is_disconnected():
@@ -211,49 +211,13 @@ async def lookup_hornet_projects(body: Any = Body(...), _user: str = Depends(cur
     return await hornet.lookup(body.get("ids") if isinstance(body, dict) else None)
 
 
-# ---------------------------------------------------------------- KI-Verbindung
-# Gilt für alle Nutzer der Installation. Der API-Schlüssel verlässt den Server nie.
-
-
-async def _llm_settings_out() -> dict:
-    settings, saved = await llm_settings.current_with_source()
-    return {**settings.public(), "source": "saved" if saved else "env", "defaults": llm_settings.defaults().public(),
-            # Adresse des Ollama aus der Installation, für die Vorlage „Ollama“
-            "ollamaUrl": config.OLLAMA_URL}
-
-
-@app.get("/api/settings/llm")
-async def get_llm_settings(_user: str = Depends(current_user)):
-    return await _llm_settings_out()
-
-
-@app.put("/api/settings/llm")
-async def save_llm_settings(body: Any = Body(...), user: str = Depends(current_user)):
-    """Speichern. Leerer apiKey = bisherigen Schlüssel behalten, clearApiKey: true = löschen."""
-    settings = await llm_settings.from_body(body)
-    await llm_settings.save(settings, user)
-    log.info("KI-Verbindung geändert von %s: %s %s (%s)", user, settings.provider, settings.base_url, settings.model)
-    return await _llm_settings_out()
-
-
-@app.delete("/api/settings/llm")
-async def reset_llm_settings(user: str = Depends(current_user)):
-    """Gespeicherte Einstellung verwerfen, wieder die Werte aus der .env verwenden."""
-    await llm_settings.reset()
-    log.info("KI-Verbindung auf .env-Werte zurückgesetzt von %s", user)
-    return await _llm_settings_out()
-
-
-@app.post("/api/settings/llm/test")
-async def test_llm_settings(body: Any = Body(...), _user: str = Depends(current_user)):
-    """Formularwerte prüfen, ohne zu speichern: Server erreichbar, Modell vorhanden?"""
-    return await llm_settings.check(await llm_settings.from_body(body))
+# ---------------------------------------------------------------- Bereitschaft
 
 
 @app.get("/api/status")
 async def status(_user: str = Depends(current_user)):
     """Bereitschaft für den Import: Text-Extraktor und Sprachmodell erreichbar?"""
-    settings = await llm_settings.current()
+    settings = llm_settings.current()
 
     async def extractor() -> bool:
         try:

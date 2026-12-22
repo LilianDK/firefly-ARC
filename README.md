@@ -54,7 +54,7 @@ Konfiguration über Umgebungsvariablen: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR
 - **Live-Vorschau** im A4-Layout; leere Abschnitte werden ausgeblendet. Mehrzeilige Beschreibungen werden zu Aufzählungen.
 - **Lebenslauf importieren (Initial Load):** Bisherigen Lebenslauf als PDF oder Word-Datei (.docx) hochladen. Der Text-Extraktor liest den Text, ein lokales LLM ordnet ihn den Feldern zu und erstellt die deutsche und die englische Fassung. Das Ergebnis erscheint im Formular und wird erst mit „Speichern“ übernommen. Kontaktdaten, Hobbys usw. werden bewusst nicht übernommen. Gescannte PDFs ohne Texterkennung und alte .doc-Dateien gehen nicht.
 - **Projekte aus hornet verknüpfen:** Im Abschnitt „Projekte“ sucht man das Projekt in [hornet-ARC](https://github.com/LilianDK/hornet-ARC) und verknüpft es. Titel, Auftraggeber, Zeitraum und Beschreibung kommen aus hornet, auszufüllen ist nur die Eigenleistung nach STAR (Situation, Aufgabe, Vorgehen, Ergebnis). Siehe „Projekte aus hornet“.
-- **Korrekturvorschläge beim Tippen:** Nach einer kurzen Tipp-Pause prüft das Sprachmodell aus der „KI-Verbindung“ die geänderte Zeile auf Tippfehler und Grammatik, auf Deutsch oder Englisch je nach Fassung. Vorschläge stehen unter dem Feld und lassen sich übernehmen (Strg+Z geht) oder verwerfen, von selbst wird nichts geändert. Geprüft werden mehrzeilige Felder und Felder mit `proof: true` in `schema.js`, also keine Namen, Firmen oder Orte. Abschaltbar über das Häkchen über dem Formular (gilt je Browser).
+- **Korrekturvorschläge beim Tippen:** Nach einer kurzen Tipp-Pause prüft das Sprachmodell die geänderte Zeile auf Tippfehler und Grammatik, auf Deutsch oder Englisch je nach Fassung. Vorschläge stehen unter dem Feld und lassen sich übernehmen (Strg+Z geht) oder verwerfen, von selbst wird nichts geändert. Geprüft werden mehrzeilige Felder und Felder mit `proof: true` in `schema.js`, also keine Namen, Firmen oder Orte. Abschaltbar über das Häkchen über dem Formular (gilt je Browser).
 - **Drucken / PDF** über den Browser-Druckdialog (nur der Lebenslauf wird gedruckt).
 - Speichern mit **Strg+S**; Warnung bei ungespeicherten Änderungen.
 
@@ -75,6 +75,7 @@ Der Profil-Service ermittelt den Mitarbeiter aus dem HTTP-Header `X-User-Id` (Na
 | POST | `/api/proofread` | Eine Zeile prüfen, Body `{lang, text}`, Antwort `{corrections: [{start, end, original, replacement}]}`, speichert nichts |
 | GET | `/api/hornet/projects?q=…` | Projekte in hornet suchen, Antwort `{projects, total}` (höchstens 20 Treffer) |
 | POST | `/api/hornet/projects/lookup` | Aktueller Stand verknüpfter Projekte, Body `{ids}`, Antwort `{projects, missing}` |
+| GET | `/api/status` | Text-Extraktor und LLM erreichbar? Antwort `{ok, extractor, llm}` |
 | GET | `/api/health` | Datenbank-Check |
 
 ## Projekte aus hornet
@@ -96,9 +97,7 @@ Unter Linux ist der hornet-Container aus firefly heraus nur erreichbar, wenn er 
 
 ## Lebenslauf-Import: welches LLM?
 
-**In der Oberfläche einstellbar:** Über das Feld „KI-Verbindung“ (oberhalb des Formulars) lässt sich das Sprachmodell ohne Neustart wechseln: Vorlage (Ollama, LM Studio oder eigene OpenAI-kompatible Adresse), Adresse, Modell, API-Schlüssel, „JSON-Modus“ und „Zertifikat prüfen“. „Verbindung testen“ fragt die Modellliste des Servers ab, „Speichern“ legt die Einstellung in MongoDB ab (Sammlung `settings`). Sie gilt für alle Nutzer der Installation. Der API-Schlüssel bleibt auf dem Server und wird nie an die Oberfläche zurückgegeben (leer lassen = behalten). „Werte aus .env verwenden“ verwirft die gespeicherte Einstellung. Darüber zeigt eine Statuszeile, ob Text-Extraktor und LLM erreichbar sind. Die Umgebungsvariablen unten (bzw. die Helm-Values) sind nur der Standard.
-
-API: `GET/PUT/DELETE /api/settings/llm`, `POST /api/settings/llm/test`, `GET /api/status`.
+Die KI-Verbindung kommt nur aus der Umgebung des Profil-Service: im Cluster aus dem Argo-CD-Manifest (siehe „LLM (lokal, ohne Internet)“), lokal aus der `.env`. In der Oberfläche lässt sie sich nicht ändern. Eine früher dort gespeicherte Einstellung (MongoDB-Sammlung `settings`) wird nicht mehr gelesen. Die Statuszeile über dem Formular (`GET /api/status`) zeigt, ob Text-Extraktor und LLM erreichbar sind; sie fragt nur die Modellliste ab, nicht das Modell selbst.
 
 Standard ist ein lokales Modell über Ollama, die Daten verlassen den Rechner nicht. Einstellungen in `.env` (siehe `.env.example`):
 
@@ -214,7 +213,22 @@ ollama:
   enabled: false
 ```
 
-Kurzform, auch als Parameter in Argo CD: `llm.baseUrl` (z. B. `https://ai-models.intern/api/v1`) und `llm.model` setzen; damit gilt automatisch `provider: openai`. Bei selbstsignierten Zertifikaten `llm.verifyTls: false`, ein API-Schlüssel kommt als `LLM_API_KEY` ins Secret. Alternativ alles in der Oberfläche unter „KI-Verbindung“ eintragen, dann braucht es keine Values.
+Kurzform für Parameter im Argo-CD-Manifest (`spec.source.helm.parameters`); `llm.baseUrl` schaltet automatisch auf `provider: openai` um:
+
+```yaml
+helm:
+  parameters:
+    - name: llm.baseUrl
+      value: https://ai-models.intern/api/v1
+    - name: llm.model
+      value: gemma-4-31B-it
+    - name: llm.verifyTls              # nur bei selbstsignierten Zertifikaten
+      value: "false"
+    - name: llm.openai.responseFormat  # nur, falls der Server response_format nicht kennt
+      value: none
+```
+
+Ein API-Schlüssel kommt als `LLM_API_KEY` ins Secret, nicht ins Manifest.
 
 Der frühere Download-Job (`ollama.pull.enabled`) ist standardmäßig aus; er braucht Internet.
 
@@ -273,6 +287,7 @@ frontend/                    Oberfläche (statisch, ohne Build-Schritt) + nginx
   public/proofread.js        Korrekturvorschläge beim Tippen
   public/hornet.js           Projekte aus hornet suchen und verknüpfen
   public/dom.js              Helfer zum Bauen von DOM-Elementen
+  public/status.js           Statuszeile: Text-Extraktor und LLM erreichbar?
   public/preview.js          Lebenslauf-Vorschau
   public/i18n.js             Englische Beschriftungen für Formular und Lebenslauf
   public/tokens.css          Design-Tokens: Farben, Schriften, Textgrößen, Abstände (hier das Aussehen ändern)
@@ -280,7 +295,7 @@ frontend/                    Oberfläche (statisch, ohne Build-Schritt) + nginx
 services/profile-service/    Python-Microservice (FastAPI + PyMongo Async)
   app/main.py                REST-Endpunkte
   app/db.py                  MongoDB-Anbindung
-  app/llm_settings.py        KI-Verbindung: Standard aus der Umgebung, in der Oberfläche änderbar (MongoDB)
+  app/llm_settings.py        KI-Verbindung: Werte aus der Umgebung, Erreichbarkeit prüfen
   app/cv_import.py           Lebenslauf-Import: Extraktor aufrufen, LLM-Anbindung (Ollama, OpenAI-kompatible Server), Zielschema
   app/proofread.py           Korrekturvorschläge: LLM-Aufruf und Wortvergleich
   app/hornet.py              Projekte aus hornet-ARC lesen

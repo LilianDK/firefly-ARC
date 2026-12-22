@@ -2,7 +2,7 @@ import { SECTIONS, emptyProfile, normalize } from './schema.js';
 import { renderForm } from './form.js';
 import { renderPreview } from './preview.js';
 import { t, setLang, getLang } from './i18n.js';
-import { initLlm } from './llm.js';
+import { showReadiness } from './status.js';
 import { initProofread } from './proofread.js';
 import { initHornet, isLinked, linkedItem, refreshLinked } from './hornet.js';
 
@@ -47,6 +47,7 @@ async function api(path, opts = {}) {
   if (!res.ok) {
     const err = new Error(typeof body.detail === 'string' ? body.detail : `Fehler ${res.status}`);
     err.status = res.status;
+    err.detail = typeof body.detail === 'string' ? body.detail : '';
     throw err;
   }
   return body;
@@ -293,4 +294,4 @@ setLang(store('firefly-lang') || (navigator.language?.startsWith('de') ? 'de' : 
 initProofread(api, store);
 initHornet(api);
 load();
-initLlm(api);
+showReadiness(api);

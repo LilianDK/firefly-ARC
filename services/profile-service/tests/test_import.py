@@ -198,7 +198,7 @@ def test_openai_unknown_model(openai_server):
 def test_openai_schema_not_supported_hint(openai_server):
     openai_server(status=400)
     r = _import()
-    assert r.status_code == 502 and "JSON-Modus" in r.json()["detail"]
+    assert r.status_code == 502 and "LLM_RESPONSE_FORMAT" in r.json()["detail"]
 
 
 def test_openai_server_unreachable(monkeypatch):
@@ -211,7 +211,7 @@ def test_openai_server_unreachable(monkeypatch):
     monkeypatch.setattr(config, "LLM_PROVIDER", "openai")
     monkeypatch.setattr(config, "LLM_MODEL", "m")
     r = _import()
-    assert r.status_code == 502 and "Adresse" in r.json()["detail"]
+    assert r.status_code == 502 and "LLM_BASE_URL" in r.json()["detail"]
 
 
 def test_unknown_provider_is_rejected(monkeypatch):
