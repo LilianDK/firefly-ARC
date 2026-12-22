@@ -17,7 +17,7 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="logo"></span> <span class="app-name">firefly-ARC</span> <span class="app-version">v0.1.0</span> <span class="muted" data-i18n="Mein Profil">Mein Profil</span></div>
+    <div class="brand"><span class="logo"></span> <span class="app-name">firefly-ARC</span> <span class="app-version">v0.1.0</span> <button type="button" id="btn-release-notes" class="info-button" aria-haspopup="dialog" data-i18n-title="Release Notes anzeigen" data-i18n-aria="Release Notes anzeigen" title="Release Notes anzeigen" aria-label="Release Notes anzeigen"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9.2v5"/><circle class="dot" cx="10" cy="6.2" r="1.1"/></svg></button></div>
     <div class="toolbar">
       <div class="lang-switch" role="radiogroup" data-i18n-aria="Eingabesprache" aria-label="Eingabesprache">
         <button type="button" role="radio" data-lang="de" aria-checked="true" title="Deutsch">DE</button>
@@ -67,6 +67,16 @@
       </div>
     </section>
   </main>
+
+  <dialog id="release-notes" class="release-notes" aria-labelledby="release-title">
+    <div class="release-content">
+      <header>
+        <h2 id="release-title" data-i18n="Release Notes">Release Notes</h2>
+        <button type="button" id="btn-release-close" data-i18n="Schließen">Schließen</button>
+      </header>
+      <div id="release-list"></div>
+    </div>
+  </dialog>
 
   <script type="module" src="app.js"></script>
 </body>

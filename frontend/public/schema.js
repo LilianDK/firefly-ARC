@@ -1,7 +1,7 @@
 // Europass-Lebenslauf: Abschnitte und Felder.
 // Diese Beschreibung steuert Formular und Vorschau gleichermaßen.
-// proof: true = Live-Korrekturvorschläge auch in diesem einzeiligen Feld (mehrzeilige
-// Felder haben sie immer). Nicht für Namen, Firmen, Orte und Links.
+// proof: true = Live-Korrekturvorschläge auch in diesem einzeiligen Feld oder Tag-Feld
+// (mehrzeilige Felder haben sie immer). Nicht für Namen, Firmen, Orte und Links.
 
 export const CEFR = ['', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
@@ -50,7 +50,7 @@ export const SECTIONS = [
       { key: 'jobTitle', label: 'Position / Berufsbezeichnung', type: 'text', proof: true, half: true, placeholder: 'z. B. Senior Data Scientist' },
       { shared: true, key: 'firstName', label: 'Vorname(n)', type: 'text', half: true, required: true },
       { shared: true, key: 'lastName', label: 'Nachname(n)', type: 'text', half: true, required: true },
-      { key: 'nationality', label: 'Staatsangehörigkeit(en)', type: 'tags', placeholder: 'Eingabe + Enter' },
+      { key: 'nationality', label: 'Staatsangehörigkeit(en)', type: 'tags', proof: true, placeholder: 'Eingabe + Enter' },
       { key: 'about', label: 'Über mich', type: 'textarea', rows: 4 },
     ],
   },
@@ -89,7 +89,7 @@ export const SECTIONS = [
     title: 'Sprachkenntnisse',
     kind: 'object',
     fields: [
-      { key: 'motherTongues', label: 'Muttersprache(n)', type: 'tags', placeholder: 'z. B. Deutsch + Enter' },
+      { key: 'motherTongues', label: 'Muttersprache(n)', type: 'tags', proof: true, placeholder: 'z. B. Deutsch + Enter' },
     ],
     sublists: [
       {
@@ -188,6 +188,14 @@ export const SECTIONS = [
       { key: 'role', label: 'Funktion', type: 'text', proof: true, half: true },
       ...period,
       { key: 'description', label: 'Beschreibung', type: 'textarea', rows: 2 },
+    ],
+  },
+  {
+    id: 'misc',
+    title: 'Sonstiges',
+    kind: 'object',
+    fields: [
+      { key: 'text', label: 'Interessen und weitere Angaben', type: 'textarea', rows: 5, placeholder: 'z. B. besondere Interessen, gewünschte Weiterbildungen, Projekte, die dich interessieren', hint: 'Mehrere Zeilen werden in der Vorschau zu Aufzählungspunkten.' },
     ],
   },
 ];

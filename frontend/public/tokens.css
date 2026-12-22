@@ -37,7 +37,7 @@
 
   --text-base:          calc(16px   * var(--ui-text-scale)); /* Grundschrift, Buttons, Eingabefelder */
   --text-app-name:      calc(21px   * var(--ui-text-scale)); /* „firefly-ARC“ in der Kopfzeile */
-  --text-brand:         calc(17px   * var(--ui-text-scale)); /* „Mein Profil“ neben dem App-Namen */
+  --text-brand:         calc(17px   * var(--ui-text-scale)); /* Grundgröße links in der Kopfzeile */
   --text-app-version:   calc(11.5px * var(--ui-text-scale)); /* „v0.1.0“ */
   --text-status:        calc(13px   * var(--ui-text-scale)); /* „Gespeichert“ usw. */
   --text-theme-toggle:  calc(13px   * var(--ui-text-scale)); /* „☾ Dunkel“ / „☀ Hell“ */
@@ -118,8 +118,8 @@
 
   /* ---------------------------------------------------------------
      5. Hintergrundmuster
-        Standard: keins (schlichte Fläche). Zum Einschalten unten bei
-        --fireflies url("img/fireflies-light.svg") eintragen.
+        Roboter-Glühwürmchen hinter Formular, Karten und Vorschau.
+        Zum Ausschalten unten bei --fireflies (hell und dunkel) none eintragen.
      --------------------------------------------------------------- */
   --fireflies-size: 300px;
 
@@ -150,7 +150,7 @@
   --import-border: #a9bfdf;   /* (nicht mehr genutzt) */
   --danger:        #c0392b;   /* Fehler, Pflichtfeld-Stern, Löschen */
   --preview-bg:    var(--bg);   /* Hintergrund hinter dem Lebenslauf */
-  --fireflies:     none;
+  --fireflies:     url("img/fireflies-light.svg");
 
   /* Kopfzeile (liegt immer auf Navy, daher eigene helle Töne) */
   --topbar-bg:           var(--navy);
@@ -163,6 +163,14 @@
   --topbar-status-ok:    #d6f1ff;
   --topbar-lang-active-bg: #ffffff;
   --logo-ring:           #ffffff33;
+
+  /* Fliegendes Glühwürmchen, das der Maus folgt */
+  --firefly-display:     block;     /* none = ausschalten */
+  --firefly-size:        44px;      /* Breite */
+  --firefly-line:        #1a5bb8;   /* Umriss, Augen, Mund */
+  --firefly-body:        #ffffff;
+  --firefly-light:       #6fb6ff;   /* Leuchten, Fühler, Wangen */
+  --firefly-wing:        #cfe3fbcc;
 
   /* ---------------------------------------------------------------
      7. Lebenslauf (Vorschau und Druck) – bleibt immer hell
@@ -218,6 +226,11 @@
   --accent-dark:   #1f63c0;
   --accent-soft:   #12305f;
 
+  --firefly-line:  #7fb2f0;
+  --firefly-body:  #051230;
+  --firefly-light: #8fd0ff;
+  --firefly-wing:  #7fb2f055;
+
   --bg:            #051230;
   --panel:         #0a1d42;
   --surface:       #0d2450;
@@ -233,5 +246,5 @@
   --preview-bg:    var(--bg);
   --card-shadow:   none;
   --cv-shadow:     0 4px 24px #00000066;
-  --fireflies:     none;
+  --fireflies:     url("img/fireflies-dark.svg");
 }

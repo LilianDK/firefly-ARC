@@ -5,6 +5,8 @@ import { initVersions, loadVersions, setVersion, versionPath, versionsBusy, draw
 import { t, setLang, getLang } from './i18n.js';
 import { showReadiness } from './status.js';
 import { initProofread } from './proofread.js';
+import { initFirefly } from './firefly.js';
+import { initReleaseNotes } from './release-notes.js';
 import { initHornet, isLinked, linkedItem, refreshLinked } from './hornet.js';
 
 const $ = (s) => document.querySelector(s);
@@ -328,5 +330,7 @@ initVersions({
 setLang(store('firefly-lang') || (navigator.language?.startsWith('de') ? 'de' : 'en'));
 initProofread(api, store);
 initHornet(api);
+initFirefly();
+initReleaseNotes();
 load();
 showReadiness(api);
