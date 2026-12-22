@@ -97,17 +97,34 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Image-Tags in values-prod.yaml aktualisieren
         env:
           FILE: charts/firefly-arc/values-prod.yaml
         run: |
           export SHA="sha-${GITHUB_SHA::7}"
-          yq -i '.frontend.tag = "frontend-" + strenv(SHA)
-                 | .profileService.tag = "profile-service-" + strenv(SHA)
-                 | .textExtractor.tag = "text-extractor-" + strenv(SHA)' "$FILE"
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$FILE"
-          git diff --cached --quiet || git commit -m "deploy: firefly-arc ${SHA}"
-          git pull --rebase
-          git push
+          # Bei schnell aufeinanderfolgenden Merges laufen mehrere Builds zugleich: die Tags
+          # immer auf dem neuesten main setzen und bei einem Wettlauf neu ansetzen
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            # Ein langsamer älterer Build darf eine neuere Version nicht zurücksetzen
+            LIVE="$(yq '.frontend.tag' "$FILE")"
+            LIVE="${LIVE##*sha-}"
+            if [ "$LIVE" != "${GITHUB_SHA::7}" ] && git merge-base --is-ancestor "$GITHUB_SHA" "$LIVE" 2>/dev/null; then
+              echo "Neuere Version $LIVE ist schon eingetragen"
+              exit 0
+            fi
+            yq -i '.frontend.tag = "frontend-" + strenv(SHA)
+                   | .profileService.tag = "profile-service-" + strenv(SHA)
+                   | .textExtractor.tag = "text-extractor-" + strenv(SHA)' "$FILE"
+            git add "$FILE"
+            git diff --cached --quiet && exit 0
+            git commit -m "deploy: firefly-arc ${SHA}"
+            git push origin HEAD:main && exit 0
+            sleep $((attempt * 3))
+          done
+          exit 1
