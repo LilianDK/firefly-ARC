@@ -21,9 +21,11 @@ DE = {
          "spokenInteraction": "B2", "writing": "", "certificate": ""}]},
     "digitalSkills": {"text": "Python\nSQL"},
     "projects": [], "certificates": [], "publications": [], "conferences": [], "memberships": [],
+    "misc": {"text": "- Interesse an MLOps\n- Weiterbildung Projektleitung"},
 }
 EN = json.loads(json.dumps(DE))
 EN["personal"].update(firstName="", jobTitle="Data scientist", nationality=["German"])
+EN["misc"]["text"] = ""
 
 
 def fake_transport(calls):
@@ -64,6 +66,8 @@ def test_import_returns_cleaned_draft(calls):
     assert "from" not in de["education"][0] and de["education"][0]["to"] == "2014-09"
     assert de["languages"]["other"][0] == {"language": "Englisch", "listening": "C1", "reading": "C1",
                                            "spokenProduction": "B2", "spokenInteraction": "B2"}
+    # Sonstiges: Freitext, leer fällt weg
+    assert de["misc"] == {"text": "Interesse an MLOps\nWeiterbildung Projektleitung"} and "misc" not in en
     # Name gilt für beide Sprachen
     assert en["personal"]["firstName"] == "Anna" and en["personal"]["jobTitle"] == "Data scientist"
     assert body["source"]["filename"] == "cv.pdf"
