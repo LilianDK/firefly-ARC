@@ -49,7 +49,7 @@ spec:
               value: {{ .Values.auth.userHeader | quote }}
             - name: DEFAULT_USER_ID
               value: {{ .Values.auth.defaultUserId | quote }}
-            # Standardwerte der KI-Verbindung; in der Oberfläche änderbar (gespeichert in MongoDB)
+            # KI-Verbindung: kommt nur von hier, in der Oberfläche nicht änderbar
             - name: LLM_PROVIDER
               value: {{ include "firefly-arc.llmProvider" . | quote }}
             {{- if or .Values.ollama.enabled .Values.llm.ollama.url }}

@@ -44,45 +44,6 @@
         <p data-i18n="firefly-ARC dient dazu, Mitarbeiterprofile im Europass-Format zu pflegen. Hier bearbeiten Sie Ihr eigenes Profil auf Deutsch und Englisch, rechts entsteht der Lebenslauf live zum Drucken oder als PDF. Eine Suche oder Liste über andere Profile gibt es nicht. Beim Import eines bisherigen Lebenslaufs (PDF oder Word) liest ein internes Sprachmodell das Dokument und füllt die Felder vor. Bitte prüfen Sie das Ergebnis vor dem Speichern. firefly-ARC ist ein Prototyp. Funktionen und gespeicherte Daten können sich noch ändern, deshalb ist ein langfristig stabiler Betrieb nicht garantiert. Die Anwendung läuft auf unserer internen Infrastruktur und unterliegt damit denselben Informationssicherheitsfreigaben wie unsere übrigen internen Anwendungen. Eine Anbindung an eine Public Cloud, wie beispielsweise an Copilot, besteht nicht.">firefly-ARC dient dazu, Mitarbeiterprofile im Europass-Format zu pflegen. Hier bearbeiten Sie Ihr eigenes Profil auf Deutsch und Englisch, rechts entsteht der Lebenslauf live zum Drucken oder als PDF. Eine Suche oder Liste über andere Profile gibt es nicht. Beim Import eines bisherigen Lebenslaufs (PDF oder Word) liest ein internes Sprachmodell das Dokument und füllt die Felder vor. Bitte prüfen Sie das Ergebnis vor dem Speichern. firefly-ARC ist ein Prototyp. Funktionen und gespeicherte Daten können sich noch ändern, deshalb ist ein langfristig stabiler Betrieb nicht garantiert. Die Anwendung läuft auf unserer internen Infrastruktur und unterliegt damit denselben Informationssicherheitsfreigaben wie unsere übrigen internen Anwendungen. Eine Anbindung an eine Public Cloud, wie beispielsweise an Copilot, besteht nicht.</p>
       </header>
       <p id="ready" class="ready" aria-live="polite" hidden></p>
-      <details id="llm-panel" class="llm-panel">
-        <summary><span class="llm-title" data-i18n="KI-Verbindung">KI-Verbindung</span> <span id="llm-badge" class="llm-badge"></span></summary>
-        <div class="llm-body">
-          <p class="llm-intro" data-i18n="Hier wird das Sprachmodell für den Lebenslauf-Import und die Korrekturvorschläge angeschlossen, z. B. ein lokales Ollama oder LM Studio oder ein KI-Server im internen Netz. Unterstützt wird Ollama und jede OpenAI-kompatible Schnittstelle. Die Einstellung gilt für alle Nutzer dieser Installation.">Hier wird das Sprachmodell für den Lebenslauf-Import und die Korrekturvorschläge angeschlossen, z. B. ein lokales Ollama oder LM Studio oder ein KI-Server im internen Netz. Unterstützt wird Ollama und jede OpenAI-kompatible Schnittstelle. Die Einstellung gilt für alle Nutzer dieser Installation.</p>
-          <div class="llm-grid">
-            <label for="llm-preset" data-i18n="Vorlage">Vorlage</label>
-            <select id="llm-preset">
-              <option value="ollama">Ollama</option>
-              <option value="lmstudio">LM Studio</option>
-              <option value="custom" data-i18n="Eigene Adresse (OpenAI-kompatibel)">Eigene Adresse (OpenAI-kompatibel)</option>
-            </select>
-            <label for="llm-url" data-i18n="Adresse">Adresse</label>
-            <input id="llm-url" type="url" class="mono" spellcheck="false" placeholder="https://ai-models.example/api/v1">
-            <label for="llm-model" data-i18n="Modell">Modell</label>
-            <div class="llm-row">
-              <input id="llm-model" class="mono" spellcheck="false" list="llm-models" placeholder="qwen2.5:7b">
-              <datalist id="llm-models"></datalist>
-              <button type="button" id="llm-test" data-i18n="Verbindung testen">Verbindung testen</button>
-            </div>
-            <label for="llm-key" data-i18n="API-Schlüssel">API-Schlüssel</label>
-            <div class="llm-row">
-              <input id="llm-key" type="password" class="mono" autocomplete="new-password" spellcheck="false">
-              <button type="button" id="llm-clear-key" class="link danger" data-i18n="löschen" hidden>löschen</button>
-            </div>
-            <span></span>
-            <div class="llm-checks">
-              <label class="checkbox"><input id="llm-json" type="checkbox"> <span data-i18n="JSON-Modus (abschalten, falls der Server response_format nicht kennt)">JSON-Modus (abschalten, falls der Server response_format nicht kennt)</span></label>
-              <label class="checkbox"><input id="llm-tls" type="checkbox"> <span data-i18n="Zertifikat prüfen (abschalten bei selbstsignierten Zertifikaten)">Zertifikat prüfen (abschalten bei selbstsignierten Zertifikaten)</span></label>
-            </div>
-          </div>
-          <p id="llm-result" class="llm-result" aria-live="polite"></p>
-          <div class="llm-actions">
-            <button type="button" id="llm-reset" class="link" data-i18n="Werte aus .env verwenden" hidden>Werte aus .env verwenden</button>
-            <span class="spacer"></span>
-            <button type="button" id="llm-cancel" data-i18n="Abbrechen">Abbrechen</button>
-            <button type="button" id="llm-save" class="primary" data-i18n="Speichern">Speichern</button>
-          </div>
-        </div>
-      </details>
       <div id="import-hint" class="import-hint" hidden>
         <strong data-i18n="Noch kein Profil?">Noch kein Profil?</strong>
         <span data-i18n="Über „Lebenslauf importieren“ oben rechts kannst du deinen bisherigen Lebenslauf als PDF oder Word-Datei hochladen, die Felder werden dann automatisch ausgefüllt.">Über „Lebenslauf importieren“ oben rechts kannst du deinen bisherigen Lebenslauf als PDF oder Word-Datei hochladen, die Felder werden dann automatisch ausgefüllt.</span>

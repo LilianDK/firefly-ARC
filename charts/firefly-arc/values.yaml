@@ -66,9 +66,8 @@ secrets:
   existingSecret: firefly-arc-env
 
 # Lebenslauf-Import. Nur lokale bzw. im eigenen Netz betriebene Modelle, keine Public Cloud.
-# Das sind die Standardwerte: In der Oberfläche („KI-Verbindung“) lässt sich die Verbindung
-# für die ganze Installation ändern (gespeichert in MongoDB, „Werte aus .env verwenden“
-# kehrt zu diesen Werten zurück). Ein API-Schlüssel kommt ins Secret (LLM_API_KEY).
+# Die Verbindung wird nur hier bzw. über Parameter im Argo-CD-Manifest eingestellt, nicht in
+# der Oberfläche. Ein API-Schlüssel kommt ins Secret (LLM_API_KEY).
 llm:
   # Kurzform für einen OpenAI-kompatiblen Server (z. B. als Argo-CD-Parameter):
   # gesetzt = provider openai mit dieser Adresse, z. B. https://ai-models.intern/api/v1

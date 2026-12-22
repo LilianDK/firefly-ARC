@@ -1,5 +1,5 @@
-// Live-Korrekturvorschläge: Nach einer Tipp-Pause prüft das LLM aus der KI-Verbindung
-// die geänderten Zeilen bzw. Sätze. Vorschläge erscheinen unter dem Feld und ändern den
+// Live-Korrekturvorschläge: Nach einer Tipp-Pause prüft das LLM die
+// geänderten Zeilen bzw. Sätze. Vorschläge erscheinen unter dem Feld und ändern den
 // Text erst nach einem Klick. Fällt das LLM aus, bleibt das Formular normal benutzbar.
 import { getLang, t } from './i18n.js';
 
@@ -209,7 +209,7 @@ async function pump() {
   } catch (err) {
     if (running !== run) return;  // abgebrochen, die nächste Prüfung läuft schon
     pausedUntil = Date.now() + ERROR_PAUSE;
-    setStatus(err.status === 504 ? 'Das Sprachmodell antwortet zu langsam.' : 'Das Sprachmodell ist nicht erreichbar.');
+    setStatus(err.detail || 'Das Sprachmodell ist nicht erreichbar.');
   }
   if (running !== run) return;
   running = null;

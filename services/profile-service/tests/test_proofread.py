@@ -55,12 +55,9 @@ def llm(monkeypatch):
 
     settings = {"value": llm_settings.LlmSettings("ollama", "http://ollama:11434", "qwen2.5:7b")}
 
-    async def current():
-        return settings["value"]
-
     real = httpx.AsyncClient
     monkeypatch.setattr(llm_settings.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
-    monkeypatch.setattr(llm_settings, "current", current)
+    monkeypatch.setattr(llm_settings, "current", lambda: settings["value"])
     state["settings"] = settings
     with TestClient(app) as client:
         state["client"] = client
@@ -95,8 +92,11 @@ def test_openai_kompatibel_ohne_json_modus(llm):
 
 
 def test_fehler_des_llm(llm):
+    def request():
+        return llm["client"].post("/api/proofread", json={"lang": "de", "text": "Viel Erfarung"})
+
     def post():
-        return llm["client"].post("/api/proofread", json={"lang": "de", "text": "Viel Erfarung"}).status_code
+        return request().status_code
 
     def raising(exc):
         def answer(_request):
@@ -106,6 +106,11 @@ def test_fehler_des_llm(llm):
     assert post() == 503
     llm["answer"] = raising(httpx.ConnectError("weg"))
     assert post() == 503
+    # Die Oberfläche zeigt den Grund an, sonst wirkt jeder Fehler wie „nicht erreichbar“
+    llm["answer"] = raising(httpx.ConnectError("[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed"))
+    assert "Zertifikat" in request().json()["detail"]
+    llm["answer"] = lambda _r: httpx.Response(401)
+    assert "lehnt den Zugriff ab" in request().json()["detail"]
     llm["answer"] = raising(httpx.ReadTimeout("langsam"))
     assert post() == 504
     for broken in ("kein json", '["x"]', '{"corrected": null}', '{"andere": "x"}'):
@@ -130,15 +135,12 @@ def test_abbruch_beendet_llm_anfrage(monkeypatch):
             cancelled.append(True)
             raise
 
-    async def current():
-        return None
-
     class Gone:
         async def is_disconnected(self):
             return True
 
     monkeypatch.setattr(proofread, "proofread", slow)
-    monkeypatch.setattr(llm_settings, "current", current)
+    monkeypatch.setattr(llm_settings, "current", lambda: None)
 
     async def run():
         with pytest.raises(main.HTTPException) as exc:

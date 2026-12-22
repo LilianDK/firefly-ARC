@@ -110,7 +110,7 @@ body.importing .editor { opacity: .55; pointer-events: none; }
 .lang-banner button { border-color: var(--hint-line); }
 .shared-note { margin: 0 0 10px; font-size: var(--text-note); color: var(--muted); }
 
-/* KI-Verbindung und Bereitschaft */
+/* Bereitschaft */
 .ready {
   margin: 0 0 10px; padding: var(--banner-padding); font-size: var(--text-small); color: var(--ink);
   background: var(--panel); border: var(--border-width) solid var(--line); border-left: var(--banner-accent-width) solid var(--line); border-radius: var(--radius-small);
@@ -118,30 +118,6 @@ body.importing .editor { opacity: .55; pointer-events: none; }
 .ready.ok { border-left-color: var(--accent); }
 .ready.warn { border-left-color: var(--danger); }
 .ready[hidden] { display: none; }
-.llm-panel { margin: 0 0 12px; background: var(--panel); border: var(--border-width) solid var(--line); border-radius: var(--radius-card); }
-.llm-panel > summary { list-style: none; cursor: pointer; padding: 10px 14px; display: flex; align-items: center; gap: 8px; user-select: none; }
-.llm-title { font-weight: var(--weight-bold); color: var(--ink); }
-.llm-badge { font-family: var(--font-mono); font-size: var(--text-tiny); text-transform: uppercase; letter-spacing: .5px; color: var(--muted); border: var(--border-width) solid var(--line); border-radius: var(--radius-small); padding: 1px 6px; }
-.llm-badge:empty { display: none; }
-.llm-body { padding: 0 14px 12px; display: flex; flex-direction: column; gap: 10px; }
-.llm-intro { margin: 0; font-size: var(--text-small); color: var(--muted); line-height: var(--leading-intro); }
-.llm-grid { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; align-items: center; }
-.llm-grid > label { font-size: var(--text-label); font-weight: var(--weight-bold); color: var(--ink); }
-.llm-grid input:not([type=checkbox]), .llm-grid select { width: 100%; min-width: 0; padding: var(--input-padding); border: var(--border-width) solid var(--field); border-radius: var(--radius-input); background: var(--field); }
-.llm-grid input:focus, .llm-grid select:focus { outline: var(--focus-ring-width) solid color-mix(in srgb, var(--accent) 30%, transparent); border-color: var(--accent); background: var(--surface); }
-.llm-grid .mono { font-family: var(--font-mono); font-size: var(--text-small); }
-.llm-row { display: flex; gap: 8px; align-items: center; min-width: 0; }
-.llm-row input { flex: 1; }
-.llm-row button { white-space: nowrap; }
-.llm-grid select, .llm-body button { font-size: var(--text-small); }
-.llm-checks { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-small); }
-.llm-result { margin: 0; font-size: var(--text-small); color: var(--muted); min-height: 1em; }
-.llm-result:empty { display: none; }
-.llm-result.ok { color: var(--accent); }
-.llm-result.error { color: var(--danger); }
-.llm-actions { display: flex; align-items: center; gap: 8px; border-top: var(--border-width) solid var(--line); padding-top: 10px; }
-.llm-actions .spacer { flex: 1; }
-@media (max-width: 760px) { .llm-grid { grid-template-columns: 1fr; } .llm-grid > span:empty { display: none; } }
 
 /* ---------- 5. Formular ---------- */
 .form { display: flex; flex-direction: column; gap: var(--form-gap); }

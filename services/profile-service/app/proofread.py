@@ -1,6 +1,6 @@
 """Live-Korrekturvorschläge beim Ausfüllen: Tippfehler, Rechtschreibung, Grammatik.
 
-Das LLM aus der KI-Verbindung liefert den korrigierten Text. Die einzelnen
+Das konfigurierte LLM liefert den korrigierten Text. Die einzelnen
 Vorschläge berechnet der Service selbst aus dem Wortvergleich mit dem Original:
 So passen Positionen immer, auch bei kleinen Modellen. Gespeichert wird nichts,
 und die Texte gehen auch nicht an das Tracing (es sind unfertige Entwürfe, und
@@ -130,7 +130,12 @@ async def proofread(text: str, lang: str, s: LlmSettings) -> list[dict]:
         raise HTTPException(504, "Das Sprachmodell antwortet zu langsam.")
     except httpx.HTTPError as exc:
         log.warning("LLM-Server %s nicht erreichbar: %s", url, exc)
+        if llm_settings.is_certificate_error(exc):
+            raise HTTPException(503, "Das Zertifikat des Sprachmodell-Servers wird nicht anerkannt.")
         raise HTTPException(503, "Das Sprachmodell ist nicht erreichbar.")
+    if resp.status_code in (401, 403):
+        log.warning("LLM-Server lehnt den Zugriff ab (%s), LLM_API_KEY prüfen", resp.status_code)
+        raise HTTPException(503, "Das Sprachmodell lehnt den Zugriff ab.")
     if resp.status_code >= 400:
         log.warning("LLM-Server-Fehler %s bei der Korrektur: %.300s", resp.status_code, resp.text)
         raise HTTPException(503, "Das Sprachmodell hat einen Fehler gemeldet.")

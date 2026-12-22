@@ -28,11 +28,5 @@ class Database:
             raise RuntimeError("Datenbank ist nicht verbunden")
         return self.db["profiles"]
 
-    @property
-    def settings(self) -> AsyncCollection:
-        if self.db is None:
-            raise RuntimeError("Datenbank ist nicht verbunden")
-        return self.db["settings"]
-
 
 database = Database()

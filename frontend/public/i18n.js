@@ -191,6 +191,11 @@ const EN = {
   'Vorschlag': 'Suggestion',
   'Das Sprachmodell antwortet zu langsam.': 'The language model is responding too slowly.',
   'Das Sprachmodell ist nicht erreichbar.': 'The language model is not reachable.',
+  'Das Sprachmodell lehnt den Zugriff ab.': 'The language model denies access.',
+  'Das Sprachmodell hat einen Fehler gemeldet.': 'The language model reported an error.',
+  'Das Zertifikat des Sprachmodell-Servers wird nicht anerkannt.': 'The certificate of the language model server is not trusted.',
+  'Die Antwort des Sprachmodells konnte nicht gelesen werden.': 'The answer of the language model could not be read.',
+  'Kein Modell konfiguriert.': 'No model configured.',
   'Zurzeit keine Vorschläge, ein neuer Versuch folgt beim Weiterschreiben.': 'No suggestions right now; it will try again as you keep typing.',
   // Projekte aus hornet und Eigenleistung (STAR)
   'Projekt in hornet suchen': 'Find a project in hornet',
@@ -225,22 +230,7 @@ const EN = {
   'Wofür warst du verantwortlich, was war dein Ziel?': 'What were you responsible for, what was your goal?',
   'Was hast du konkret selbst getan?': 'What exactly did you do yourself?',
   'Was hat dein Beitrag bewirkt, möglichst messbar?': 'What did your contribution achieve, ideally in numbers?',
-  // KI-Verbindung
-  'KI-Verbindung': 'AI connection',
-  'Hier wird das Sprachmodell für den Lebenslauf-Import und die Korrekturvorschläge angeschlossen, z. B. ein lokales Ollama oder LM Studio oder ein KI-Server im internen Netz. Unterstützt wird Ollama und jede OpenAI-kompatible Schnittstelle. Die Einstellung gilt für alle Nutzer dieser Installation.': 'Connects the language model used for CV import and correction suggestions, e.g. a local Ollama or LM Studio or an AI server on the internal network. Ollama and any OpenAI-compatible API are supported. The setting applies to all users of this installation.',
-  'Vorlage': 'Preset',
-  'Eigene Adresse (OpenAI-kompatibel)': 'Custom address (OpenAI-compatible)',
-  'Adresse': 'Address',
-  'Modell': 'Model',
-  'Verbindung testen': 'Test connection',
-  'API-Schlüssel': 'API key',
-  'löschen': 'delete',
-  'JSON-Modus (abschalten, falls der Server response_format nicht kennt)': 'JSON mode (turn off if the server does not support response_format)',
-  'Zertifikat prüfen (abschalten bei selbstsignierten Zertifikaten)': 'Verify certificate (turn off for self-signed certificates)',
-  'Werte aus .env verwenden': 'Use values from .env',
-  'Abbrechen': 'Cancel',
-  'gespeichert (leer lassen = behalten)': 'stored (leave empty to keep)',
-  'nicht nötig bei lokalen Servern': 'not needed for local servers',
+  // Bereitschaft
   'Prüfe Verbindung …': 'Checking connection …',
   'Extractor': 'Extractor',
   'nicht erreichbar': 'not reachable',
@@ -248,11 +238,6 @@ const EN = {
   'Bereit': 'Ready',
   'Nicht bereit': 'Not ready',
   'Status unbekannt': 'Status unknown',
-  'Teste …': 'Testing …',
-  'Verfügbar': 'Available',
-  'Gespeicherte KI-Verbindung verwerfen und wieder die Werte aus der .env verwenden?': 'Discard the saved AI connection and use the values from .env again?',
-  'Werte aus .env werden verwendet.': 'Using values from .env.',
-  'Gespeicherten API-Schlüssel löschen?': 'Delete the stored API key?',
 };
 
 export const MONTHS = {
