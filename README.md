@@ -53,6 +53,7 @@ Konfiguration über Umgebungsvariablen: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR
 - **Deutsch / Englisch:** Mit dem Umschalter DE/EN oben pflegt man zwei Fassungen des Lebenslaufs. Formular und Vorschau wechseln die Sprache mit. Name und Foto gelten für beide Fassungen. Ist eine Fassung noch leer, kann man die andere als Vorlage übernehmen und dann übersetzen.
 - **Formular** mit den Europass-Abschnitten: Persönliche Informationen (akademischer Titel, Vor-/Nachname, Position, Foto, Staatsangehörigkeit, „Über mich“), Berufserfahrung, Schul- und Berufsbildung (inkl. Abschlussarbeit), Sprachkenntnisse (GER-Raster A1–C2), Digitale Kompetenzen (Freitext), Projekte, Veröffentlichungen, Zertifikate, Konferenzen, Mitgliedschaften, Sonstiges (Freitext, z. B. besondere Interessen, Weiterbildungs- und Projektwünsche).
 - **Live-Vorschau** im A4-Layout; leere Abschnitte werden ausgeblendet. Mehrzeilige Beschreibungen werden zu Aufzählungen.
+- **Übersetzen zwischen Deutsch und Englisch:** Steht in der deutschen Fassung englischer Text, erscheint unter dem Feld „Auf Deutsch übersetzen“, in der englischen Fassung bei deutschem Text „Translate to English“. Ein Klick ersetzt den Text im Feld, „Original wiederherstellen“ holt ihn zurück. Angeboten wird das in denselben Feldern wie die Korrekturvorschläge, außer bei Schlagwörtern. Die Sprache erkennt der Browser an häufigen Wörtern; kurze Titel wie „Project Manager“ gelten nicht als englisch. Abschaltbar über das zweite Häkchen über dem Formular (gilt je Browser).
 - **Lebenslauf importieren (Initial Load):** Bisherigen Lebenslauf als PDF oder Word-Datei (.docx) hochladen. Der Text-Extraktor liest den Text, ein lokales LLM ordnet ihn den Feldern zu und erstellt die deutsche und die englische Fassung. Das Ergebnis erscheint im Formular und wird erst mit „Speichern“ übernommen. Kontaktdaten, Hobbys usw. werden bewusst nicht übernommen; fachliche Interessen, Weiterbildungs- und Projektwünsche landen unter „Sonstiges“. Gescannte PDFs ohne Texterkennung und alte .doc-Dateien gehen nicht.
 - **Projekte aus hornet verknüpfen:** Im Abschnitt „Projekte“ sucht man das Projekt in [hornet-ARC](https://github.com/LilianDK/hornet-ARC) und verknüpft es. Titel, Auftraggeber, Zeitraum und Beschreibung kommen aus hornet, auszufüllen ist nur die Eigenleistung nach STAR (Situation, Aufgabe, Vorgehen, Ergebnis). Siehe „Projekte aus hornet“.
 - **Korrekturvorschläge beim Tippen:** Nach einer kurzen Tipp-Pause prüft das Sprachmodell die geänderte Zeile auf Tippfehler und Grammatik, auf Deutsch oder Englisch je nach Fassung. Vorschläge stehen unter dem Feld und lassen sich übernehmen (Strg+Z geht) oder verwerfen, von selbst wird nichts geändert. Geprüft werden mehrzeilige Felder und Felder mit `proof: true` in `schema.js`, also keine Namen, Firmen oder Orte. Bei Staatsangehörigkeit und Muttersprache gilt das auch für schon mit Enter bestätigte Einträge (dort ohne Strg+Z). Abschaltbar über das Häkchen über dem Formular (gilt je Browser).
@@ -79,6 +80,7 @@ Der Profil-Service ermittelt den Mitarbeiter aus dem HTTP-Header `X-User-Id` (Na
 | PATCH | `/api/me/versions/{id}` | Name und Unterschied ändern, Body `{name, difference}` |
 | DELETE | `/api/me/versions/{id}` | Version löschen (nicht `standard`) |
 | POST | `/api/me/import` | Lebenslauf hochladen (multipart, Feld `file`), Antwort: Profilentwurf `{de, en}`, speichert nichts |
+| POST | `/api/translate` | Text eines Feldes übersetzen, Body `{lang, text}` mit `lang` als Zielsprache, Antwort `{text}`, speichert nichts |
 | POST | `/api/proofread` | Eine Zeile prüfen, Body `{lang, text}`, Antwort `{corrections: [{start, end, original, replacement}]}`, speichert nichts |
 | GET | `/api/hornet/projects?q=…` | Projekte in hornet suchen, Antwort `{projects, total}` (höchstens 20 Treffer) |
 | POST | `/api/hornet/projects/lookup` | Aktueller Stand verknüpfter Projekte, Body `{ids}`, Antwort `{projects, missing}` |
@@ -292,6 +294,7 @@ frontend/                    Oberfläche (statisch, ohne Build-Schritt) + nginx
   public/schema.js           Europass-Felder – steuert Formular und Vorschau
   public/form.js             Formular
   public/proofread.js        Korrekturvorschläge beim Tippen
+  public/translate.js        Übersetzung Deutsch/Englisch: Sprache erkennen, anbieten, ersetzen
   public/hornet.js           Projekte aus hornet suchen und verknüpfen
 
   public/dom.js              Helfer zum Bauen von DOM-Elementen
@@ -308,6 +311,7 @@ services/profile-service/    Python-Microservice (FastAPI + PyMongo Async)
   app/llm_settings.py        KI-Verbindung: Werte aus der Umgebung, Erreichbarkeit prüfen
   app/cv_import.py           Lebenslauf-Import: Extraktor aufrufen, LLM-Anbindung (Ollama, OpenAI-kompatible Server), Zielschema
   app/proofread.py           Korrekturvorschläge: LLM-Aufruf und Wortvergleich
+  app/translate.py           Übersetzung eines Feldes (Deutsch/Englisch)
   app/hornet.py              Projekte aus hornet-ARC lesen
   app/tracing.py             Langfuse-Tracing (optional)
   tests/                     API-Tests (pytest, benötigen eine laufende MongoDB)

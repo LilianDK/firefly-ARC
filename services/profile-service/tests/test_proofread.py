@@ -5,10 +5,8 @@ import json
 
 import httpx
 import pytest
-from fastapi.testclient import TestClient
 
 from app import config, llm_settings, main, proofread
-from app.main import app
 
 
 def pairs(original, corrected):
@@ -41,27 +39,6 @@ def test_kein_schlusspunkt_und_keine_umformulierung():
     assert pairs("Leitung des Teams", "Leitung des Teams.") == []
     assert pairs("Leitung des Teams", "I managed a group of people at work") == []
     assert pairs("Leitung des Teams", "") == []
-
-
-@pytest.fixture()
-def llm(monkeypatch):
-    """Simuliertes LLM; answer lässt sich je Test ersetzen."""
-    state = {"calls": [], "answer": lambda request: httpx.Response(500)}
-
-    async def handler(request: httpx.Request) -> httpx.Response:
-        state["calls"].append(request)
-        result = state["answer"](request)
-        return await result if asyncio.iscoroutine(result) else result
-
-    settings = {"value": llm_settings.LlmSettings("ollama", "http://ollama:11434", "qwen2.5:7b")}
-
-    real = httpx.AsyncClient
-    monkeypatch.setattr(llm_settings.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
-    monkeypatch.setattr(llm_settings, "current", lambda: settings["value"])
-    state["settings"] = settings
-    with TestClient(app) as client:
-        state["client"] = client
-        yield state
 
 
 def ollama(content):
