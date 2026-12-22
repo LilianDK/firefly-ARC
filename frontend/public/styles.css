@@ -117,6 +117,21 @@ body.importing .editor { opacity: .55; pointer-events: none; }
 .lang-banner button { border-color: var(--hint-line); }
 .shared-note { margin: 0 0 10px; font-size: var(--text-note); color: var(--muted); }
 
+/* Profilversionen: Auswahl bleibt beim Scrollen sichtbar, damit klar ist, was man bearbeitet */
+.versions {
+  position: sticky; top: -28px; /* gleicht den oberen Rand aus --editor-padding aus */ z-index: 10; margin: 0 0 10px; padding: var(--banner-padding);
+  display: flex; flex-direction: column; gap: 8px; font-size: var(--text-body);
+  background: var(--panel); border: var(--border-width) solid var(--line); border-radius: var(--radius-small); box-shadow: var(--card-shadow);
+}
+.versions:empty { display: none; }
+.versions p { margin: 0; overflow-wrap: anywhere; }
+.version-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.version-row > label { font-size: var(--text-label); font-weight: var(--weight-bold); }
+.version-row > select { flex: 1 1 180px; min-width: 0; padding: var(--input-padding); border: var(--border-width) solid var(--field); border-radius: var(--radius-input); background: var(--field); text-overflow: ellipsis; }
+.version-form { display: flex; flex-direction: column; gap: 8px; }
+.version-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.version-actions .danger, .version-error { color: var(--danger); }
+
 /* Bereitschaft */
 .ready {
   margin: 0 0 10px; padding: var(--banner-padding); font-size: var(--text-small); color: var(--ink);
@@ -340,6 +355,7 @@ details.item[open] > summary { border-bottom: var(--border-width) solid var(--li
   .toolbar { flex-wrap: wrap; }
   .layout { height: auto; }
   .editor, .preview-pane { overflow: visible; }
+  .versions { position: static; }
   .preview-scroll { padding: var(--mobile-preview-padding); }
   .grid { column-gap: 6px; } /* 29 Lücken: größere sprengen die Bildschirmbreite */
   .field.half, .field.third { grid-column: span 30; }
