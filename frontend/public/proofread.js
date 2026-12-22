@@ -1,17 +1,16 @@
 // Live-Korrekturvorschläge: Nach einer Tipp-Pause prüft das LLM die
 // geänderten Zeilen bzw. Sätze. Vorschläge erscheinen unter dem Feld und ändern den
 // Text erst nach einem Klick. Fällt das LLM aus, bleibt das Formular normal benutzbar.
+import { api } from './api.js';
+import { $, el, fieldButton } from './dom.js';
 import { getLang, t } from './i18n.js';
+import { carryOver, inputSource, segments } from './proofread-text.js';
+import { store } from './storage.js';
 import { offersTranslation } from './translate.js';
 
 const TYPING_PAUSE = 1200;    // ms ohne Eingabe, bevor geprüft wird
 const ERROR_PAUSE = 60_000;   // ms Ruhe nach einem Fehler
-const MAX_CHARS = 2000;       // wie im Profil-Service
-const MIN_SENTENCE = 80;      // kürzere Sätze zusammen prüfen (auch wegen „z. B. …“)
 
-const $ = (s) => document.querySelector(s);
-
-let api;
 let enabled = true;
 let pausedUntil = 0;
 let timer;
@@ -23,67 +22,6 @@ const edited = new WeakMap(); // Profil-Objekt -> { Feldname: Zeitpunkt der letz
 
 const keyOf = (field, text) => `${field.lang}\n${text}`;
 const editedAt = (field) => edited.get(field.owner)?.[field.key] || 0;
-
-/**
- * Zugriff auf den Text eines normalen Eingabefelds. Felder, deren Text nicht (nur) im
- * Eingabefeld steht, z. B. Tags, liefern ein eigenes Objekt mit denselben Funktionen.
- */
-export function inputSource(input) {
-  return {
-    text: () => input.value,
-    caret: () => input.selectionStart,
-    onChange: (fn) => input.addEventListener('input', fn),
-    replace(start, end, replacement) {
-      const delta = replacement.length - (end - start);
-      const move = (pos) => (pos >= end ? pos + delta : Math.min(pos, start + replacement.length));
-      const [selStart, selEnd] = [move(input.selectionStart), move(input.selectionEnd)];
-      input.focus();
-      input.setSelectionRange(start, end);
-      // execCommand erhält Strg+Z und löst selbst „input“ aus; sonst direkt ersetzen
-      if (!document.execCommand('insertText', false, replacement)) {
-        input.setRangeText(replacement, start, end, 'end');
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-      input.setSelectionRange(selStart, selEnd);
-    },
-  };
-}
-
-/** Text in Prüfabschnitte teilen: Zeilen, lange Zeilen zusätzlich an Satzenden. */
-export function segments(value) {
-  const out = [];
-  for (const { 0: line, index } of value.matchAll(/[^\n]+/g)) {
-    const push = (from, to) => {
-      const raw = line.slice(from, to);
-      const text = raw.trim();
-      if (text.length <= MAX_CHARS && /\p{L}{3}/u.test(text)) out.push({ start: index + from + raw.indexOf(text), text });
-    };
-    let from = 0;
-    for (const m of line.matchAll(/[.!?]\s+(?=\p{Lu})/gu)) {
-      if (m.index + 1 - from < MIN_SENTENCE) continue;
-      push(from, m.index + 1);
-      from = m.index + 1;
-    }
-    push(from, line.length);
-  }
-  return out;
-}
-
-/** Vorschläge nach einer Eingabe mitnehmen, soweit ihre Stelle unverändert blieb. */
-export function carryOver(items, before, after) {
-  const max = Math.min(before.length, after.length);
-  let head = 0;
-  while (head < max && before[head] === after[head]) head++;
-  let tail = 0;
-  while (tail < max - head && before[before.length - 1 - tail] === after[after.length - 1 - tail]) tail++;
-  const shift = after.length - before.length;
-  const isWord = (ch) => ch !== undefined && /\S/.test(ch);
-  return items.flatMap((c) => {
-    const moved = c.end <= head ? c : c.start >= before.length - tail ? { ...c, start: c.start + shift, end: c.end + shift } : null;
-    // am Wort weitergeschrieben: der Vorschlag passt nicht mehr
-    return moved && !isWord(after[moved.start - 1]) && !isWord(after[moved.end]) ? [moved] : [];
-  });
-}
 
 /** Offene Vorschläge eines Feldes: geprüfte Abschnitte aus dem Ergebnis, sonst mitgenommene. */
 function openItems(field) {
@@ -112,36 +50,20 @@ function render(field) {
   field.signature = signature;
   field.list.hidden = !visible.length;
   const nodes = visible.map((c, i) => suggestion(field, c, i));
-  if (visible.length > 1) nodes.push(button('link', t('Alle übernehmen'), () => apply(field, field.visible)));
+  if (visible.length > 1) nodes.push(fieldButton('link', t('Alle übernehmen'), () => apply(field, field.visible)));
   field.list.replaceChildren(...nodes);
-}
-
-function button(cls, text, onclick) {
-  const b = Object.assign(document.createElement('button'), { type: 'button', className: cls, textContent: text });
-  // Fokus im Feld lassen, sonst springt auf dem Handy die Tastatur
-  b.addEventListener('mousedown', (e) => e.preventDefault());
-  b.addEventListener('click', onclick);
-  return b;
 }
 
 function suggestion(field, c, i) {
   // Positionen verschieben sich beim Tippen: immer den aktuellen Stand verwenden
-  const accept = button('proof-apply', '', () => apply(field, [field.visible[i]]));
-  accept.title = t('Übernehmen');
-  accept.setAttribute('aria-label', `${t('Vorschlag')}: ${c.original} → ${c.replacement}. ${t('Übernehmen')}`);
-  const del = Object.assign(document.createElement('del'), { textContent: c.original });
-  const ins = Object.assign(document.createElement('ins'), { textContent: c.replacement });
-  accept.append(del, ' → ', ins);
-  const reject = button('proof-dismiss', '✕', () => {
+  const accept = fieldButton('proof-apply', [el('del', { text: c.original }), ' → ', el('ins', { text: c.replacement })],
+    () => apply(field, [field.visible[i]]),
+    { title: t('Übernehmen'), 'aria-label': `${t('Vorschlag')}: ${c.original} → ${c.replacement}. ${t('Übernehmen')}` });
+  const reject = fieldButton('proof-dismiss', '✕', () => {
     dismissed.add(dismissKey(field, c));
     render(field);
-  });
-  reject.title = t('Verwerfen');
-  reject.setAttribute('aria-label', `${t('Verwerfen')}: ${c.original} → ${c.replacement}`);
-  const item = document.createElement('span');
-  item.className = 'proof-item';
-  item.append(accept, reject);
-  return item;
+  }, { title: t('Verwerfen'), 'aria-label': `${t('Verwerfen')}: ${c.original} → ${c.replacement}` });
+  return el('span', { class: 'proof-item' }, accept, reject);
 }
 
 function apply(field, items) {
@@ -262,8 +184,7 @@ export function attachProofread(def) {
   }
 }
 
-export function initProofread(apiFn, store) {
-  api = apiFn;
+export function initProofread() {
   const toggle = $('#proof-on');
   enabled = store('firefly-proofread') !== 'off';
   toggle.checked = enabled;

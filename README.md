@@ -308,8 +308,12 @@ argocd/application.yaml      Argo-CD-Application als Referenz
 ollama-model/Dockerfile      Image mit fertig geladenem Modell (Cluster ohne Internet)
 frontend/                    Oberfläche (statisch, ohne Build-Schritt) + nginx
   public/schema.js           Europass-Felder – steuert Formular und Vorschau
-  public/form.js             Formular
-  public/proofread.js        Korrekturvorschläge beim Tippen
+  public/profile.js          Profil-Objekt: leer anlegen, geladene Profile angleichen, zum Speichern aufbereiten
+  public/form.js             Formular: Abschnitte und Listeneinträge
+  public/fields.js           Einzelne Eingabefelder (Schlagwörter in tags.js, Foto in photo.js)
+  public/api.js              Zugriff auf den Profil-Service
+  public/storage.js          Lokale Ablage im Browser
+  public/proofread.js        Korrekturvorschläge beim Tippen (Textarbeit in proofread-text.js)
   public/translate.js        Übersetzung Deutsch/Englisch: Sprache erkennen, anbieten, ersetzen
   public/hornet.js           Projekte aus hornet suchen und verknüpfen
   public/versions.js         Profilversionen wechseln, anlegen, bearbeiten, löschen
@@ -318,17 +322,22 @@ frontend/                    Oberfläche (statisch, ohne Build-Schritt) + nginx
   public/dom.js              Helfer zum Bauen von DOM-Elementen
   public/status.js           Statuszeile: Text-Extraktor und LLM erreichbar?
   public/preview.js          Lebenslauf-Vorschau
-  public/i18n.js             Englische Beschriftungen für Formular und Lebenslauf
+  public/i18n.js             Eingabesprache, Datumsformate
+  public/en.js               Englische Beschriftungen für Formular und Lebenslauf
   public/tokens.css          Design-Tokens: Farben, Schriften, Textgrößen, Abstände (hier das Aussehen ändern)
   public/styles.css          Aufbau der Bausteine, liest alle Werte aus tokens.css
 services/profile-service/    Python-Microservice (FastAPI + PyMongo Async)
-  app/main.py                REST-Endpunkte
-  app/profiles.py            Anmeldung, Prüfung und Ausgabe eines Profils
-  app/versions.py            Endpunkte für Profilversionen
+  app/main.py                Aufbau der Anwendung
+  app/routes/                REST-Endpunkte: Profil und Import, Versionen, Admin-Sicht, Schreibhilfen, hornet, Status
+  app/auth.py                Anmeldung über das App-Portal, Rollen
+  app/profiles.py            Prüfung, Ausgabe und Speichern eines Profils
   app/db.py                  MongoDB-Anbindung
   app/llm_settings.py        KI-Verbindung: Werte aus der Umgebung, Erreichbarkeit prüfen
-  app/cv_import.py           Lebenslauf-Import: Extraktor aufrufen, LLM-Anbindung (Ollama, OpenAI-kompatible Server), Zielschema
-  app/proofread.py           Korrekturvorschläge: LLM-Aufruf und Wortvergleich
+  app/llm.py                 Gemeinsames für LLM-Anfragen, Textanfragen für Korrektur und Übersetzung
+  app/cv_import.py           Lebenslauf-Import: Extraktor aufrufen, Ergebnis aufbereiten
+  app/cv_llm.py              Lebenslauf-Import: Anfrage an Ollama oder OpenAI-kompatible Server
+  app/cv_schema.py           Lebenslauf-Import: Zielschema und Anweisung für das LLM
+  app/proofread.py           Korrekturvorschläge: Anweisung und Wortvergleich
   app/translate.py           Übersetzung eines Feldes (Deutsch/Englisch)
   app/hornet.py              Projekte aus hornet-ARC lesen
   app/tracing.py             Langfuse-Tracing (optional)

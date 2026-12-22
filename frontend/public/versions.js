@@ -1,6 +1,7 @@
 // Versionen des eigenen Profils: Leiste über dem Formular zum Wechseln, Anlegen,
 // Bearbeiten (Name, Unterschied) und Löschen. Den Inhalt lädt und speichert app.js.
-import { el } from './dom.js';
+import { api } from './api.js';
+import { $, el } from './dom.js';
 import { t } from './i18n.js';
 
 const STANDARD = 'standard';
@@ -22,16 +23,15 @@ export const versionPath = (id = current) => `/me/versions/${encodeURIComponent(
 
 /**
  * @param {object} hooks
- *   api, remember(id), recall()   Zugriff auf Service und lokale Ablage
+ *   remember(id), recall()        zuletzt geöffnete Version merken
  *   state()                       {saved, dirty, blocked}
  *   content()                     aktueller Formularinhalt {de, en}
- *   open(id)                      Version laden und anzeigen, true bei Erfolg
+ *   open(id)                      Version laden und anzeigen
  *   created()                     Formularinhalt ist jetzt die neue, gespeicherte Version
- *   status(text, kind)
  */
 export function initVersions(hooks) {
   app = hooks;
-  root = document.querySelector('#versions');
+  root = $('#versions');
   current = app.recall() || STANDARD;
 }
 
@@ -42,7 +42,7 @@ export function setVersion(id) {
 }
 
 export async function loadVersions() {
-  list = (await app.api('/me/versions')).versions;
+  list = (await api('/me/versions')).versions;
   // Zuletzt geöffnete Version inzwischen gelöscht (oder andere Person angemeldet)
   if (!list.some((v) => v.id === current)) setVersion(STANDARD);
 }
@@ -88,13 +88,13 @@ const change = (id) => {
 const submit = () => run(async () => {
   const details = { name: draft.name, difference: draft.difference };
   if (mode === 'new') {
-    const created = await app.api('/me/versions', { method: 'POST', body: JSON.stringify({ ...details, ...app.content() }) });
+    const created = await api('/me/versions', { method: 'POST', body: JSON.stringify({ ...details, ...app.content() }) });
     mode = '';
     list.push({ id: created.id, name: created.name, difference: created.difference });
     setVersion(created.id);
     app.created();
   } else {
-    const changed = await app.api(versionPath(), { method: 'PATCH', body: JSON.stringify(details) });
+    const changed = await api(versionPath(), { method: 'PATCH', body: JSON.stringify(details) });
     mode = '';
     list = list.map((v) => (v.id === changed.id ? changed : v));
     drawVersions();
@@ -105,7 +105,7 @@ const remove = () => {
   if (!confirm(`${t('Diese Version endgültig löschen?')}\n\n${entry().name}`)) return;
   run(async () => {
     const id = current;
-    await app.api(versionPath(id), { method: 'DELETE' });
+    await api(versionPath(id), { method: 'DELETE' });
     list = list.filter((v) => v.id !== id);
     await app.open(STANDARD);
   });

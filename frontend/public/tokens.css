@@ -44,7 +44,6 @@
   --text-page-title:    calc(30px   * var(--ui-text-scale)); /* Überschrift „Mein Profil“ */
   --text-page-intro:    calc(14px   * var(--ui-text-scale)); /* Beschreibung darunter */
   --text-section-title: calc(16px   * var(--ui-text-scale)); /* Abschnittstitel „Persönliche Informationen“ */
-  --text-mono-label:    calc(11px   * var(--ui-text-scale)); /* kleine Monospace-Beschriftungen, z. B. „LEBENSLAUF“ */
   --text-badge:         calc(10.5px * var(--ui-text-scale)); /* Zähler neben Abschnittstiteln */
   --text-label:         calc(13px   * var(--ui-text-scale)); /* Feldbeschriftungen */
   --text-hint:          calc(12px   * var(--ui-text-scale)); /* Hinweise unter Feldern */
@@ -62,7 +61,6 @@
   /* Zeilenhöhen und Laufweiten */
   --leading-input:      1.4;
   --leading-intro:      1.5;
-  --tracking-section:   1.6px;  /* Großbuchstaben-Abschnittstitel */
   --tracking-app-name:  .3px;
   --tracking-page-title: -.2px;
 
@@ -109,7 +107,6 @@
   --radius-input:  5px;
   --radius-small:  4px;   /* Banner, Fehlerstatus */
   --radius-pill:   12px;  /* Tags */
-  --radius-chip:   14px;  /* Auswahl-Chips */
   --radius-badge:  9px;
 
   --border-width:  1px;
@@ -147,7 +144,6 @@
   --muted:         #6b7a90;   /* Nebentext */
   --line:          #dfe5ee;   /* Rahmen und Trennlinien */
   --hint-line:     #9fdcfb;   /* Rahmen der Buttons im Sprach-Banner */
-  --import-border: #a9bfdf;   /* (nicht mehr genutzt) */
   --danger:        #c0392b;   /* Fehler, Pflichtfeld-Stern, Löschen */
   --preview-bg:    var(--bg);   /* Hintergrund hinter dem Lebenslauf */
   --fireflies:     url("img/fireflies-light.svg");
@@ -208,7 +204,6 @@
   --cv-text-name:   calc(26px   * var(--cv-text-scale)); /* Name */
   --cv-text-job:    calc(15px   * var(--cv-text-scale)); /* Position */
   --cv-text-h2:     calc(13px   * var(--cv-text-scale)); /* Abschnittstitel */
-  --cv-text-h3:     calc(13px   * var(--cv-text-scale));
   --cv-text-title:  calc(13.5px * var(--cv-text-scale)); /* Titel eines Eintrags */
   --cv-text-small:  calc(12px   * var(--cv-text-scale)); /* Zeitraum, Fakten, Tabelle */
   --cv-text-table-head: calc(11px * var(--cv-text-scale));
@@ -241,7 +236,6 @@
   --muted:         #8fa6c8;
   --line:          #1c3768;
   --hint-line:     #1f5f99;
-  --import-border: #2c4f8a;
   --danger:        #ff6b5e;
   --preview-bg:    var(--bg);
   --card-shadow:   none;

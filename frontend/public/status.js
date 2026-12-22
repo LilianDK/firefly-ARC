@@ -1,8 +1,8 @@
 // Bereitschaft: Sind Text-Extraktor und Sprachmodell erreichbar?
 // Die KI-Verbindung selbst kommt aus der Umgebung des Profil-Service (Argo-CD-Manifest bzw. .env).
+import { api } from './api.js';
+import { $ } from './dom.js';
 import { t } from './i18n.js';
-
-const $ = (s) => document.querySelector(s);
 
 function setReady(text, kind) {
   const el = $('#ready');
@@ -11,7 +11,7 @@ function setReady(text, kind) {
   el.hidden = false;
 }
 
-export async function showReadiness(api) {
+export async function showReadiness() {
   setReady(t('Prüfe Verbindung …'), '');
   try {
     const s = await api('/status');

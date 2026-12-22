@@ -1,17 +1,11 @@
 import { SECTIONS, CEFR_LABELS } from './schema.js';
-import { t, getLang, MONTHS } from './i18n.js';
+import { t, getLang, formatMonth } from './i18n.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function fmtMonth(v) {
-  if (!v) return '';
-  const [y, m] = v.split('-');
-  return m ? `${MONTHS[getLang()][Number(m) - 1]} ${y}` : y;
-}
-
 function period(it) {
-  const from = fmtMonth(it.from);
-  const to = it.current ? t('heute') : fmtMonth(it.to);
+  const from = formatMonth(it.from);
+  const to = it.current ? t('heute') : formatMonth(it.to);
   if (from && to) return `${from} – ${to}`;
   if (from) return it.current ? `${t('seit')} ${from}` : from;
   if (to) return `${t('bis')} ${to}`;
@@ -57,6 +51,8 @@ function section(title, content) {
   return `<section class="cv-section"><h2>${esc(t(title))}</h2>${content}</section>`;
 }
 
+const place = (it) => (it.city || it.country ? ` <span class="cv-place">${esc(join([it.city, it.country]))}</span>` : '');
+
 const hasContent = (obj) => Object.entries(obj || {}).some(([k, v]) => !k.startsWith('__') && (Array.isArray(v) ? v.length : v));
 
 // Eigenleistung in einem mit hornet verknüpften Projekt
@@ -67,21 +63,23 @@ function star(s = {}) {
   return `<dl class="cv-star">${rows.map(([label, text]) => `<dt>${esc(t(label))}</dt><dd>${rich(text)}</dd>`).join('')}</dl>`;
 }
 
+const entries = (toEntry) => (items) => items.map((it) => entry(toEntry(it))).join('');
+
 const RENDERERS = {
-  work: (items) => items.map((it) => entry({
+  work: entries((it) => ({
     when: period(it),
     title: esc(it.position),
-    sub: esc(it.employer) + (it.city || it.country ? ` <span class="cv-place">${esc(join([it.city, it.country]))}</span>` : ''),
+    sub: esc(it.employer) + place(it),
     body: rich(it.description),
-  })).join(''),
+  })),
 
-  education: (items) => items.map((it) => entry({
+  education: entries((it) => ({
     when: period(it),
     title: esc(it.qualification),
-    sub: esc(it.organisation) + (it.city || it.country ? ` <span class="cv-place">${esc(join([it.city, it.country]))}</span>` : ''),
+    sub: esc(it.organisation) + place(it),
     meta: it.fieldOfStudy ? `${t('Fachrichtung')}: ${esc(it.fieldOfStudy)}` : '',
     body: (it.thesis ? `<p><em>${t('Abschlussarbeit')}:</em> ${esc(it.thesis)}</p>` : '') + rich(it.description),
-  })).join(''),
+  })),
 
   languages: (obj) => {
     let html = '';
@@ -107,43 +105,43 @@ const RENDERERS = {
 
   digitalSkills: (obj) => rich(obj.text),
 
-  projects: (items) => items.map((it) => entry({
+  projects: entries((it) => ({
     when: period(it),
     title: esc(it.cvTitle || it.title),
     sub: join([esc(it.hornet?.customer), esc(it.role), it.link ? link(it.link) : ''], ' · '),
     // Die Beschreibung aus hornet ist deutsch, in der englischen Fassung entfällt sie
     body: (it.hornet && getLang() === 'de' ? rich(it.hornet.summary) : '') + rich(it.description) + star(it.star),
-  })).join(''),
+  })),
 
-  publications: (items) => items.map((it) => entry({
-    when: fmtMonth(it.date),
+  publications: entries((it) => ({
+    when: formatMonth(it.date),
     title: esc(it.title),
     sub: join([esc(t(it.type)), esc(it.authors), esc(it.publisher)], ' · '),
     meta: it.link ? link(it.link) : '',
     body: rich(it.description),
-  })).join(''),
+  })),
 
-  certificates: (items) => items.map((it) => entry({
-    when: fmtMonth(it.date),
+  certificates: entries((it) => ({
+    when: formatMonth(it.date),
     title: esc(it.title),
     sub: esc(it.organisation),
-    meta: join([it.validUntil ? `${t('gültig bis')} ${fmtMonth(it.validUntil)}` : '', it.link ? link(it.link) : ''], ' · '),
+    meta: join([it.validUntil ? `${t('gültig bis')} ${formatMonth(it.validUntil)}` : '', it.link ? link(it.link) : ''], ' · '),
     body: rich(it.description),
-  })).join(''),
+  })),
 
-  conferences: (items) => items.map((it) => entry({
-    when: fmtMonth(it.date),
+  conferences: entries((it) => ({
+    when: formatMonth(it.date),
     title: esc(it.title),
     sub: join([esc(t(it.role)), esc(join([it.city, it.country]))], ' · '),
     body: rich(it.description),
-  })).join(''),
+  })),
 
-  memberships: (items) => items.map((it) => entry({
+  memberships: entries((it) => ({
     when: period(it),
     title: esc(it.organisation),
     sub: esc(it.role),
     body: rich(it.description),
-  })).join(''),
+  })),
 
   misc: (obj) => rich(obj.text),
 };

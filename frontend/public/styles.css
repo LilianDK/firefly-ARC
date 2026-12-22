@@ -5,7 +5,7 @@
    hier, sondern in tokens.css. Dort anpassen; diese Datei liest nur die
    Variablen. Reihenfolge der Abschnitte:
 
-     1. Grundlagen          6. Formular: Tags, Chips, Foto
+     1. Grundlagen          6. Formular: Tags, Foto
      2. Buttons             7. Formular: Listeneinträge
      3. Kopfzeile           8. Vorschau und Lebenslauf
      4. Layout und Hinweise 9. Schmale Bildschirme
@@ -34,7 +34,6 @@ button:hover:not(:disabled) { background: var(--accent-soft); }
 button:disabled { opacity: .45; cursor: default; }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: var(--weight-bold); }
 button.primary:hover:not(:disabled) { background: var(--accent-dark); }
-button.block { width: 100%; }
 button.link { border: 0; background: none; padding: 0; color: var(--accent); text-decoration: underline; }
 button.link.danger, button.icon.danger { color: var(--danger); }
 button.icon { padding: 1px 7px; font-size: var(--text-small); background: transparent; border-color: transparent; }
@@ -194,11 +193,10 @@ details.section[open] > summary { color: var(--ink); }
 .section-body { padding: var(--section-body-padding); display: flex; flex-direction: column; gap: var(--section-body-gap); }
 .sublist-title { margin: 6px 0 0; font-size: var(--text-body); color: var(--muted); font-weight: var(--weight-bold); }
 
-/* Feldraster: 30 Spalten, damit ganze, halbe, Drittel- und Fünftelbreiten aufgehen */
+/* Feldraster: 30 Spalten, damit ganze, halbe und Fünftelbreiten aufgehen */
 .grid { display: grid; grid-template-columns: repeat(30, 1fr); gap: var(--field-gap-y) var(--field-gap-x); }
 .field { grid-column: span 30; display: flex; flex-direction: column; gap: var(--label-gap); min-width: 0; }
 .field.half { grid-column: span 15; }
-.field.third { grid-column: span 10; }
 .field.fifth { grid-column: span 6; }
 .field > label { font-size: var(--text-label); color: var(--ink); font-weight: var(--weight-bold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .req { color: var(--danger); }
@@ -241,16 +239,12 @@ details.section[open] > summary { color: var(--ink); }
 .translate button:not(.link) { padding: 3px 10px; color: var(--accent); }
 :root[data-theme=dark] .translate button { color: var(--highlight); }
 
-/* ---------- 6. Formular: Tags, Chips, Foto ---------- */
+/* ---------- 6. Formular: Tags, Foto ---------- */
 .tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; cursor: text; padding: 5px 8px; min-height: 36px; }
 .tags input { border: 0 !important; outline: none !important; padding: 2px !important; flex: 1; min-width: 120px; width: auto !important; }
 .tag { background: var(--accent-soft); color: var(--accent); border-radius: var(--radius-pill); padding: 2px 4px 2px 10px; font-size: var(--text-small); display: inline-flex; align-items: center; gap: 2px; }
 .tag button { border: 0; background: none; padding: 0 5px; color: inherit; font-size: 15px; line-height: 1; }
 
-.multi { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip-check input { display: none; }
-.chip-check span { display: inline-block; padding: 4px 11px; border: var(--border-width) solid var(--line); border-radius: var(--radius-chip); font-size: var(--text-small); cursor: pointer; }
-.chip-check input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
 .field.photo { flex-direction: row; align-items: center; gap: 14px; }
 .photo-thumb { width: 84px; height: 104px; object-fit: cover; border-radius: var(--radius-button); border: var(--border-width) solid var(--line); }
@@ -338,14 +332,11 @@ details.item[open] > summary { border-bottom: var(--border-width) solid var(--li
 .cv p { margin: 4px 0 0; }
 .cv ul { margin: 4px 0 0; padding-left: 18px; }
 .cv li { margin: 1px 0; }
-.cv blockquote { margin: 4px 0 0; padding-left: 10px; border-left: 3px solid var(--cv-rule); color: var(--cv-ink-3); font-style: italic; }
 /* Eigenleistung nach STAR */
 .cv-star { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 6px 0 0; }
 .cv-star dt { color: var(--cv-ink-4); font-size: var(--cv-text-small); padding-top: 1px; }
 .cv-star dd { margin: 0; min-width: 0; }
 .cv-star dd > p, .cv-star dd > ul { margin-top: 0; }
-.cv-sub { margin-bottom: 10px; }
-.cv-sub h3 { font-size: var(--cv-text-h3); margin: 0; font-weight: var(--weight-bold); }
 .cv-kv { margin: 0 0 6px !important; }
 .cv-kv span { color: var(--cv-ink-4); }
 
@@ -380,7 +371,7 @@ details.item[open] > summary { border-bottom: var(--border-width) solid var(--li
   .versions { position: static; }
   .preview-scroll { padding: var(--mobile-preview-padding); }
   .grid { column-gap: 6px; } /* 29 Lücken: größere sprengen die Bildschirmbreite */
-  .field.half, .field.third { grid-column: span 30; }
+  .field.half { grid-column: span 30; }
   .field.fifth { grid-column: span 10; }
   .cv { padding: var(--mobile-cv-padding); min-height: 0; }
   .cv-entry { grid-template-columns: 1fr; gap: 2px; }

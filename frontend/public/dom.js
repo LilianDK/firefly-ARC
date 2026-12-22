@@ -1,4 +1,8 @@
-// Kleiner Helfer zum Bauen von DOM-Elementen
+// Kleine Helfer rund um das DOM
+
+export const $ = (selector) => document.querySelector(selector);
+
+// Element bauen: Attribute, Text und Ereignisse (onclick usw.) in einem Aufruf
 export function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -14,4 +18,15 @@ export function el(tag, attrs = {}, ...children) {
     node.append(c instanceof Node ? c : document.createTextNode(String(c)));
   }
   return node;
+}
+
+/** Fenster schließen: über den Knopf oder mit einem Klick daneben (der Inhalt füllt den Dialog ganz aus). */
+export function closeable(dialog, button) {
+  button.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+}
+
+/** Knopf neben einem Eingabefeld: Der Fokus bleibt im Feld, sonst springt auf dem Handy die Tastatur. */
+export function fieldButton(cls, text, onclick, attrs = {}) {
+  return el('button', { type: 'button', class: cls, onclick, onmousedown: (e) => e.preventDefault(), ...attrs }, text);
 }
