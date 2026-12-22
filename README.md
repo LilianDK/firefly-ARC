@@ -349,8 +349,6 @@ Sie beschreibt den Stand, der in `metadata.component.version` steht (linux/amd64
 python sbom/generate.py
 ```
 
-Noch unvollständig: Das MinIO-Image (`cgr.dev/chainguard/minio`, nur für Langfuse) ist genannt, aber nicht gescannt, siehe `compositions`. Ein Lauf ohne `--skip` ergänzt es.
-
 Nicht enthalten: Test-Pakete (`requirements-dev.txt`) und die GitHub Actions, weil sie nicht ausgeliefert werden. Das Modell-Image ist mehrere GB groß und steht deshalb von Hand in `sbom/ollama-model.json`; wurde es neu gebaut, bricht das Skript mit einem Hinweis ab.
 
 ## Aussehen anpassen

@@ -108,11 +108,13 @@ def container(image, digest=None, labels=None, optional=False):
     }
     if digest:
         # Digest der Image-Übersicht (alle Architekturen), so auch mit docker pull name@digest nutzbar
-        repository = pull_reference(image).rpartition(":")[0]
+        repository = pull_reference(image).partition(":")[0]
         if "/" not in repository:  # offizielle Docker-Hub-Images
             repository = f"library/{repository}"
+        if "." not in repository.partition("/")[0]:  # keine Registry genannt
+            repository = f"docker.io/{repository}"
         component["purl"] = f"pkg:oci/{name.split('/')[-1]}@{digest.replace(':', '%3A')}" \
-                            f"?repository_url=docker.io/{repository}&tag={tag}"
+                            f"?repository_url={repository}&tag={tag}"
         component["properties"] = [{"name": "firefly-arc:image:digest", "value": digest}]
     if name == OWN_REPOSITORY:
         component["licenses"] = [{"license": {"id": "MIT"}}]
