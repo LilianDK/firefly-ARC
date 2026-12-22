@@ -321,6 +321,7 @@ frontend/                    Oberfläche (statisch, ohne Build-Schritt) + nginx
   public/i18n.js             Englische Beschriftungen für Formular und Lebenslauf
   public/tokens.css          Design-Tokens: Farben, Schriften, Textgrößen, Abstände (hier das Aussehen ändern)
   public/styles.css          Aufbau der Bausteine, liest alle Werte aus tokens.css
+sbom/                        Software-Stückliste (SBOM) und das Skript dazu
 services/profile-service/    Python-Microservice (FastAPI + PyMongo Async)
   app/main.py                REST-Endpunkte
   app/profiles.py            Anmeldung, Prüfung und Ausgabe eines Profils
@@ -337,6 +338,18 @@ services/text-extractor/     Python-Microservice: Text aus PDF/.docx (POST /extr
 ```
 
 Neue Felder ergänzt man in `frontend/public/schema.js` (Formular) und bei Bedarf in `frontend/public/preview.js` (Darstellung). Der Service speichert das Profil-Dokument so, wie es kommt, und muss dafür nicht angepasst werden.
+
+## SBOM
+
+`sbom/firefly-arc.cdx.json` ist die Software-Stückliste der ganzen Anwendung im Format CycloneDX 1.6: alle Container-Images (eigene und fremde) mit Digest, darin die Betriebssystem- und Sprachpakete mit Version und, soweit bekannt, Lizenz, dazu das Sprachmodell. Die Langfuse-Images sind als `optional` markiert. Die Datei lässt sich z. B. in Dependency-Track laden.
+
+Sie beschreibt den Stand, der in `metadata.component.version` steht (linux/amd64), und wird nicht automatisch erneuert. Nach geänderten Abhängigkeiten oder Images neu erzeugen, mit [Syft](https://github.com/anchore/syft) im `PATH`:
+
+```bash
+python sbom/generate.py
+```
+
+Nicht enthalten: Test-Pakete (`requirements-dev.txt`) und die GitHub Actions, weil sie nicht ausgeliefert werden. Das Modell-Image ist mehrere GB groß und steht deshalb von Hand in `sbom/ollama-model.json`; wurde es neu gebaut, bricht das Skript mit einem Hinweis ab.
 
 ## Aussehen anpassen
 

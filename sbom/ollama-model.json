@@ -1,0 +1,19 @@
+{
+  "image": "schiggyldk/firefly-arc:ollama-model-qwen2.5-7b",
+  "digest": "sha256:bec6d1dd915c7b2c7c71bac75285a4f77aaa491e79270c6ce75f32678f199fa0",
+  "base": "busybox:1.37",
+  "component": {
+    "type": "machine-learning-model",
+    "publisher": "Alibaba Cloud (Qwen)",
+    "name": "qwen2.5",
+    "version": "7b",
+    "description": "Sprachmodell im GGUF-Format, 7.6B Parameter, Quantisierung Q4_K_M, bezogen über registry.ollama.ai/library/qwen2.5:7b",
+    "hashes": [
+      { "alg": "SHA-256", "content": "2bada8a7450677000f678be90653b85d364de7db25eb5ea54136ada5f3933730" }
+    ],
+    "licenses": [{ "license": { "id": "Apache-2.0" } }],
+    "externalReferences": [
+      { "type": "distribution", "url": "https://ollama.com/library/qwen2.5:7b" }
+    ]
+  }
+}
