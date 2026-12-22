@@ -28,6 +28,7 @@
       <button id="btn-import" data-i18n="Lebenslauf importieren" data-i18n-title="PDF oder Word-Datei hochladen und das Profil automatisch befüllen" title="PDF oder Word-Datei hochladen und das Profil automatisch befüllen">Lebenslauf importieren</button>
       <input id="import-file" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
       <button id="btn-save" class="primary" data-i18n="Speichern" data-i18n-title="Speichern (Strg+S)" title="Speichern (Strg+S)">Speichern</button>
+      <button id="btn-admin" data-i18n="Alle Profile" aria-haspopup="dialog" hidden>Alle Profile</button>
       <button id="btn-print" data-i18n="Drucken / PDF" data-i18n-title="Lebenslauf drucken oder als PDF speichern" title="Lebenslauf drucken oder als PDF speichern">Drucken / PDF</button>
     </div>
   </header>
@@ -41,9 +42,13 @@
     <section class="editor" aria-label="Profil bearbeiten">
       <header class="page-intro">
         <h1 data-i18n="Mein Profil">Mein Profil</h1>
-        <p data-i18n="firefly-ARC dient dazu, Mitarbeiterprofile im Europass-Format zu pflegen. Hier bearbeiten Sie Ihr eigenes Profil auf Deutsch und Englisch, rechts entsteht der Lebenslauf live zum Drucken oder als PDF. Eine Suche oder Liste über andere Profile gibt es nicht. Beim Import eines bisherigen Lebenslaufs (PDF oder Word) liest ein internes Sprachmodell das Dokument und füllt die Felder vor. Bitte prüfen Sie das Ergebnis vor dem Speichern. firefly-ARC ist ein Prototyp. Funktionen und gespeicherte Daten können sich noch ändern, deshalb ist ein langfristig stabiler Betrieb nicht garantiert. Die Anwendung läuft auf unserer internen Infrastruktur und unterliegt damit denselben Informationssicherheitsfreigaben wie unsere übrigen internen Anwendungen. Eine Anbindung an eine Public Cloud, wie beispielsweise an Copilot, besteht nicht.">firefly-ARC dient dazu, Mitarbeiterprofile im Europass-Format zu pflegen. Hier bearbeiten Sie Ihr eigenes Profil auf Deutsch und Englisch, rechts entsteht der Lebenslauf live zum Drucken oder als PDF. Eine Suche oder Liste über andere Profile gibt es nicht. Beim Import eines bisherigen Lebenslaufs (PDF oder Word) liest ein internes Sprachmodell das Dokument und füllt die Felder vor. Bitte prüfen Sie das Ergebnis vor dem Speichern. firefly-ARC ist ein Prototyp. Funktionen und gespeicherte Daten können sich noch ändern, deshalb ist ein langfristig stabiler Betrieb nicht garantiert. Die Anwendung läuft auf unserer internen Infrastruktur und unterliegt damit denselben Informationssicherheitsfreigaben wie unsere übrigen internen Anwendungen. Eine Anbindung an eine Public Cloud, wie beispielsweise an Copilot, besteht nicht.</p>
+        <p data-i18n="firefly-ARC dient dazu, Mitarbeiterprofile im Europass-Format zu pflegen. Hier bearbeiten Sie Ihr eigenes Profil auf Deutsch und Englisch, rechts entsteht der Lebenslauf live zum Drucken oder als PDF. Andere Mitarbeitende sehen Ihr Profil nicht. Admins können alle Profile lesen und sehen, wann sie zuletzt gepflegt wurden. Beim Import eines bisherigen Lebenslaufs (PDF oder Word) liest ein internes Sprachmodell das Dokument und füllt die Felder vor. Bitte prüfen Sie das Ergebnis vor dem Speichern. firefly-ARC ist ein Prototyp. Funktionen und gespeicherte Daten können sich noch ändern, deshalb ist ein langfristig stabiler Betrieb nicht garantiert. Die Anwendung läuft auf unserer internen Infrastruktur und unterliegt damit denselben Informationssicherheitsfreigaben wie unsere übrigen internen Anwendungen. Eine Anbindung an eine Public Cloud, wie beispielsweise an Copilot, besteht nicht.">firefly-ARC dient dazu, Mitarbeiterprofile im Europass-Format zu pflegen. Hier bearbeiten Sie Ihr eigenes Profil auf Deutsch und Englisch, rechts entsteht der Lebenslauf live zum Drucken oder als PDF. Andere Mitarbeitende sehen Ihr Profil nicht. Admins können alle Profile lesen und sehen, wann sie zuletzt gepflegt wurden. Beim Import eines bisherigen Lebenslaufs (PDF oder Word) liest ein internes Sprachmodell das Dokument und füllt die Felder vor. Bitte prüfen Sie das Ergebnis vor dem Speichern. firefly-ARC ist ein Prototyp. Funktionen und gespeicherte Daten können sich noch ändern, deshalb ist ein langfristig stabiler Betrieb nicht garantiert. Die Anwendung läuft auf unserer internen Infrastruktur und unterliegt damit denselben Informationssicherheitsfreigaben wie unsere übrigen internen Anwendungen. Eine Anbindung an eine Public Cloud, wie beispielsweise an Copilot, besteht nicht.</p>
       </header>
       <p id="ready" class="ready" aria-live="polite" hidden></p>
+      <div id="login-hint" class="lang-banner" role="alert" hidden>
+        <span data-i18n="Du bist nicht angemeldet. Melde dich im App-Portal an und lade diese Seite danach neu.">Du bist nicht angemeldet. Melde dich im App-Portal an und lade diese Seite danach neu.</span>
+        <a id="login-link" data-i18n="Zur Anmeldung" target="_blank" rel="noopener">Zur Anmeldung</a>
+      </div>
       <div id="import-hint" class="import-hint" hidden>
         <strong data-i18n="Noch kein Profil?">Noch kein Profil?</strong>
         <span data-i18n="Über „Lebenslauf importieren“ oben rechts kannst du deinen bisherigen Lebenslauf als PDF oder Word-Datei hochladen, die Felder werden dann automatisch ausgefüllt.">Über „Lebenslauf importieren“ oben rechts kannst du deinen bisherigen Lebenslauf als PDF oder Word-Datei hochladen, die Felder werden dann automatisch ausgefüllt.</span>
@@ -66,6 +71,18 @@
       </div>
     </section>
   </main>
+
+  <!-- Admin-Sicht: Liste aller Profile (admin.js) -->
+  <dialog id="admin" class="admin" aria-labelledby="admin-title">
+    <div class="admin-content">
+      <header>
+        <h2 id="admin-title"></h2>
+        <button type="button" id="btn-admin-back" data-i18n="Zurück zur Liste" hidden>Zurück zur Liste</button>
+        <button type="button" id="btn-admin-close" data-i18n="Schließen">Schließen</button>
+      </header>
+      <div id="admin-body"></div>
+    </div>
+  </dialog>
 
   <script type="module" src="app.js"></script>
 </body>

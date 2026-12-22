@@ -51,10 +51,17 @@ textExtractor:
     limits:
       memory: 512Mi
 
-# Wer ist angemeldet? Ein Login-Proxy vor der Oberfläche setzt den Header.
-# Solange keiner davor sitzt, gilt defaultUserId für alle (ein gemeinsames Profil).
-# defaultUserId leer = Header ist Pflicht.
+# Wer ist angemeldet?
 auth:
+  # Interne Adresse des App-Portals, z. B. http://app-portal (gleicher Namespace) oder
+  # http://app-portal.<namespace>.svc. Gesetzt = jeder sieht nur das eigene Profil, Portal-Nutzer
+  # mit der Rolle admin zusätzlich die Liste aller Profile. Portal und firefly müssen für den
+  # Browser auf derselben Domain liegen. userHeader und defaultUserId gelten dann nicht.
+  portalUrl: ""
+  # Anmeldeseite des Portals, wie der Browser sie erreicht
+  portalLoginUrl: /login
+  # Ohne portalUrl: Ein Login-Proxy vor der Oberfläche setzt den Header. Solange keiner davor
+  # sitzt, gilt defaultUserId für alle (ein gemeinsames Profil). Leer = Header ist Pflicht.
   userHeader: X-User-Id
   defaultUserId: mitarbeiter
 
