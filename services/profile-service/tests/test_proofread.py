@@ -5,8 +5,10 @@ import json
 
 import httpx
 import pytest
+from fastapi import HTTPException
 
-from app import config, llm_settings, main, proofread
+from app import config, llm_settings, proofread
+from app.routes import writing
 
 
 def pairs(original, corrected):
@@ -120,8 +122,8 @@ def test_abbruch_beendet_llm_anfrage(monkeypatch):
     monkeypatch.setattr(llm_settings, "current", lambda: None)
 
     async def run():
-        with pytest.raises(main.HTTPException) as exc:
-            await main.proofread_text(Gone(), {"lang": "de", "text": "Hallo"}, "anna")
+        with pytest.raises(HTTPException) as exc:
+            await writing.proofread_text(Gone(), {"lang": "de", "text": "Hallo"}, "anna")
         assert exc.value.status_code == 499
         await asyncio.sleep(0)
 

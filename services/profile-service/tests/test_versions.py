@@ -121,7 +121,7 @@ def test_fremde_versionen_sind_unsichtbar(client):
 
 
 def test_hoechstzahl(client, monkeypatch):
-    from app import versions
+    from app.routes import versions
 
     monkeypatch.setattr(versions, "MAX_VERSIONS", 2)
     assert client.post(URL, json=new("Eins")).status_code == 201

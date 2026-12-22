@@ -1,13 +1,12 @@
 // Übersetzung anbieten, wenn der Text eines Feldes nicht zur Fassung passt: englischer
 // Text in der deutschen Fassung und umgekehrt. Ersetzt wird erst nach einem Klick.
-import { el } from './dom.js';
-import { getLang, t } from './i18n.js';
+import { api } from './api.js';
+import { $, el, fieldButton } from './dom.js';
+import { getLang, otherLang, t } from './i18n.js';
+import { store } from './storage.js';
 
 const MAX_CHARS = 6000;   // wie im Profil-Service
 
-const $ = (s) => document.querySelector(s);
-
-let api;
 let enabled = true;
 const draws = new WeakMap();   // Zeile unter dem Feld -> ihre draw-Funktion
 const states = new WeakMap();  // Profil-Objekt -> { Feldname: Zustand } (überlebt einen Neuaufbau)
@@ -37,7 +36,7 @@ export function isForeign(text, lang) {
     // Zusammengesetzte deutsche Wörter stehen oft allein („Softwareentwicklung“)
     else if (GERMAN_FORM.test(word)) score.de += /[äöüß]/.test(word) ? 1 : 2;
   }
-  const other = lang === 'de' ? 'en' : 'de';
+  const other = otherLang(lang);
   // Ab zwei Treffern: „Master of Science“ oder „Head of Marketing“ sind auch im Deutschen üblich
   return score[other] >= 2 && score[other] > 2 * score[lang];
 }
@@ -67,12 +66,6 @@ export function renderTranslate({ input, owner, key }) {
   const all = states.get(owner) || {};
   states.set(owner, all);
   const state = all[key] ||= {};   // run: laufende Anfrage, done: { original, text }, error: { text, message }
-
-  const button = (text, onclick, cls) => {
-    const b = el('button', { type: 'button', class: cls, onclick }, text);
-    b.addEventListener('mousedown', (e) => e.preventDefault());   // Fokus im Feld lassen
-    return b;
-  };
 
   // Das Feld kann während der Anfrage neu aufgebaut werden: immer das aktuelle ändern
   const replace = (text) => setText(input, text, document.activeElement === input || box.contains(document.activeElement));
@@ -120,10 +113,10 @@ export function renderTranslate({ input, owner, key }) {
 
   const content = () => {
     const value = input.value;
-    if (state.run) return [t('KI übersetzt …'), button(t('Abbrechen'), cancel, 'link')];
-    if (state.done?.text === value) return [t('Übersetzt, bitte prüfen.'), button(t('Original wiederherstellen'), restore, 'link')];
+    if (state.run) return [t('KI übersetzt …'), fieldButton('link', t('Abbrechen'), cancel)];
+    if (state.done?.text === value) return [t('Übersetzt, bitte prüfen.'), fieldButton('link', t('Original wiederherstellen'), restore)];
     if (!offersTranslation(value, lang)) return [];
-    return [button(t('Auf Deutsch übersetzen'), start), state.error?.text === value ? t(state.error.message) : null];
+    return [fieldButton(undefined, t('Auf Deutsch übersetzen'), start), state.error?.text === value ? t(state.error.message) : null];
   };
 
   let shown = '';
@@ -154,8 +147,7 @@ export function renderTranslate({ input, owner, key }) {
   return box;
 }
 
-export function initTranslate(apiFn, store) {
-  api = apiFn;
+export function initTranslate() {
   const toggle = $('#translate-on');
   enabled = store('firefly-translate') !== 'off';
   toggle.checked = enabled;

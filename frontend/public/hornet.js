@@ -1,13 +1,13 @@
 // Projekte aus hornet-ARC: suchen, mit dem Profil verknüpfen, Stand aktuell halten.
 // Im Profil steht je Verknüpfung die hornet-ID mit einer Kopie der Angaben für den
 // Lebenslauf (item.hornet, title, from, to, current) und die Eigenleistung (item.star).
+import { api } from './api.js';
 import { el } from './dom.js';
-import { t, getLang, MONTHS } from './i18n.js';
+import { t, formatMonth } from './i18n.js';
 import { STAR_FIELDS } from './schema.js';
 
 const TYPING_PAUSE = 300;
 
-let api;
 const live = new Map();       // hornet-ID -> letzter Stand aus hornet
 const missing = new Set();    // in hornet nicht mehr vorhanden
 // Suchfeld überlebt den Neuaufbau des Formulars
@@ -16,20 +16,11 @@ let timer;
 let run = 0;
 let draw = () => {};          // zeichnet die Trefferliste des aktuellen Formulars
 
-export function initHornet(apiFn) {
-  api = apiFn;
-}
-
 export const isLinked = (item) => !!item?.hornet?.id;
 export const starDone = (item) => STAR_FIELDS.filter((f) => item.star?.[f.key]?.trim()).length;
 
-function month(v) {
-  const [y, m] = (v || '').split('-');
-  return m ? `${MONTHS[getLang()][Number(m) - 1]} ${y}` : y;
-}
-
 function period(p) {
-  return [month(p.from), p.current ? t('heute') : month(p.to)].filter(Boolean).join(' – ');
+  return [formatMonth(p.from), p.current ? t('heute') : formatMonth(p.to)].filter(Boolean).join(' – ');
 }
 
 /** Angaben aus hornet in den Projekteintrag übernehmen. */

@@ -6,7 +6,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app import config, cv_import
+from app import config, cv_import, cv_schema
 from app.main import app
 
 DE = {
@@ -57,7 +57,7 @@ def test_import_returns_cleaned_draft(calls):
     assert r.status_code == 200, r.text
     body = r.json()
     de, en = body["de"], body["en"]
-    assert len(calls) == 2 and calls[0]["format"] == cv_import.CV_SCHEMA
+    assert len(calls) == 2 and calls[0]["format"] == cv_schema.CV_SCHEMA
     # leere Felder fallen weg, laufende Tätigkeit ohne Enddatum, Aufzählungszeichen weg
     assert "about" not in de["personal"] and "projects" not in de
     assert de["work"][0]["current"] is True and "to" not in de["work"][0]
@@ -160,7 +160,7 @@ def test_openai_compatible_server(openai_server):
     first = calls[0]
     assert first["url"] == "http://llm.local:1234/v1/chat/completions"
     assert first["body"]["model"] == "qwen2.5-7b-instruct" and first["body"]["temperature"] == 0
-    assert first["body"]["response_format"]["json_schema"]["schema"] == cv_import.CV_SCHEMA
+    assert first["body"]["response_format"]["json_schema"]["schema"] == cv_schema.CV_SCHEMA
     assert "authorization" not in first["headers"]
     body = r.json()
     assert body["de"]["work"][0]["description"] == "Modelle bauen\nTeams leiten"

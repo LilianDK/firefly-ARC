@@ -1,20 +1,19 @@
 // Admin-Sicht: Liste aller Profile mit letzter Pflege, ein Klick zeigt den Lebenslauf (nur lesen).
 // Ob jemand Admin ist, entscheidet der Profil-Service; hier wird nur der Knopf ein- oder ausgeblendet.
-import { normalize } from './schema.js';
+import { api } from './api.js';
+import { normalize } from './profile.js';
 import { renderPreview } from './preview.js';
-import { t, getLang } from './i18n.js';
-import { el } from './dom.js';
-
-const $ = (s) => document.querySelector(s);
+import { t, getLang, locale, otherLang } from './i18n.js';
+import { $, closeable, el } from './dom.js';
 
 function formatDate(iso) {
   if (!iso) return '–';
-  return new Date(iso).toLocaleString(getLang() === 'en' ? 'en-GB' : 'de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+  return new Date(iso).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 const isEmpty = (cv) => !Object.keys(cv || {}).length || (!cv.personal?.firstName && !cv.personal?.lastName);
 
-export function initAdmin(api) {
+export function initAdmin() {
   const dialog = $('#admin');
   const body = $('#admin-body');
   let request = 0; // nur die jüngste Anfrage darf den Inhalt setzen
@@ -37,7 +36,7 @@ export function initAdmin(api) {
     return show(row.name || row.ownerId, true, async () => {
       const doc = await api(`/admin/profiles/${encodeURIComponent(row.ownerId)}`);
       const lang = getLang();
-      const cv = isEmpty(doc[lang]) ? doc[lang === 'de' ? 'en' : 'de'] : doc[lang];
+      const cv = isEmpty(doc[lang]) ? doc[otherLang(lang)] : doc[lang];
       const sheet = el('article', { class: 'cv' });
       renderPreview(sheet, normalize(cv || {}));
       return el('div', {},
@@ -66,13 +65,11 @@ export function initAdmin(api) {
 
   $('#btn-admin').addEventListener('click', () => { dialog.showModal(); showList(); });
   $('#btn-admin-back').addEventListener('click', showList);
-  $('#btn-admin-close').addEventListener('click', () => dialog.close());
-  // Klick neben das Fenster schließt es (der Inhalt füllt den Dialog ganz aus)
-  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  closeable(dialog, $('#btn-admin-close'));
 }
 
 // Knopf für Admins und Hinweis für nicht Angemeldete. Fehler meldet schon das Laden des Profils.
-export async function showSession(api) {
+export async function showSession() {
   const s = await api('/session').catch(() => null);
   if (!s) return;
   $('#btn-admin').hidden = !s.admin;

@@ -52,6 +52,11 @@ def client(settings: LlmSettings, timeout: float) -> httpx.AsyncClient:
     return httpx.AsyncClient(timeout=timeout, verify=settings.verify_tls)
 
 
+def patient_timeout(settings: LlmSettings) -> float:
+    """Sekunden für Anfragen, auf die jemand bewusst wartet (Import, Übersetzung)."""
+    return config.OLLAMA_TIMEOUT if settings.provider == "ollama" else config.LLM_TIMEOUT
+
+
 def is_certificate_error(exc: Exception) -> bool:
     return "certificate" in str(exc).lower()
 

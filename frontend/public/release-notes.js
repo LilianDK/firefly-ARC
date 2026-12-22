@@ -4,8 +4,8 @@
 // bestimmt auch die Versionsnummer in der Kopfzeile.
 //   { version: '0.2.0', date: '2027-01-15', de: ['…'], en: ['…'] }
 // date (JJJJ-MM-TT) ist optional; fehlt en, erscheinen die deutschen Punkte.
-import { getLang } from './i18n.js';
-import { el } from './dom.js';
+import { getLang, locale } from './i18n.js';
+import { $, closeable, el } from './dom.js';
 
 const RELEASES = [
   {
@@ -31,10 +31,8 @@ const RELEASES = [
   },
 ];
 
-const $ = (s) => document.querySelector(s);
-
 function formatDate(iso) {
-  return new Date(`${iso}T00:00:00`).toLocaleDateString(getLang() === 'en' ? 'en-GB' : 'de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+  return new Date(`${iso}T00:00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 function releaseBlock(r) {
@@ -50,7 +48,5 @@ export function initReleaseNotes() {
     $('#release-list').replaceChildren(...RELEASES.map(releaseBlock));
     dialog.showModal();
   });
-  $('#btn-release-close').addEventListener('click', () => dialog.close());
-  // Klick neben das Fenster schließt es (der Inhalt füllt den Dialog ganz aus)
-  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  closeable(dialog, $('#btn-release-close'));
 }
