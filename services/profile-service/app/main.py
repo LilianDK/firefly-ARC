@@ -5,7 +5,7 @@ import asyncio
 import logging
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, Coroutine
 
 import httpx
 from fastapi import Body, Depends, FastAPI, HTTPException, Query, Request, UploadFile
@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from pymongo import ReturnDocument
 from pymongo.errors import PyMongoError
 
-from . import config, cv_import, hornet, llm_settings, proofread, tracing
+from . import config, cv_import, hornet, llm_settings, proofread, tracing, translate
 from .db import database
 
 log = logging.getLogger("profile-service")
@@ -170,30 +170,46 @@ async def import_cv(file: UploadFile, user: str = Depends(current_user)):
     return {**draft, "source": {"filename": file.filename, "characters": len(text)}}
 
 
-# ---------------------------------------------------------------- Korrekturvorschläge
+# ---------------------------------------------------------------- Korrekturvorschläge und Übersetzung
 
 
-@app.post("/api/proofread")
-async def proofread_text(request: Request, body: Any = Body(...), _user: str = Depends(current_user)):
-    """Eine Zeile oder einen Satz prüfen: {text, lang} -> {corrections: [{start, end, original, replacement}]}.
-
-    Bricht der Browser ab, weil weitergetippt wurde, endet auch die Anfrage an das LLM.
-    Sonst rechnet ein Modell ohne Grafikkarte an längst überholten Texten weiter.
-    """
+def _text_and_lang(body: Any, max_chars: int) -> tuple[str, str]:
     text = body.get("text") if isinstance(body, dict) else None
     lang = body.get("lang") if isinstance(body, dict) else None
     if lang not in LANGUAGES:
         raise HTTPException(400, "„lang“ muss de oder en sein")
-    if not isinstance(text, str) or not text.strip() or len(text) > proofread.MAX_CHARS:
-        raise HTTPException(400, f"„text“ muss 1 bis {proofread.MAX_CHARS} Zeichen haben")
-    task = asyncio.create_task(proofread.proofread(text, lang, llm_settings.current()))
+    if not isinstance(text, str) or not text.strip() or len(text) > max_chars:
+        raise HTTPException(400, f"„text“ muss 1 bis {max_chars} Zeichen haben")
+    return text, lang
+
+
+async def _until_disconnect(request: Request, work: Coroutine) -> Any:
+    """Bricht der Browser ab, weil weitergetippt wurde, endet auch die Anfrage an das LLM.
+
+    Sonst rechnet ein Modell ohne Grafikkarte an längst überholten Texten weiter.
+    """
+    task = asyncio.create_task(work)
     try:
         while not (await asyncio.wait({task}, timeout=0.5))[0]:
             if await request.is_disconnected():
                 raise HTTPException(499, "Abgebrochen")
-        return {"corrections": task.result()}
+        return task.result()
     finally:
         task.cancel()
+
+
+@app.post("/api/proofread")
+async def proofread_text(request: Request, body: Any = Body(...), _user: str = Depends(current_user)):
+    """Eine Zeile oder einen Satz prüfen: {text, lang} -> {corrections: [{start, end, original, replacement}]}."""
+    text, lang = _text_and_lang(body, proofread.MAX_CHARS)
+    return {"corrections": await _until_disconnect(request, proofread.proofread(text, lang, llm_settings.current()))}
+
+
+@app.post("/api/translate")
+async def translate_text(request: Request, body: Any = Body(...), _user: str = Depends(current_user)):
+    """Text eines Feldes übersetzen: {text, lang} -> {text}. ``lang`` ist die Zielsprache."""
+    text, lang = _text_and_lang(body, translate.MAX_CHARS)
+    return {"text": await _until_disconnect(request, translate.translate(text, lang, llm_settings.current()))}
 
 
 # ---------------------------------------------------------------- Projekte aus hornet

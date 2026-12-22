@@ -183,6 +183,12 @@ details.section[open] > summary { color: var(--ink); }
 .proof-item .proof-dismiss { color: var(--muted); border-left: var(--border-width) solid var(--line); }
 :root[data-theme=dark] .proof-item ins { color: var(--highlight); }
 .proof-list .link { font-size: var(--text-small); }
+.proof-toggle + .proof-toggle { margin-top: -6px; }
+.translate { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: var(--text-small); color: var(--muted); }
+.translate[hidden] { display: none; }
+.translate button { font-size: inherit; }
+.translate button:not(.link) { padding: 3px 10px; color: var(--accent); }
+:root[data-theme=dark] .translate button { color: var(--highlight); }
 
 /* ---------- 6. Formular: Tags, Chips, Foto ---------- */
 .tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; cursor: text; padding: 5px 8px; min-height: 36px; }

@@ -1,5 +1,6 @@
 import { SECTIONS, CEFR, CEFR_LABELS, STAR_FIELDS } from './schema.js';
 import { el } from './dom.js';
+import { renderTranslate } from './translate.js';
 import { isLinked, linkedItem, renderHornetInfo, renderHornetSearch, starDone } from './hornet.js';
 import { t, getLang } from './i18n.js';
 import { attachProofread } from './proofread.js';
@@ -239,7 +240,12 @@ function renderField(f, obj, ctx, inputsByKey) {
     input._def = f;
     inputsByKey[f.key] = input;
   }
-  const hint = f.hint ? el('small', { class: 'hint', text: t(f.hint) }) : null;
+  // Übersetzung wie die Korrekturvorschläge, aber nicht für Schlagwörter: dort steht der Text nicht im Eingabefeld
+  const translatable = f.type === 'textarea' || (f.proof && f.type !== 'tags');
+  const hint = [
+    translatable ? renderTranslate({ input, owner: obj, key: f.key }) : null,
+    f.hint ? el('small', { class: 'hint', text: t(f.hint) }) : null,
+  ];
   if (f.type === 'textarea' || f.proof) {
     // Live-Korrekturvorschläge: Zustand neben der Beschriftung, Vorschläge unter dem Feld
     const state = el('span', { class: 'proof-state' });
