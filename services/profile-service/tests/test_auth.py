@@ -7,7 +7,6 @@ import pytest
 
 from app import auth, config
 from app.db import database
-from app.main import VERSIONS
 
 from .test_api import client  # noqa: F401
 
@@ -47,10 +46,10 @@ def person(first: str, job: str = "") -> dict:
 @pytest.fixture()
 def versions(client):  # noqa: F811
     async def wipe():
-        await database.db[VERSIONS].delete_many({})
+        await database.versions.delete_many({})
 
     async def add(docs):
-        await database.db[VERSIONS].insert_many(docs)
+        await database.versions.insert_many(docs)
 
     client.portal.call(wipe)
     yield lambda docs: client.portal.call(add, docs)
@@ -69,8 +68,24 @@ def test_kennung_kommt_nur_aus_dem_portal(client, portal):  # noqa: F811
 def test_ohne_gueltige_anmeldung_kein_zugriff(client, portal, headers):  # noqa: F811
     assert client.get("/api/me", headers=headers).status_code == 401
     assert client.put("/api/me", json=person("X"), headers=headers).status_code == 401
+    assert client.get("/api/me/versions", headers=headers).status_code == 401
     assert client.get("/api/admin/profiles", headers=headers).status_code == 401
     assert client.get("/api/session", headers=headers).json() == {"user": None, "admin": False, "loginUrl": "/login"}
+
+
+def test_fremde_versionen_bleiben_verborgen(client, portal, versions):  # noqa: F811
+    client.put("/api/me", json=person("Anna"), headers=as_user("anna"))
+    body = {"name": "Bank", "difference": "Kurz", **person("Anna")}
+    path = "/api/me/versions/" + client.post("/api/me/versions", json=body, headers=as_user("anna")).json()["id"]
+    assert client.get(path, headers=as_user("anna")).status_code == 200
+    # Weder andere Testuser noch Admins kommen über die Versions-ID heran, auch nicht mit fremder Kennung im Header
+    for name in ("ben", "chefin"):
+        headers = as_user(name, **{"X-User-Id": "anna"})
+        assert client.get(path, headers=headers).status_code == 404
+        assert client.put(path, json=person("X"), headers=headers).status_code == 404
+        assert client.patch(path, json={"name": "X", "difference": "X"}, headers=headers).status_code == 404
+        assert client.delete(path, headers=headers).status_code == 404
+    assert client.get("/api/admin/profiles", headers=as_user("chefin")).json()["profiles"][0]["versions"] == 2
 
 
 def test_portal_nicht_erreichbar(client, portal):  # noqa: F811
@@ -108,10 +123,10 @@ def test_liste_zeigt_je_person_die_neueste_version(client, portal, versions):  #
     client.put("/api/me", json=person("Ben", "Berater"), headers=as_user("ben"))
     now = datetime.now(timezone.utc)
     versions([
-        {"ownerId": "anna", "name": "Neu", **person("Anna", "Neu"), "updatedAt": now + timedelta(hours=1)},
-        {"ownerId": "ben", "name": "Alt", **person("Ben", "Früher"), "updatedAt": now - timedelta(days=1)},
+        {"ownerId": "anna", "name": "Neu", "nameKey": "neu", **person("Anna", "Neu"), "updatedAt": now + timedelta(hours=1)},
+        {"ownerId": "ben", "name": "Alt", "nameKey": "alt", **person("Ben", "Früher"), "updatedAt": now - timedelta(days=1)},
         # Nur eine Zusatzversion, kein Standardprofil; Name nur in der englischen Fassung
-        {"ownerId": "a/b", "name": "X", "en": person("Carla", "Lead")["de"], "updatedAt": now - timedelta(days=2)},
+        {"ownerId": "a/b", "name": "X", "nameKey": "x", "en": person("Carla", "Lead")["de"], "updatedAt": now - timedelta(days=2)},
     ])
     rows = client.get("/api/admin/profiles", headers=as_user("chefin")).json()["profiles"]
     assert [(r["ownerId"], r["name"], r["jobTitle"], r["versions"]) for r in rows] == [

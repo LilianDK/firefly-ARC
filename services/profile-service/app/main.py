@@ -4,7 +4,7 @@ im Europass-Format, getrennt auf Deutsch und Englisch, gespeichert in MongoDB.""
 import asyncio
 import logging
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Any
 
 import httpx
@@ -14,18 +14,15 @@ from fastapi.staticfiles import StaticFiles
 from pymongo import ReturnDocument
 from pymongo.errors import PyMongoError
 
-from . import config, cv_import, hornet, llm_settings, proofread, tracing
+from . import config, cv_import, hornet, llm_settings, proofread, tracing, versions
 from .auth import User, current_user, find_user, require_admin
 from .db import database
+from .profiles import LANGUAGES, clean, now_utc, out
 
 log = logging.getLogger("profile-service")
 # uvicorn richtet nur seine eigenen Logger ein, ohne Handler gingen INFO-Meldungen verloren
 logging.basicConfig(format="%(levelname)s:     %(message)s")
 log.setLevel(logging.INFO)
-
-LANGUAGES = ("de", "en")
-# Weitere Versionen eines Profils; das Standardprofil liegt in "profiles". Fehlt die Collection, gibt es keine.
-VERSIONS = "profile_versions"
 
 
 @asynccontextmanager
@@ -57,53 +54,7 @@ if config.CORS_ORIGINS:
         allow_headers=["*"],
     )
 
-
-def _check_keys(value: Any) -> None:
-    """Keine MongoDB-Operatoren oder Punkt-Pfade als Feldnamen zulassen."""
-    if isinstance(value, dict):
-        for key, inner in value.items():
-            if not isinstance(key, str) or key.startswith("$") or "." in key:
-                raise HTTPException(400, f"Ungültiger Feldname: {key}")
-            _check_keys(inner)
-    elif isinstance(value, list):
-        for inner in value:
-            _check_keys(inner)
-
-
-def clean(body: Any) -> dict:
-    if not isinstance(body, dict):
-        raise HTTPException(400, "Profil muss ein JSON-Objekt sein")
-    doc = {}
-    for lang in LANGUAGES:
-        cv = body.get(lang) or {}
-        if not isinstance(cv, dict):
-            raise HTTPException(400, f"„{lang}“ muss ein JSON-Objekt sein")
-        _check_keys(cv)
-        doc[lang] = cv
-
-    def has_name(cv: dict) -> bool:
-        personal = cv.get("personal") if isinstance(cv.get("personal"), dict) else {}
-        return bool(str(personal.get("firstName") or "").strip() or str(personal.get("lastName") or "").strip())
-
-    if not any(has_name(doc[lang]) for lang in LANGUAGES):
-        raise HTTPException(400, "Bitte mindestens Vor- oder Nachnamen angeben")
-    return doc
-
-
-def now_utc() -> datetime:
-    # MongoDB speichert Millisekunden: gleich passend runden
-    now = datetime.now(timezone.utc)
-    return now.replace(microsecond=now.microsecond // 1000 * 1000)
-
-
-def out(doc: dict) -> dict:
-    result = {"ownerId": doc["ownerId"]}
-    for lang in LANGUAGES:
-        result[lang] = doc.get(lang) or {}
-    for key in ("createdAt", "updatedAt"):
-        if isinstance(doc.get(key), datetime):
-            result[key] = doc[key].isoformat()
-    return result
+app.include_router(versions.router)
 
 
 @app.get("/api/health")
@@ -189,7 +140,7 @@ async def list_profiles(_admin: User = Depends(require_admin)):
     ]
     rows = await database.profiles.aggregate([
         *slim,
-        {"$unionWith": {"coll": VERSIONS, "pipeline": slim}},
+        {"$unionWith": {"coll": database.versions.name, "pipeline": slim}},
         {"$sort": {"updatedAt": -1, "_id": -1}},
         {"$group": {"_id": "$ownerId", "latest": {"$first": "$$ROOT"}, "versions": {"$sum": 1}}},
         {"$sort": {"latest.updatedAt": -1, "_id": 1}},
@@ -218,7 +169,7 @@ async def read_profile(owner_id: str, admin: User = Depends(require_admin)):
     """Zuletzt gepflegte Version einer Person, nur lesend."""
     found = [
         await collection.find_one({"ownerId": owner_id}, sort=[("updatedAt", -1), ("_id", -1)])
-        for collection in (database.profiles, database.profiles.database[VERSIONS])
+        for collection in (database.profiles, database.versions)
     ]
     docs = [doc for doc in found if doc]
     if not docs:

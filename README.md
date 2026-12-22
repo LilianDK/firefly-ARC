@@ -11,7 +11,7 @@ Mitarbeiterprofile im **Europass-Format** pflegen: links das Formular mit allen 
 | `text-extractor` | Python 3.13, FastAPI, pypdf, python-docx | intern | Liest den Text aus PDF- und Word-Dateien (.docx) |
 | `ollama` | Ollama | intern | Lokales LLM (Standard `qwen2.5:7b`), ordnet beim Import den Text den Feldern zu |
 | `ollama-pull` | Ollama | – | Lädt beim ersten Start das Modell herunter und beendet sich dann (nur lokal mit Docker Compose; im Cluster siehe „LLM (lokal, ohne Internet)“) |
-| `mongo` | MongoDB Community 4.4 | 27018 | Datenbank `firefly_arc`, Collection `profiles` |
+| `mongo` | MongoDB Community 4.4 | 27018 | Datenbank `firefly_arc`, Collections `profiles` (Standardversion) und `profile_versions` (weitere Versionen) |
 | `langfuse-*` | Langfuse 4 (optional, Profil `langfuse`) | 3100 | Tracing der LLM-Aufrufe beim Import |
 
 ## Starten (empfohlen: Docker)
@@ -49,10 +49,11 @@ Konfiguration über Umgebungsvariablen: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR
 ## Funktionen
 
 - **Mein Profil:** Jede Mitarbeiterin und jeder Mitarbeiter sieht und bearbeitet nur das eigene Profil. Admins können zusätzlich alle Profile lesen (siehe „Wer ist angemeldet?“).
+- **Mehrere Profilversionen:** Neben der Version „Standard“ kann man weitere benannte Versionen anlegen, z. B. je Angebot oder Zielgruppe, und in der Leiste über dem Formular zwischen ihnen wechseln. Pflicht ist dabei die Angabe, was die Version anders macht. Eine neue Version startet als Kopie des aktuellen Formularinhalts und ist danach unabhängig: Änderungen, auch an Name und Foto, gelten nur für die geöffnete Version. Name und Unterschied lassen sich ändern, alle Versionen außer „Standard“ auch löschen. Höchstens 50 Versionen je Person.
 - **Deutsch / Englisch:** Mit dem Umschalter DE/EN oben pflegt man zwei Fassungen des Lebenslaufs. Formular und Vorschau wechseln die Sprache mit. Name und Foto gelten für beide Fassungen. Ist eine Fassung noch leer, kann man die andere als Vorlage übernehmen und dann übersetzen.
-- **Formular** mit den Europass-Abschnitten: Persönliche Informationen (akademischer Titel, Vor-/Nachname, Position, Foto, Staatsangehörigkeit, „Über mich“), Berufserfahrung, Schul- und Berufsbildung (inkl. Abschlussarbeit), Sprachkenntnisse (GER-Raster A1–C2), Digitale Kompetenzen (Freitext), Projekte, Veröffentlichungen, Zertifikate, Konferenzen, Mitgliedschaften.
+- **Formular** mit den Europass-Abschnitten: Persönliche Informationen (akademischer Titel, Vor-/Nachname, Position, Foto, Staatsangehörigkeit, „Über mich“), Berufserfahrung, Schul- und Berufsbildung (inkl. Abschlussarbeit), Sprachkenntnisse (GER-Raster A1–C2), Digitale Kompetenzen (Freitext), Projekte, Veröffentlichungen, Zertifikate, Konferenzen, Mitgliedschaften, Sonstiges (Freitext, z. B. besondere Interessen, Weiterbildungs- und Projektwünsche).
 - **Live-Vorschau** im A4-Layout; leere Abschnitte werden ausgeblendet. Mehrzeilige Beschreibungen werden zu Aufzählungen.
-- **Lebenslauf importieren (Initial Load):** Bisherigen Lebenslauf als PDF oder Word-Datei (.docx) hochladen. Der Text-Extraktor liest den Text, ein lokales LLM ordnet ihn den Feldern zu und erstellt die deutsche und die englische Fassung. Das Ergebnis erscheint im Formular und wird erst mit „Speichern“ übernommen. Kontaktdaten, Hobbys usw. werden bewusst nicht übernommen. Gescannte PDFs ohne Texterkennung und alte .doc-Dateien gehen nicht.
+- **Lebenslauf importieren (Initial Load):** Bisherigen Lebenslauf als PDF oder Word-Datei (.docx) hochladen. Der Text-Extraktor liest den Text, ein lokales LLM ordnet ihn den Feldern zu und erstellt die deutsche und die englische Fassung. Das Ergebnis erscheint im Formular und wird erst mit „Speichern“ übernommen. Kontaktdaten, Hobbys usw. werden bewusst nicht übernommen; fachliche Interessen, Weiterbildungs- und Projektwünsche landen unter „Sonstiges“. Gescannte PDFs ohne Texterkennung und alte .doc-Dateien gehen nicht.
 - **Projekte aus hornet verknüpfen:** Im Abschnitt „Projekte“ sucht man das Projekt in [hornet-ARC](https://github.com/LilianDK/hornet-ARC) und verknüpft es. Titel, Auftraggeber, Zeitraum und Beschreibung kommen aus hornet, auszufüllen ist nur die Eigenleistung nach STAR (Situation, Aufgabe, Vorgehen, Ergebnis). Siehe „Projekte aus hornet“.
 - **Korrekturvorschläge beim Tippen:** Nach einer kurzen Tipp-Pause prüft das Sprachmodell die geänderte Zeile auf Tippfehler und Grammatik, auf Deutsch oder Englisch je nach Fassung. Vorschläge stehen unter dem Feld und lassen sich übernehmen (Strg+Z geht) oder verwerfen, von selbst wird nichts geändert. Geprüft werden mehrzeilige Felder und Felder mit `proof: true` in `schema.js`, also keine Namen, Firmen oder Orte. Bei Staatsangehörigkeit und Muttersprache gilt das auch für schon mit Enter bestätigte Einträge (dort ohne Strg+Z). Abschaltbar über das Häkchen über dem Formular (gilt je Browser).
 - **Drucken / PDF** über den Browser-Druckdialog (nur der Lebenslauf wird gedruckt).
@@ -61,7 +62,7 @@ Konfiguration über Umgebungsvariablen: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR
 
 ## Wer ist angemeldet?
 
-Je Kennung gibt es ein eigenes Profil, niemand kann fremde Profile ändern. Woher die Kennung kommt, hängt vom Betrieb ab:
+Je Kennung gibt es ein eigenes Profil mit einer oder mehreren Versionen, niemand kann fremde Profile ändern. Woher die Kennung kommt, hängt vom Betrieb ab:
 
 - **Mit App-Portal (`PORTAL_URL` gesetzt):** Es gilt die Anmeldung am [App-Portal](https://github.com/LilianDK/app-portal). Der Browser schickt dessen Sitzungs-Cookie mit, der Profil-Service fragt damit das Portal (`GET /api/me`) nach Name und Rolle. Die Kennung lässt sich nicht im Browser wählen, `?user=` und `X-User-Id` werden ignoriert. Ohne gültige Anmeldung antwortet der Service mit 401, ist das Portal nicht erreichbar mit 503. Portal und firefly müssen auf derselben Domain liegen (z. B. `/` und `/firefly`). Änderungen an Nutzern wirken nach höchstens 30 Sekunden.
 - **Ohne Anmeldung (Standard, nur zum Ausprobieren):** Die Kennung kommt ungeprüft aus dem Header `X-User-Id` (Name per `USER_HEADER` änderbar), sonst aus `DEFAULT_USER_ID` (Standard: `mitarbeiter`). Mehrere Mitarbeiter ausprobieren: <http://localhost:3000/?user=anna>, die Kennung wird im Browser gemerkt. Admins gibt es hier nicht, weil sich jeder als Admin ausgeben könnte.
@@ -76,6 +77,11 @@ Lokal mit Portal: `python server/server.py` im Portal-Repo starten und in `.env`
 |---|---|---|
 | GET | `/api/me` | Eigenes Profil (`{ownerId, de, en, createdAt, updatedAt}`), 404 solange nichts gespeichert ist |
 | PUT | `/api/me` | Eigenes Profil anlegen oder ersetzen, Body `{de: {...}, en: {...}}` |
+| GET | `/api/me/versions` | Eigene Versionen ohne Inhalt, Antwort `{versions: [{id, name, difference}]}`; `standard` ist das Profil aus `/api/me` |
+| POST | `/api/me/versions` | Version anlegen, Body `{name, difference, de, en}` |
+| GET, PUT | `/api/me/versions/{id}` | Inhalt einer Version lesen oder ersetzen, Body `{de, en}` |
+| PATCH | `/api/me/versions/{id}` | Name und Unterschied ändern, Body `{name, difference}` |
+| DELETE | `/api/me/versions/{id}` | Version löschen (nicht `standard`) |
 | GET | `/api/session` | Wer ist angemeldet? Antwort `{user, admin, loginUrl}`, ohne Anmeldung `user: null` |
 | GET | `/api/admin/profiles` | Nur Admins: `{profiles: [{ownerId, name, jobTitle, updatedAt, versions}]}`, zuletzt gepflegte zuerst |
 | GET | `/api/admin/profiles/{ownerId}` | Nur Admins: zuletzt gepflegte Version einer Person, nur lesend |
@@ -303,7 +309,7 @@ frontend/                    Oberfläche (statisch, ohne Build-Schritt) + nginx
   public/form.js             Formular
   public/proofread.js        Korrekturvorschläge beim Tippen
   public/hornet.js           Projekte aus hornet suchen und verknüpfen
-  public/firefly.js          Glühwürmchen, das der Maus folgt
+
   public/dom.js              Helfer zum Bauen von DOM-Elementen
   public/status.js           Statuszeile: Text-Extraktor und LLM erreichbar?
   public/preview.js          Lebenslauf-Vorschau
@@ -312,6 +318,8 @@ frontend/                    Oberfläche (statisch, ohne Build-Schritt) + nginx
   public/styles.css          Aufbau der Bausteine, liest alle Werte aus tokens.css
 services/profile-service/    Python-Microservice (FastAPI + PyMongo Async)
   app/main.py                REST-Endpunkte
+  app/profiles.py            Anmeldung, Prüfung und Ausgabe eines Profils
+  app/versions.py            Endpunkte für Profilversionen
   app/db.py                  MongoDB-Anbindung
   app/llm_settings.py        KI-Verbindung: Werte aus der Umgebung, Erreichbarkeit prüfen
   app/cv_import.py           Lebenslauf-Import: Extraktor aufrufen, LLM-Anbindung (Ollama, OpenAI-kompatible Server), Zielschema

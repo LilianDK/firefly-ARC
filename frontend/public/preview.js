@@ -144,6 +144,8 @@ const RENDERERS = {
     sub: esc(it.role),
     body: rich(it.description),
   })).join(''),
+
+  misc: (obj) => rich(obj.text),
 };
 
 function header(p) {

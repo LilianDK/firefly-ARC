@@ -134,6 +134,7 @@ CV_SCHEMA = _obj({
         "date": _s(MONTH), **PLACE, "description": _s("Thema / Vortragstitel"),
     }),
     "memberships": _list({"organisation": _s(), "role": _s("Funktion"), **PERIOD, "description": _s()}),
+    "misc": _obj({"text": _s("Fachliche Interessen, Weiterbildungs- und Projektwünsche, nur wenn im Dokument genannt. " + LINES)}),
 })
 
 OUTPUT_SCHEMA = _obj({"de": CV_SCHEMA, "en": CV_SCHEMA})
@@ -150,6 +151,7 @@ Liegt der Lebenslauf in einer der beiden Sprachen vor, übernimm die Inhalte dor
 Regeln:
 - Übernimm nur, was im Text steht. Erfinde nichts; unbekannte Felder bleiben leer ("" bzw. leere Liste).
 - Ordne jeden Inhalt dem passenden Abschnitt zu. Kontaktdaten (E-Mail, Telefon, Adresse, Links zu Profilen), Geburtsdatum, Geschlecht, Hobbys, Referenzen, Führerschein und Ehrenämter werden nicht übernommen.
+- In "misc" gehören nur ausdrücklich genannte fachliche Interessen sowie Weiterbildungs- und Projektwünsche. Es ist kein Sammelfeld für Angaben, die sonst nirgends passen.
 - Sortiere Listen wie im Lebenslauf üblich: neueste Einträge zuerst.
 - Datumsangaben als JJJJ-MM. Ist nur das Jahr bekannt, nimm JJJJ-01. Läuft eine Tätigkeit noch ("heute", "seit", "bis dato"), setze current auf true und lass "to" leer.
 - Sprachniveaus nur als GER-Stufe (A1 bis C2) angeben, wenn sie im Text stehen oder eindeutig ableitbar sind (z. B. "verhandlungssicher" = C1, "Grundkenntnisse" = A2). Muttersprachen gehören in motherTongues, nicht in other.
