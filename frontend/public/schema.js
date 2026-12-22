@@ -190,6 +190,14 @@ export const SECTIONS = [
       { key: 'description', label: 'Beschreibung', type: 'textarea', rows: 2 },
     ],
   },
+  {
+    id: 'misc',
+    title: 'Sonstiges',
+    kind: 'object',
+    fields: [
+      { key: 'text', label: 'Interessen und weitere Angaben', type: 'textarea', rows: 5, placeholder: 'z. B. besondere Interessen, gewünschte Weiterbildungen, Projekte, die dich interessieren', hint: 'Mehrere Zeilen werden in der Vorschau zu Aufzählungspunkten.' },
+    ],
+  },
 ];
 
 export function emptyProfile() {
