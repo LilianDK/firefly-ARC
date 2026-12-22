@@ -118,8 +118,8 @@
 
   /* ---------------------------------------------------------------
      5. Hintergrundmuster
-        Standard: keins (schlichte Fläche). Zum Einschalten unten bei
-        --fireflies url("img/fireflies-light.svg") eintragen.
+        Roboter-Glühwürmchen hinter Formular, Karten und Vorschau.
+        Zum Ausschalten unten bei --fireflies (hell und dunkel) none eintragen.
      --------------------------------------------------------------- */
   --fireflies-size: 300px;
 
@@ -150,7 +150,7 @@
   --import-border: #a9bfdf;   /* (nicht mehr genutzt) */
   --danger:        #c0392b;   /* Fehler, Pflichtfeld-Stern, Löschen */
   --preview-bg:    var(--bg);   /* Hintergrund hinter dem Lebenslauf */
-  --fireflies:     none;
+  --fireflies:     url("img/fireflies-light.svg");
 
   /* Kopfzeile (liegt immer auf Navy, daher eigene helle Töne) */
   --topbar-bg:           var(--navy);
@@ -233,5 +233,5 @@
   --preview-bg:    var(--bg);
   --card-shadow:   none;
   --cv-shadow:     0 4px 24px #00000066;
-  --fireflies:     none;
+  --fireflies:     url("img/fireflies-dark.svg");
 }
