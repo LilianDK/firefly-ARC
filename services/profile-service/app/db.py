@@ -24,17 +24,18 @@ class Database:
         self.client = None
         self.db = None
 
-    @property
-    def profiles(self) -> AsyncCollection:
+    def _collection(self, name: str) -> AsyncCollection:
         if self.db is None:
             raise RuntimeError("Datenbank ist nicht verbunden")
-        return self.db["profiles"]
+        return self.db[name]
+
+    @property
+    def profiles(self) -> AsyncCollection:
+        return self._collection("profiles")
 
     @property
     def versions(self) -> AsyncCollection:
-        if self.db is None:
-            raise RuntimeError("Datenbank ist nicht verbunden")
-        return self.db["profile_versions"]
+        return self._collection("profile_versions")
 
 
 database = Database()

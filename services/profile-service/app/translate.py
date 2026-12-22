@@ -7,8 +7,9 @@ import re
 
 from fastapi import HTTPException
 
-from . import config, proofread
+from . import llm, llm_settings
 from .llm_settings import LlmSettings
+from .profiles import LANGUAGE_NAMES
 
 MAX_CHARS = 6000
 
@@ -33,11 +34,11 @@ Antworte ausschließlich mit JSON: {{"translation": "<übersetzter Text>"}}"""
 
 
 async def translate(text: str, target: str, s: LlmSettings) -> str:
-    names = proofread.LANGUAGE_NAMES
-    prompt = SYSTEM_PROMPT.format(source=names["en" if target == "de" else "de"], target=names[target])
+    source = "en" if target == "de" else "de"
+    prompt = SYSTEM_PROMPT.format(source=LANGUAGE_NAMES[source], target=LANGUAGE_NAMES[target])
     # Wer auf „Übersetzen“ klickt, wartet bewusst: gleiche Geduld wie beim Import
-    timeout = config.OLLAMA_TIMEOUT if s.provider == "ollama" else config.LLM_TIMEOUT
-    answer = await proofread.ask(s, prompt, text, name="uebersetzung", schema=SCHEMA, timeout=timeout)
+    timeout = llm_settings.patient_timeout(s)
+    answer = await llm.ask_text(s, prompt, text, name="uebersetzung", schema=SCHEMA, timeout=timeout)
     # Manche Modelle geben die Markierung um den Text mit zurück
     answer = re.sub(r"^\s*<text>|</text>\s*$", "", answer).strip()
     if not answer or answer == text.strip():

@@ -15,9 +15,9 @@ from fastapi import APIRouter, Body, Depends, HTTPException
 from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
-from .auth import current_user
-from .db import database
-from .profiles import clean, now_utc, out
+from ..auth import current_user
+from ..db import database
+from ..profiles import clean, now_utc, out, save_standard
 
 STANDARD = "standard"
 STANDARD_NAME = "Standard"
@@ -121,17 +121,14 @@ async def get_version(version_id: str, user: str = Depends(current_user)):
 @router.put("/{version_id}")
 async def save_version(version_id: str, body: Any = Body(...), user: str = Depends(current_user)):
     """Inhalt einer Version ersetzen (beide Sprachen). Nur ``standard`` wird dabei bei Bedarf angelegt."""
-    now = now_utc()
-    changes: dict = {"$set": {**clean(body), "updatedAt": now}}
     if version_id == STANDARD:
-        changes["$setOnInsert"] = {"ownerId": user, "createdAt": now}
-        doc = await database.profiles.find_one_and_update(
-            {"ownerId": user}, changes, upsert=True, return_document=ReturnDocument.AFTER
-        )
-    else:
-        doc = await database.versions.find_one_and_update(
-            {"_id": _object_id(version_id), "ownerId": user}, changes, return_document=ReturnDocument.AFTER
-        )
+        return _full(await save_standard(user, body))
+    content = clean(body)
+    doc = await database.versions.find_one_and_update(
+        {"_id": _object_id(version_id), "ownerId": user},
+        {"$set": {**content, "updatedAt": now_utc()}},
+        return_document=ReturnDocument.AFTER,
+    )
     if doc is None:
         raise _missing()
     return _full(doc)

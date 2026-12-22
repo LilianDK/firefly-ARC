@@ -1,11 +1,15 @@
-"""Gemeinsames für alle Profil-Endpunkte: Prüfung und Ausgabe eines Profils."""
+"""Gemeinsames für alle Profil-Endpunkte: Prüfung, Ausgabe und das Standardprofil."""
 
 from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import HTTPException
+from pymongo import ReturnDocument
+
+from .db import database
 
 LANGUAGES = ("de", "en")
+LANGUAGE_NAMES = {"de": "Deutsch", "en": "Englisch"}
 
 
 def _check_keys(value: Any) -> None:
@@ -54,3 +58,14 @@ def out(doc: dict) -> dict:
         if isinstance(doc.get(key), datetime):
             result[key] = doc[key].isoformat()
     return result
+
+
+async def save_standard(user: str, body: Any) -> dict:
+    """Standardprofil anlegen oder vollständig ersetzen (beide Sprachen)."""
+    now = now_utc()
+    return await database.profiles.find_one_and_update(
+        {"ownerId": user},
+        {"$set": {**clean(body), "updatedAt": now}, "$setOnInsert": {"ownerId": user, "createdAt": now}},
+        upsert=True,
+        return_document=ReturnDocument.AFTER,
+    )
