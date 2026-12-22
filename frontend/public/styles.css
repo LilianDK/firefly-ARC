@@ -49,11 +49,17 @@ button.add { align-self: flex-start; border-style: dashed; color: var(--accent);
   position: sticky; top: 0; z-index: 20; /* App-Name bleibt immer oben sichtbar */
 }
 .brand { font-weight: var(--weight-bold); font-size: var(--text-brand); display: flex; align-items: center; gap: 10px; white-space: nowrap; }
-.brand .muted { font-weight: var(--weight-normal); opacity: .75; }
 .app-name { font-weight: var(--weight-normal); font-size: var(--text-app-name); letter-spacing: var(--tracking-app-name); }
 .app-version { font-family: var(--font-mono); font-size: var(--text-app-version); opacity: .55; font-weight: var(--weight-normal); }
 .logo { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, var(--accent) 0 30%, var(--highlight) 32%); box-shadow: 0 0 0 2px var(--logo-ring); }
 .brand .logo { display: none; } /* Logo ist vorbereitet, aber ausgeblendet */
+
+/* Info-Symbol neben der Version: öffnet die Release Notes */
+.topbar button.info-button { display: inline-flex; padding: 5px; margin-left: -6px; border-color: transparent; border-radius: 50%; background: transparent; }
+.topbar button.info-button:hover { background: var(--topbar-button-hover); }
+.info-button:focus-visible { outline: var(--focus-ring-width) solid var(--topbar-ink); }
+.info-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.info-button .dot { fill: currentColor; stroke: none; }
 
 .toolbar { display: flex; align-items: center; gap: var(--toolbar-gap); }
 .topbar button { border-color: var(--topbar-button-line); background: var(--topbar-button-bg); color: var(--topbar-ink); }
@@ -134,6 +140,19 @@ body.importing .editor { opacity: .55; pointer-events: none; }
 .admin-table th { font-size: var(--text-label); color: var(--muted); font-weight: var(--weight-bold); }
 .admin-table td:last-child { white-space: nowrap; }
 .admin-versions { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: var(--radius-pill); background: var(--accent-soft); font-size: var(--text-tiny); white-space: nowrap; }
+
+/* Release Notes (Inhalt in release-notes.js) */
+.release-notes { width: min(560px, calc(100vw - 32px)); max-height: 80vh; padding: 0; border: var(--border-width) solid var(--line); border-radius: var(--radius-card); background: var(--panel); color: var(--ink); }
+.release-notes::backdrop { background: #04102899; }
+.release-content { padding: 20px 24px 24px; }
+.release-content header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.release-content h2 { margin: 0; font-size: calc(20px * var(--ui-text-scale)); }
+.release { margin-top: 18px; }
+.release + .release { padding-top: 18px; border-top: var(--border-width) solid var(--line); }
+.release h3 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 8px; font-size: var(--text-section-title); }
+.release time { font-size: var(--text-small); font-weight: var(--weight-normal); color: var(--muted); }
+.release ul { margin: 0; padding-left: 20px; font-size: var(--text-body); line-height: var(--leading-intro); }
+.release li + li { margin-top: 4px; }
 
 /* ---------- 5. Formular ---------- */
 .form { display: flex; flex-direction: column; gap: var(--form-gap); }
@@ -351,7 +370,7 @@ details.item[open] > summary { border-bottom: var(--border-width) solid var(--li
 @media print {
   @page { size: A4; margin: 14mm 14mm 16mm; } /* Seitenränder beim Drucken */
   body { background: #fff; }
-  .topbar, .editor, .pane-tabs, .admin { display: none !important; }
+  .topbar, .editor, .pane-tabs, .admin, .release-notes { display: none !important; }
   .layout { display: block; height: auto; }
   .preview-pane { display: block !important; background: none; border: 0; overflow: visible; }
   .preview-scroll { padding: 0; display: block; }

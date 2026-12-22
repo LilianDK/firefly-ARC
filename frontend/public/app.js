@@ -5,6 +5,7 @@ import { t, setLang, getLang } from './i18n.js';
 import { showReadiness } from './status.js';
 import { initAdmin, showSession } from './admin.js';
 import { initProofread } from './proofread.js';
+import { initReleaseNotes } from './release-notes.js';
 import { initHornet, isLinked, linkedItem, refreshLinked } from './hornet.js';
 
 const $ = (s) => document.querySelector(s);
@@ -297,5 +298,6 @@ initProofread(api, store);
 initHornet(api);
 initAdmin(api);
 showSession(api);
+initReleaseNotes();
 load();
 showReadiness(api);
