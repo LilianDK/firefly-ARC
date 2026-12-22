@@ -9,7 +9,8 @@
      2. Buttons             7. Formular: Listeneinträge
      3. Kopfzeile           8. Vorschau und Lebenslauf
      4. Layout und Hinweise 9. Schmale Bildschirme
-     5. Formular            10. Druck / PDF
+     5. Formular            10. Fliegendes Glühwürmchen
+                            11. Druck / PDF
    ===================================================================== */
 
 @import url("tokens.css");
@@ -329,11 +330,33 @@ details.item[open] > summary { border-bottom: var(--border-width) solid var(--li
   .cv-header { flex-direction: column; }
 }
 
-/* ---------- 10. Druck / PDF ---------- */
+/* ---------- 10. Fliegendes Glühwürmchen ---------- */
+/* Den Weg berechnet firefly.js, hier stehen Aussehen, Flügelschlag und Leuchten */
+.firefly { display: var(--firefly-display); position: fixed; left: 0; top: 0; z-index: 30; width: var(--firefly-size); pointer-events: none; will-change: transform; }
+.firefly svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ff-body { fill: var(--firefly-body); stroke: var(--firefly-line); stroke-width: 1.8; }
+.ff-light { fill: var(--firefly-light); stroke: var(--firefly-line); stroke-width: 1.2; }
+.ff-line { fill: none; stroke: var(--firefly-line); stroke-width: 1.4; stroke-linecap: round; }
+.ff-wing { fill: var(--firefly-wing); stroke: var(--firefly-line); stroke-width: 1.2; transform-box: fill-box; animation: ff-flap .14s ease-in-out infinite alternate; }
+.ff-wing.left { transform-origin: 100% 50%; }
+.ff-wing.right { transform-origin: 0 50%; }
+.ff-eyes { fill: var(--firefly-line); transform-box: fill-box; transform-origin: center; animation: ff-blink 4.5s infinite; }
+.ff-shine { fill: var(--firefly-body); }
+.ff-cheek { fill: var(--firefly-light); opacity: .7; }
+.ff-glow { animation: ff-glow 1.8s ease-in-out infinite alternate; }
+.ff-glow-in { stop-color: var(--firefly-light); stop-opacity: .95; }
+.ff-glow-out { stop-color: var(--firefly-light); stop-opacity: 0; }
+.firefly.sitting * { animation: none; }
+@keyframes ff-flap { from { transform: scaleY(1); } to { transform: scaleY(.35) rotate(14deg); } }
+@keyframes ff-blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.1); } }
+@keyframes ff-glow { from { opacity: .5; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .firefly { display: none; } }
+
+/* ---------- 11. Druck / PDF ---------- */
 @media print {
   @page { size: A4; margin: 14mm 14mm 16mm; } /* Seitenränder beim Drucken */
   body { background: #fff; }
-  .topbar, .editor, .pane-tabs { display: none !important; }
+  .topbar, .editor, .pane-tabs, .firefly { display: none !important; }
   .layout { display: block; height: auto; }
   .preview-pane { display: block !important; background: none; border: 0; overflow: visible; }
   .preview-scroll { padding: 0; display: block; }

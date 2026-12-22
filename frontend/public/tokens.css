@@ -164,6 +164,14 @@
   --topbar-lang-active-bg: #ffffff;
   --logo-ring:           #ffffff33;
 
+  /* Fliegendes Glühwürmchen, das der Maus folgt */
+  --firefly-display:     block;     /* none = ausschalten */
+  --firefly-size:        44px;      /* Breite */
+  --firefly-line:        #1a5bb8;   /* Umriss, Augen, Mund */
+  --firefly-body:        #ffffff;
+  --firefly-light:       #6fb6ff;   /* Leuchten, Fühler, Wangen */
+  --firefly-wing:        #cfe3fbcc;
+
   /* ---------------------------------------------------------------
      7. Lebenslauf (Vorschau und Druck) – bleibt immer hell
      --------------------------------------------------------------- */
@@ -217,6 +225,11 @@
   --accent:        #2f7de1;
   --accent-dark:   #1f63c0;
   --accent-soft:   #12305f;
+
+  --firefly-line:  #7fb2f0;
+  --firefly-body:  #051230;
+  --firefly-light: #8fd0ff;
+  --firefly-wing:  #7fb2f055;
 
   --bg:            #051230;
   --panel:         #0a1d42;

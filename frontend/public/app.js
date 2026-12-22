@@ -4,6 +4,7 @@ import { renderPreview } from './preview.js';
 import { t, setLang, getLang } from './i18n.js';
 import { showReadiness } from './status.js';
 import { initProofread } from './proofread.js';
+import { initFirefly } from './firefly.js';
 import { initHornet, isLinked, linkedItem, refreshLinked } from './hornet.js';
 
 const $ = (s) => document.querySelector(s);
@@ -293,5 +294,6 @@ document.querySelectorAll('.pane-tabs .tab').forEach((tab) => {
 setLang(store('firefly-lang') || (navigator.language?.startsWith('de') ? 'de' : 'en'));
 initProofread(api, store);
 initHornet(api);
+initFirefly();
 load();
 showReadiness(api);
