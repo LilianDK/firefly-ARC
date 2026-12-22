@@ -94,9 +94,9 @@ def corrections(original: str, corrected: str) -> list[dict]:
     return result
 
 
-def _request(s: LlmSettings, lang: str, text: str) -> tuple[str, dict]:
+def _request(s: LlmSettings, prompt: str, text: str, name: str, schema: dict) -> tuple[str, dict]:
     messages = [
-        {"role": "system", "content": SYSTEM_PROMPT.format(language=LANGUAGE_NAMES[lang])},
+        {"role": "system", "content": prompt},
         {"role": "user", "content": f"<text>{text}</text>"},
     ]
     # Reicht für den Text und eine kurze Denkphase, begrenzt aber endlose Antworten
@@ -109,22 +109,24 @@ def _request(s: LlmSettings, lang: str, text: str) -> tuple[str, dict]:
             "options": {"temperature": 0, "num_ctx": config.OLLAMA_NUM_CTX, "num_predict": max_tokens},
         }
         if s.json_mode:
-            payload["format"] = SCHEMA
+            payload["format"] = schema
         return f"{base}/api/chat", payload
     payload = {"model": s.model, "stream": False, "messages": messages, "temperature": 0, "max_tokens": max_tokens}
     if s.response_format == "json_schema":
-        payload["response_format"] = {"type": "json_schema", "json_schema": {"name": "korrektur", "strict": True, "schema": SCHEMA}}
+        payload["response_format"] = {"type": "json_schema", "json_schema": {"name": name, "strict": True, "schema": schema}}
     elif s.response_format == "json_object":
         payload["response_format"] = {"type": "json_object"}
     return f"{base}/chat/completions", payload
 
 
-async def proofread(text: str, lang: str, s: LlmSettings) -> list[dict]:
+async def ask(s: LlmSettings, prompt: str, text: str, *, name: str, schema: dict, timeout: float) -> str:
+    """Text an das LLM geben und das eine Textfeld aus ``schema`` zurückbekommen."""
     if not s.model:
         raise HTTPException(503, "Kein Modell konfiguriert.")
-    url, payload = _request(s, lang, text)
+    url, payload = _request(s, prompt, text, name, schema)
+    [key] = schema["required"]
     try:
-        async with llm_settings.client(s, config.PROOFREAD_TIMEOUT) as client:
+        async with llm_settings.client(s, timeout) as client:
             resp = await client.post(url, json=payload, headers=llm_settings.headers(s))
     except httpx.TimeoutException:
         raise HTTPException(504, "Das Sprachmodell antwortet zu langsam.")
@@ -137,16 +139,21 @@ async def proofread(text: str, lang: str, s: LlmSettings) -> list[dict]:
         log.warning("LLM-Server lehnt den Zugriff ab (%s), LLM_API_KEY prüfen", resp.status_code)
         raise HTTPException(503, "Das Sprachmodell lehnt den Zugriff ab.")
     if resp.status_code >= 400:
-        log.warning("LLM-Server-Fehler %s bei der Korrektur: %.300s", resp.status_code, resp.text)
+        log.warning("LLM-Server-Fehler %s (%s): %.300s", resp.status_code, name, resp.text)
         raise HTTPException(503, "Das Sprachmodell hat einen Fehler gemeldet.")
     try:
         body = resp.json()
         message = body["message"] if s.provider == "ollama" else body["choices"][0]["message"]
-        corrected = cv_import._parse_json_answer(message["content"])["corrected"]
-        if not isinstance(corrected, str):
-            raise TypeError("corrected ist kein Text")
+        answer = cv_import._parse_json_answer(message["content"])[key]
+        if not isinstance(answer, str):
+            raise TypeError(f"{key} ist kein Text")
     except (json.JSONDecodeError, ValueError, KeyError, IndexError, TypeError) as exc:
         # Inhalt nicht loggen: es ist Text aus dem Profil
-        log.warning("Korrektur: Antwort des Modells nicht lesbar (%s)", type(exc).__name__)
+        log.warning("Antwort des Modells nicht lesbar (%s, %s)", name, type(exc).__name__)
         raise HTTPException(502, "Die Antwort des Sprachmodells konnte nicht gelesen werden.")
-    return corrections(text, corrected)
+    return answer
+
+
+async def proofread(text: str, lang: str, s: LlmSettings) -> list[dict]:
+    prompt = SYSTEM_PROMPT.format(language=LANGUAGE_NAMES[lang])
+    return corrections(text, await ask(s, prompt, text, name="korrektur", schema=SCHEMA, timeout=config.PROOFREAD_TIMEOUT))

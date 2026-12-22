@@ -15,6 +15,7 @@ const RELEASES = [
       'Lebenslauf drucken oder als PDF speichern',
       'Bisherigen Lebenslauf aus PDF oder Word importieren',
       'Korrekturvorschläge beim Tippen',
+      'Texte zwischen Deutsch und Englisch übersetzen, direkt unter dem Feld',
       'Projekte aus hornet verknüpfen und die Eigenleistung nach STAR beschreiben',
     ],
     en: [
@@ -22,6 +23,7 @@ const RELEASES = [
       'Print the CV or save it as PDF',
       'Import an existing CV from PDF or Word',
       'Correction suggestions while typing',
+      'Translate text between German and English, right below the field',
       'Link projects from hornet and describe your own contribution using STAR',
     ],
   },

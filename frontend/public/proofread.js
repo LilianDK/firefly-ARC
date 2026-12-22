@@ -2,6 +2,7 @@
 // geänderten Zeilen bzw. Sätze. Vorschläge erscheinen unter dem Feld und ändern den
 // Text erst nach einem Klick. Fällt das LLM aus, bleibt das Formular normal benutzbar.
 import { getLang, t } from './i18n.js';
+import { offersTranslation } from './translate.js';
 
 const TYPING_PAUSE = 1200;    // ms ohne Eingabe, bevor geprüft wird
 const ERROR_PAUSE = 60_000;   // ms Ruhe nach einem Fehler
@@ -199,7 +200,8 @@ function setStatus(message) {
 async function pump() {
   fields = fields.filter((f) => f.input.isConnected);
   if (!enabled || Date.now() < pausedUntil) return;
-  const queue = waiting();
+  // Was zum Übersetzen angeboten wird, nicht als Text der falschen Sprache korrigieren
+  const queue = waiting().filter((s) => !offersTranslation(s.text, s.field.lang));
   if (running) {
     if (queue.some((s) => s.key === running.key)) return;
     running.controller.abort();   // Text wurde inzwischen geändert

@@ -201,6 +201,15 @@ const EN = {
   'Die Antwort des Sprachmodells konnte nicht gelesen werden.': 'The answer of the language model could not be read.',
   'Kein Modell konfiguriert.': 'No model configured.',
   'Zurzeit keine Vorschläge, ein neuer Versuch folgt beim Weiterschreiben.': 'No suggestions right now; it will try again as you keep typing.',
+  // Übersetzung: in der englischen Fassung geht es in die andere Richtung
+  'Übersetzung anbieten, wenn ich auf Englisch schreibe': 'Offer translation when I write in German',
+  'Auf Deutsch übersetzen': 'Translate to English',
+  'KI übersetzt …': 'AI is translating …',
+  'Abbrechen': 'Cancel',
+  'Übersetzt, bitte prüfen.': 'Translated, please check.',
+  'Original wiederherstellen': 'Restore original',
+  'Das Sprachmodell hat keine Übersetzung geliefert.': 'The language model did not return a translation.',
+  'Der Text ist zum Übersetzen zu lang (höchstens 6000 Zeichen).': 'The text is too long to translate (6000 characters at most).',
   // Projekte aus hornet und Eigenleistung (STAR)
   'Projekt in hornet suchen': 'Find a project in hornet',
   'Titel, Auftraggeber, Thema oder ID': 'Title, client, topic or ID',

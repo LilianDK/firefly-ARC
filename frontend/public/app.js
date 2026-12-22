@@ -1,6 +1,7 @@
 import { SECTIONS, emptyProfile, normalize } from './schema.js';
 import { renderForm } from './form.js';
 import { renderPreview } from './preview.js';
+import { initTranslate } from './translate.js';
 import { initVersions, loadVersions, setVersion, versionPath, versionsBusy, drawVersions } from './versions.js';
 import { t, setLang, getLang } from './i18n.js';
 import { showReadiness } from './status.js';
@@ -330,6 +331,7 @@ initVersions({
   },
 });
 setLang(store('firefly-lang') || (navigator.language?.startsWith('de') ? 'de' : 'en'));
+initTranslate(api, store);
 initProofread(api, store);
 initHornet(api);
 initAdmin(api);
