@@ -1,6 +1,7 @@
 import { SECTIONS, emptyProfile, normalize } from './schema.js';
 import { renderForm } from './form.js';
 import { renderPreview } from './preview.js';
+import { initVersions, loadVersions, setVersion, versionPath, versionsBusy, drawVersions } from './versions.js';
 import { t, setLang, getLang } from './i18n.js';
 import { showReadiness } from './status.js';
 import { initProofread } from './proofread.js';
@@ -16,8 +17,9 @@ const SHARED_PERSONAL = SECTIONS.find((s) => s.id === 'personal').fields.filter(
 
 // Beide Sprachfassungen des eigenen Profils
 let data = { de: emptyProfile(), en: emptyProfile() };
-let saved = false;   // gibt es das Profil schon in der Datenbank?
+let saved = false;   // gibt es die geöffnete Version schon in der Datenbank?
 let dirty = false;
+let saving = false;
 
 const other = (lang) => (lang === 'de' ? 'en' : 'de');
 const cv = () => data[getLang()];
@@ -152,6 +154,7 @@ function render() {
   renderPreview(previewEl, cv());
   updateBanner();
   updateStatus();
+  drawVersions();
 }
 
 function switchLang(lang) {
@@ -165,7 +168,19 @@ function switchLang(lang) {
 async function load() {
   setStatus(t('Lade …'));
   try {
-    const doc = await api('/me');
+    await loadVersions();
+    await openVersion();
+  } catch (err) {
+    render();
+    setStatus(`${t('Profil konnte nicht geladen werden')}: ${t(err.message)}`, 'error');
+  }
+}
+
+// Eine Version (ohne Angabe: die zuletzt geöffnete) laden und anzeigen.
+// Schlägt das Laden fehl, bleibt die bisherige samt Eingaben stehen.
+async function openVersion(id) {
+  try {
+    const doc = await api(versionPath(id));
     data = { de: normalize(doc.de || {}), en: normalize(doc.en || {}) };
     // Gemeinsame Angaben angleichen, falls eine Fassung sie noch nicht hat
     for (const key of SHARED_PERSONAL) {
@@ -177,28 +192,32 @@ async function load() {
     }
     saved = true;
   } catch (err) {
-    if (err.status !== 404) {
-      render();
-      setStatus(`${t('Profil konnte nicht geladen werden')}: ${err.message}`, 'error');
-      return;
-    }
+    // Nur das Standardprofil darf noch fehlen: dann leer beginnen
+    if (err.status !== 404 || !versionPath(id).endsWith('/standard')) throw err;
     data = { de: emptyProfile(), en: emptyProfile() };
     saved = false;
   }
   dirty = false;
+  if (id) setVersion(id);
   render();
   syncHornet();
 }
 
 async function save() {
+  if (saving || versionsBusy()) return;
+  saving = true;   // solange nicht die Version wechseln
+  drawVersions();
   setStatus(t('Speichere …'));
   try {
-    await api('/me', { method: 'PUT', body: JSON.stringify(serialize(data)) });
+    await api(versionPath(), { method: 'PUT', body: JSON.stringify(serialize(data)) });
     saved = true;
     dirty = false;
     setStatus(t('Gespeichert ✓'), 'ok');
   } catch (err) {
-    setStatus(err.message, 'error');
+    setStatus(t(err.message), 'error');
+  } finally {
+    saving = false;
+    drawVersions();
   }
 }
 
@@ -206,7 +225,7 @@ async function save() {
 let importing = false;
 
 function startImport() {
-  if (importing) return;
+  if (importing || versionsBusy()) return;
   const hasData = LANGS.some((l) => hasOwnContent(data[l]));
   if (hasData && !confirm(t('Der Import ersetzt die bisherigen Angaben in beiden Sprachen. Mit hornet verknüpfte Projekte bleiben erhalten. Fortfahren?'))) return;
   $('#import-file').click();
@@ -214,6 +233,7 @@ function startImport() {
 
 async function runImport(file) {
   importing = true;
+  drawVersions();
   document.body.classList.add('importing');
   $('#btn-import').disabled = true;
   $('#import-hint').hidden = true;
@@ -244,6 +264,7 @@ async function runImport(file) {
     importing = false;
     document.body.classList.remove('importing');
     $('#btn-import').disabled = false;
+    drawVersions();
   }
 }
 
@@ -290,6 +311,20 @@ document.querySelectorAll('.pane-tabs .tab').forEach((tab) => {
 });
 
 // ---------- Start ----------
+const versionKey = `firefly-version:${userId || ''}`;
+initVersions({
+  api,
+  remember: (id) => store(versionKey, id),
+  recall: () => store(versionKey),
+  state: () => ({ saved, dirty, blocked: saving || importing }),
+  content: () => serialize(data),
+  open: openVersion,
+  created: () => {
+    saved = true;
+    dirty = false;
+    setStatus(t('Gespeichert ✓'), 'ok');
+  },
+});
 setLang(store('firefly-lang') || (navigator.language?.startsWith('de') ? 'de' : 'en'));
 initProofread(api, store);
 initHornet(api);

@@ -11,7 +11,7 @@ Mitarbeiterprofile im **Europass-Format** pflegen: links das Formular mit allen 
 | `text-extractor` | Python 3.13, FastAPI, pypdf, python-docx | intern | Liest den Text aus PDF- und Word-Dateien (.docx) |
 | `ollama` | Ollama | intern | Lokales LLM (Standard `qwen2.5:7b`), ordnet beim Import den Text den Feldern zu |
 | `ollama-pull` | Ollama | – | Lädt beim ersten Start das Modell herunter und beendet sich dann (nur lokal mit Docker Compose; im Cluster siehe „LLM (lokal, ohne Internet)“) |
-| `mongo` | MongoDB Community 4.4 | 27018 | Datenbank `firefly_arc`, Collection `profiles` |
+| `mongo` | MongoDB Community 4.4 | 27018 | Datenbank `firefly_arc`, Collections `profiles` (Standardversion) und `profile_versions` (weitere Versionen) |
 | `langfuse-*` | Langfuse 4 (optional, Profil `langfuse`) | 3100 | Tracing der LLM-Aufrufe beim Import |
 
 ## Starten (empfohlen: Docker)
@@ -49,6 +49,7 @@ Konfiguration über Umgebungsvariablen: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR
 ## Funktionen
 
 - **Mein Profil:** Jede Mitarbeiterin und jeder Mitarbeiter sieht und bearbeitet nur das eigene Profil. Es gibt keine Profilliste und keine Suche.
+- **Mehrere Profilversionen:** Neben der Version „Standard“ kann man weitere benannte Versionen anlegen, z. B. je Angebot oder Zielgruppe, und in der Leiste über dem Formular zwischen ihnen wechseln. Pflicht ist dabei die Angabe, was die Version anders macht. Eine neue Version startet als Kopie des aktuellen Formularinhalts und ist danach unabhängig: Änderungen, auch an Name und Foto, gelten nur für die geöffnete Version. Name und Unterschied lassen sich ändern, alle Versionen außer „Standard“ auch löschen. Höchstens 50 Versionen je Person.
 - **Deutsch / Englisch:** Mit dem Umschalter DE/EN oben pflegt man zwei Fassungen des Lebenslaufs. Formular und Vorschau wechseln die Sprache mit. Name und Foto gelten für beide Fassungen. Ist eine Fassung noch leer, kann man die andere als Vorlage übernehmen und dann übersetzen.
 - **Formular** mit den Europass-Abschnitten: Persönliche Informationen (akademischer Titel, Vor-/Nachname, Position, Foto, Staatsangehörigkeit, „Über mich“), Berufserfahrung, Schul- und Berufsbildung (inkl. Abschlussarbeit), Sprachkenntnisse (GER-Raster A1–C2), Digitale Kompetenzen (Freitext), Projekte, Veröffentlichungen, Zertifikate, Konferenzen, Mitgliedschaften.
 - **Live-Vorschau** im A4-Layout; leere Abschnitte werden ausgeblendet. Mehrzeilige Beschreibungen werden zu Aufzählungen.
@@ -60,7 +61,7 @@ Konfiguration über Umgebungsvariablen: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR
 
 ## Wer ist angemeldet? (Vorbereitung für Login)
 
-Der Profil-Service ermittelt den Mitarbeiter aus dem HTTP-Header `X-User-Id` (Name per `USER_HEADER` änderbar). Je Kennung gibt es genau ein Profil.
+Der Profil-Service ermittelt den Mitarbeiter aus dem HTTP-Header `X-User-Id` (Name per `USER_HEADER` änderbar). Je Kennung gibt es ein Profil mit einer oder mehreren Versionen.
 
 - **Heute (ohne Login):** Fehlt der Header, wird `DEFAULT_USER_ID` verwendet (Standard: `mitarbeiter`). Zum Ausprobieren mehrerer Mitarbeiter: <http://localhost:3000/?user=anna> – die Kennung wird im Browser gemerkt.
 - **Später (mit Login):** Ein Login-Proxy vor dem Frontend (z. B. oauth2-proxy mit Keycloak/Entra ID) setzt den Header aus dem Anmeldetoken. Dann in `frontend/nginx.conf` den vom Browser kommenden Header durch den des Proxys ersetzen und `DEFAULT_USER_ID` leer setzen; ohne Header antwortet der Service dann mit 401.
@@ -71,6 +72,11 @@ Der Profil-Service ermittelt den Mitarbeiter aus dem HTTP-Header `X-User-Id` (Na
 |---|---|---|
 | GET | `/api/me` | Eigenes Profil (`{ownerId, de, en, createdAt, updatedAt}`), 404 solange nichts gespeichert ist |
 | PUT | `/api/me` | Eigenes Profil anlegen oder ersetzen, Body `{de: {...}, en: {...}}` |
+| GET | `/api/me/versions` | Eigene Versionen ohne Inhalt, Antwort `{versions: [{id, name, difference}]}`; `standard` ist das Profil aus `/api/me` |
+| POST | `/api/me/versions` | Version anlegen, Body `{name, difference, de, en}` |
+| GET, PUT | `/api/me/versions/{id}` | Inhalt einer Version lesen oder ersetzen, Body `{de, en}` |
+| PATCH | `/api/me/versions/{id}` | Name und Unterschied ändern, Body `{name, difference}` |
+| DELETE | `/api/me/versions/{id}` | Version löschen (nicht `standard`) |
 | POST | `/api/me/import` | Lebenslauf hochladen (multipart, Feld `file`), Antwort: Profilentwurf `{de, en}`, speichert nichts |
 | POST | `/api/proofread` | Eine Zeile prüfen, Body `{lang, text}`, Antwort `{corrections: [{start, end, original, replacement}]}`, speichert nichts |
 | GET | `/api/hornet/projects?q=…` | Projekte in hornet suchen, Antwort `{projects, total}` (höchstens 20 Treffer) |
@@ -286,6 +292,7 @@ frontend/                    Oberfläche (statisch, ohne Build-Schritt) + nginx
   public/form.js             Formular
   public/proofread.js        Korrekturvorschläge beim Tippen
   public/hornet.js           Projekte aus hornet suchen und verknüpfen
+  public/versions.js         Profilversionen wechseln, anlegen, bearbeiten, löschen
   public/dom.js              Helfer zum Bauen von DOM-Elementen
   public/status.js           Statuszeile: Text-Extraktor und LLM erreichbar?
   public/preview.js          Lebenslauf-Vorschau
@@ -294,6 +301,8 @@ frontend/                    Oberfläche (statisch, ohne Build-Schritt) + nginx
   public/styles.css          Aufbau der Bausteine, liest alle Werte aus tokens.css
 services/profile-service/    Python-Microservice (FastAPI + PyMongo Async)
   app/main.py                REST-Endpunkte
+  app/profiles.py            Anmeldung, Prüfung und Ausgabe eines Profils
+  app/versions.py            Endpunkte für Profilversionen
   app/db.py                  MongoDB-Anbindung
   app/llm_settings.py        KI-Verbindung: Werte aus der Umgebung, Erreichbarkeit prüfen
   app/cv_import.py           Lebenslauf-Import: Extraktor aufrufen, LLM-Anbindung (Ollama, OpenAI-kompatible Server), Zielschema
