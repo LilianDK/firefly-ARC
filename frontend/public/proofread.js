@@ -24,6 +24,31 @@ const edited = new WeakMap(); // Profil-Objekt -> { Feldname: Zeitpunkt der letz
 const keyOf = (field, text) => `${field.lang}\n${text}`;
 const editedAt = (field) => edited.get(field.owner)?.[field.key] || 0;
 
+/**
+ * Zugriff auf den Text eines normalen Eingabefelds. Felder, deren Text nicht (nur) im
+ * Eingabefeld steht, z. B. Tags, liefern ein eigenes Objekt mit denselben Funktionen.
+ */
+export function inputSource(input) {
+  return {
+    text: () => input.value,
+    caret: () => input.selectionStart,
+    onChange: (fn) => input.addEventListener('input', fn),
+    replace(start, end, replacement) {
+      const delta = replacement.length - (end - start);
+      const move = (pos) => (pos >= end ? pos + delta : Math.min(pos, start + replacement.length));
+      const [selStart, selEnd] = [move(input.selectionStart), move(input.selectionEnd)];
+      input.focus();
+      input.setSelectionRange(start, end);
+      // execCommand erhält Strg+Z und löst selbst „input“ aus; sonst direkt ersetzen
+      if (!document.execCommand('insertText', false, replacement)) {
+        input.setRangeText(replacement, start, end, 'end');
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      input.setSelectionRange(selStart, selEnd);
+    },
+  };
+}
+
 /** Text in Prüfabschnitte teilen: Zeilen, lange Zeilen zusätzlich an Satzenden. */
 export function segments(value) {
   const out = [];
@@ -62,7 +87,7 @@ export function carryOver(items, before, after) {
 
 /** Offene Vorschläge eines Feldes: geprüfte Abschnitte aus dem Ergebnis, sonst mitgenommene. */
 function openItems(field) {
-  return segments(field.input.value).flatMap((s) => {
+  return segments(field.source.text()).flatMap((s) => {
     const known = checked.get(keyOf(field, s.text));
     if (known) return known.map((c) => ({ ...c, start: c.start + s.start, end: c.end + s.start }));
     return field.items.filter((c) => c.start >= s.start && c.end <= s.start + s.text.length);
@@ -73,8 +98,8 @@ const dismissKey = (field, c) => `${field.lang}\n${c.original}\n${c.replacement}
 
 /** Wort am Schreibende, das der Vorschlag nur vervollständigt: noch nicht anzeigen. */
 function stillTyping(field, c) {
-  const { input } = field;
-  if (document.activeElement !== input || input.selectionStart !== c.end || c.end !== input.value.length) return false;
+  const { input, source } = field;
+  if (document.activeElement !== input || source.caret() !== c.end || c.end !== source.text().length) return false;
   return c.replacement.split(/\s+/).pop().startsWith(c.original.split(/\s+/).pop());
 }
 
@@ -125,8 +150,7 @@ function apply(field, items) {
 }
 
 function replace(field, c) {
-  const { input } = field;
-  const before = input.value;
+  const before = field.source.text();
   if (before.slice(c.start, c.end) !== c.original) return;
   const delta = c.replacement.length - c.original.length;
   // Der korrigierte Abschnitt gilt als geprüft, seine übrigen Vorschläge bleiben stehen
@@ -139,16 +163,7 @@ function replace(field, c) {
     checked.set(keyOf(field, text), known.filter((x) => x.end <= from || x.start >= to)
       .map((x) => (x.start >= to ? { ...x, start: x.start + delta, end: x.end + delta } : x)));
   }
-  const move = (pos) => (pos >= c.end ? pos + delta : Math.min(pos, c.start + c.replacement.length));
-  const [selStart, selEnd] = [move(input.selectionStart), move(input.selectionEnd)];
-  input.focus();
-  input.setSelectionRange(c.start, c.end);
-  // execCommand erhält Strg+Z und löst selbst „input“ aus; sonst direkt ersetzen
-  if (!document.execCommand('insertText', false, c.replacement)) {
-    input.setRangeText(c.replacement, c.start, c.end, 'end');
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }
-  input.setSelectionRange(selStart, selEnd);
+  field.source.replace(c.start, c.end, c.replacement);
 }
 
 // ---------- Prüfen ----------
@@ -161,9 +176,9 @@ function schedule() {
 /** Noch ungeprüfte Abschnitte, zuletzt bearbeitetes Feld und Abschnitt am Cursor zuerst. */
 function waiting() {
   return fields.filter(editedAt).sort((a, b) => editedAt(b) - editedAt(a)).flatMap((field) => {
-    const caret = field.input.selectionStart;
+    const caret = field.source.caret();
     const atCaret = (s) => caret >= s.start && caret <= s.start + s.text.length + 1;
-    return segments(field.input.value)
+    return segments(field.source.text())
       .map((s) => ({ field, text: s.text, key: keyOf(field, s.text), first: atCaret(s) }))
       .filter((s) => !checked.has(s.key))
       .sort((a, b) => b.first - a.first);
@@ -172,7 +187,7 @@ function waiting() {
 
 function showRunning() {
   for (const field of fields) {
-    const busy = running && editedAt(field) && segments(field.input.value).some((s) => keyOf(field, s.text) === running.key);
+    const busy = running && editedAt(field) && segments(field.source.text()).some((s) => keyOf(field, s.text) === running.key);
     field.state.textContent = busy ? t('KI prüft …') : '';
   }
 }
@@ -224,13 +239,15 @@ async function pump() {
 
 /**
  * @param {object} def  input: Eingabefeld, state/list: Anzeige-Elemente,
- *                      owner/key: Profil-Objekt und Feldname (überleben einen Neuaufbau)
+ *                      owner/key: Profil-Objekt und Feldname (überleben einen Neuaufbau),
+ *                      source: Textzugriff, falls der Text nicht nur im Eingabefeld steht
  */
 export function attachProofread(def) {
-  const field = { ...def, lang: getLang(), items: [], visible: [], signature: '[]', value: def.input.value };
+  const source = def.source || inputSource(def.input);
+  const field = { ...def, source, lang: getLang(), items: [], visible: [], signature: '[]', value: source.text() };
   fields.push(field);
-  field.input.addEventListener('input', () => {
-    const value = field.input.value;
+  source.onChange(() => {
+    const value = source.text();
     field.items = carryOver(field.items, field.value, value);
     field.value = value;
     edited.set(field.owner, { ...edited.get(field.owner), [field.key]: Date.now() });

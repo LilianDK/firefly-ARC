@@ -76,6 +76,7 @@ const EN = {
   'Schreiben': 'Writing',
   'Zertifikat / Diplom': 'Certificate / diploma',
   'Kompetenzen': 'Skills',
+  'Interessen und weitere Angaben': 'Interests and further details',
   'Projekttitel': 'Project title',
   'Rolle': 'Role',
   'Link': 'Link',
@@ -113,6 +114,7 @@ const EN = {
   'z. B. Dr.': 'e.g. Dr.',
   'z. B. Master of Science Informatik': 'e.g. Master of Science in Computer Science',
   'z. B. Python, SQL, Docker, MS Office': 'e.g. Python, SQL, Docker, MS Office',
+  'z. B. besondere Interessen, gewünschte Weiterbildungen, Projekte, die dich interessieren': 'e.g. special interests, training you would like to do, projects that interest you',
   'z. B. Senior Data Scientist': 'e.g. Senior Data Scientist',
   'z. B. TOEFL iBT 110, 2022': 'e.g. TOEFL iBT 110, 2022',
   'Jede Zeile wird in der Vorschau zu einem Aufzählungspunkt.': 'Each line becomes a bullet point in the preview.',
@@ -120,6 +122,8 @@ const EN = {
 
   // Oberfläche
   'Mein Profil': 'My profile',
+  'Release Notes anzeigen': 'Show release notes',
+  'Schließen': 'Close',
   'Eingabesprache': 'Input language',
   'Speichern': 'Save',
   'Speichern (Strg+S)': 'Save (Ctrl+S)',

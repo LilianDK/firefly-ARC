@@ -3,7 +3,7 @@ import { el } from './dom.js';
 import { renderTranslate } from './translate.js';
 import { isLinked, linkedItem, renderHornetInfo, renderHornetSearch, starDone } from './hornet.js';
 import { t, getLang } from './i18n.js';
-import { attachProofread } from './proofread.js';
+import { attachProofread, inputSource } from './proofread.js';
 
 // Merkt sich, welche Abschnitte/Einträge aufgeklappt sind, damit ein
 // Neuaufbau des Formulars (z. B. nach "Eintrag hinzufügen") nichts zuklappt.
@@ -177,6 +177,7 @@ function renderField(f, obj, ctx, inputsByKey) {
   };
   const label = el('label', { for: id, title: t(f.label) }, t(f.short || f.label), f.required ? el('span', { class: 'req', text: ' *' }) : null);
   let control;
+  let source;   // Textzugriff für die Korrekturvorschläge, nur bei Tags nötig
 
   switch (f.type) {
     case 'textarea':
@@ -214,7 +215,7 @@ function renderField(f, obj, ctx, inputsByKey) {
       return el('div', { class: `${cls} check` }, el('label', { class: 'checkbox' }, input, ' ', t(f.label)));
     }
     case 'tags':
-      control = renderTags(id, f, obj, set);
+      ({ box: control, source } = renderTags(id, f, obj, set));
       break;
     case 'multi':
       control = el('div', { class: 'multi' }, f.options.map((o) => {
@@ -250,7 +251,7 @@ function renderField(f, obj, ctx, inputsByKey) {
     // Live-Korrekturvorschläge: Zustand neben der Beschriftung, Vorschläge unter dem Feld
     const state = el('span', { class: 'proof-state' });
     const list = el('div', { class: 'proof-list', 'aria-live': 'polite', hidden: true });
-    attachProofread({ input, state, list, owner: obj, key: f.key });
+    attachProofread({ input, source, state, list, owner: obj, key: f.key });
     return el('div', { class: cls }, el('div', { class: 'field-head' }, label, state), control, list, hint);
   }
   return el('div', { class: cls }, label, control, hint);
@@ -259,6 +260,8 @@ function renderField(f, obj, ctx, inputsByKey) {
 function renderTags(id, f, obj, set) {
   const box = el('div', { class: 'tags' });
   const input = el('input', { id, type: 'text', placeholder: t(f.placeholder) });
+  const typed = inputSource(input);
+  let changed = () => {};
   const draw = () => {
     box.querySelectorAll('.tag').forEach((node) => node.remove());
     (obj[f.key] || []).forEach((value, i) => {
@@ -270,6 +273,7 @@ function renderTags(id, f, obj, set) {
             next.splice(i, 1);
             set(next);
             draw();
+            changed();
             input.focus();
           },
         }, '×')), input);
@@ -282,6 +286,7 @@ function renderTags(id, f, obj, set) {
     set([...cur, ...parts.filter((p) => !cur.includes(p))]);
     input.value = '';
     draw();
+    changed();
   };
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ',' || e.key === ';') {
@@ -290,13 +295,44 @@ function renderTags(id, f, obj, set) {
     } else if (e.key === 'Backspace' && !input.value && obj[f.key]?.length) {
       set(obj[f.key].slice(0, -1));
       draw();
+      changed();
     }
   });
   input.addEventListener('blur', commit);
   box.addEventListener('click', (e) => { if (e.target === box) input.focus(); });
   box.append(input);
   draw();
-  return box;
+
+  // Für die Korrekturvorschläge: ein Eintrag je Zeile, der noch nicht bestätigte Text zuletzt.
+  // Beim Bestätigen mit Enter bleibt der Text so gleich, Prüfung und Vorschläge laufen weiter.
+  const confirmed = () => (obj[f.key] || []).map((v) => `${v.replace(/\n/g, ' ')}\n`).join('');
+  const source = {
+    text: () => confirmed() + input.value,
+    caret: () => confirmed().length + input.selectionStart,
+    onChange: (fn) => {
+      changed = fn;
+      typed.onChange(fn);
+    },
+    replace(start, end, replacement) {
+      const tags = [...(obj[f.key] || [])];
+      let from = 0;   // Anfang des Eintrags im Gesamttext
+      for (const [i, tag] of tags.entries()) {
+        if (start < from + tag.length) {
+          const value = tag.slice(0, start - from) + replacement + tag.slice(end - from);
+          // Gibt es den korrigierten Eintrag schon, fällt der doppelte weg
+          tags.splice(i, 1, ...(tags.includes(value) ? [] : [value]));
+          set(tags);
+          draw();
+          changed();
+          input.focus();
+          return;
+        }
+        from += tag.length + 1;
+      }
+      typed.replace(start - from, end - from, replacement);
+    },
+  };
+  return { box, source };
 }
 
 function renderPhoto(cls, f, obj, set) {
