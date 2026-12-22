@@ -1,27 +1,11 @@
-"""Gemeinsames für alle Profil-Endpunkte: Anmeldung, Prüfung und Ausgabe eines Profils."""
+"""Gemeinsames für alle Profil-Endpunkte: Prüfung und Ausgabe eines Profils."""
 
 from datetime import datetime, timezone
 from typing import Any
 
-from fastapi import HTTPException, Request
-
-from . import config
+from fastapi import HTTPException
 
 LANGUAGES = ("de", "en")
-
-
-def current_user(request: Request) -> str:
-    """Ermittelt den angemeldeten Mitarbeiter.
-
-    Heute: Header (Standard ``X-User-Id``) oder ``DEFAULT_USER_ID``.
-    Später: ein Login-Proxy vor dem Service setzt den Header, ``DEFAULT_USER_ID`` wird geleert.
-    """
-    user = (request.headers.get(config.USER_HEADER) or config.DEFAULT_USER_ID or "").strip()
-    if not user:
-        raise HTTPException(401, "Nicht angemeldet")
-    if len(user) > 200:
-        raise HTTPException(400, "Ungültige Benutzerkennung")
-    return user
 
 
 def _check_keys(value: Any) -> None:

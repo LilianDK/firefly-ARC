@@ -48,7 +48,7 @@ Konfiguration über Umgebungsvariablen: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR
 
 ## Funktionen
 
-- **Mein Profil:** Jede Mitarbeiterin und jeder Mitarbeiter sieht und bearbeitet nur das eigene Profil. Es gibt keine Profilliste und keine Suche.
+- **Mein Profil:** Jede Mitarbeiterin und jeder Mitarbeiter sieht und bearbeitet nur das eigene Profil. Admins können zusätzlich alle Profile lesen (siehe „Wer ist angemeldet?“).
 - **Mehrere Profilversionen:** Neben der Version „Standard“ kann man weitere benannte Versionen anlegen, z. B. je Angebot oder Zielgruppe, und in der Leiste über dem Formular zwischen ihnen wechseln. Pflicht ist dabei die Angabe, was die Version anders macht. Eine neue Version startet als Kopie des aktuellen Formularinhalts und ist danach unabhängig: Änderungen, auch an Name und Foto, gelten nur für die geöffnete Version. Name und Unterschied lassen sich ändern, alle Versionen außer „Standard“ auch löschen. Höchstens 50 Versionen je Person.
 - **Deutsch / Englisch:** Mit dem Umschalter DE/EN oben pflegt man zwei Fassungen des Lebenslaufs. Formular und Vorschau wechseln die Sprache mit. Name und Foto gelten für beide Fassungen. Ist eine Fassung noch leer, kann man die andere als Vorlage übernehmen und dann übersetzen.
 - **Formular** mit den Europass-Abschnitten: Persönliche Informationen (akademischer Titel, Vor-/Nachname, Position, Foto, Staatsangehörigkeit, „Über mich“), Berufserfahrung, Schul- und Berufsbildung (inkl. Abschlussarbeit), Sprachkenntnisse (GER-Raster A1–C2), Digitale Kompetenzen (Freitext), Projekte, Veröffentlichungen, Zertifikate, Konferenzen, Mitgliedschaften, Sonstiges (Freitext, z. B. besondere Interessen, Weiterbildungs- und Projektwünsche).
@@ -61,12 +61,16 @@ Konfiguration über Umgebungsvariablen: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR
 - **Release Notes:** Das Info-Symbol neben der Versionsnummer öffnet die Neuerungen je Version. Gepflegt werden sie auf Deutsch und Englisch in `frontend/public/release-notes.js`; der oberste Eintrag bestimmt auch die Versionsnummer in der Kopfzeile.
 - Speichern mit **Strg+S**; Warnung bei ungespeicherten Änderungen.
 
-## Wer ist angemeldet? (Vorbereitung für Login)
+## Wer ist angemeldet?
 
-Der Profil-Service ermittelt den Mitarbeiter aus dem HTTP-Header `X-User-Id` (Name per `USER_HEADER` änderbar). Je Kennung gibt es ein Profil mit einer oder mehreren Versionen.
+Je Kennung gibt es ein eigenes Profil mit einer oder mehreren Versionen, niemand kann fremde Profile ändern. Woher die Kennung kommt, hängt vom Betrieb ab:
 
-- **Heute (ohne Login):** Fehlt der Header, wird `DEFAULT_USER_ID` verwendet (Standard: `mitarbeiter`). Zum Ausprobieren mehrerer Mitarbeiter: <http://localhost:3000/?user=anna> – die Kennung wird im Browser gemerkt.
-- **Später (mit Login):** Ein Login-Proxy vor dem Frontend (z. B. oauth2-proxy mit Keycloak/Entra ID) setzt den Header aus dem Anmeldetoken. Dann in `frontend/nginx.conf` den vom Browser kommenden Header durch den des Proxys ersetzen und `DEFAULT_USER_ID` leer setzen; ohne Header antwortet der Service dann mit 401.
+- **Mit App-Portal (`PORTAL_URL` gesetzt):** Es gilt die Anmeldung am [App-Portal](https://github.com/LilianDK/app-portal). Der Browser schickt dessen Sitzungs-Cookie mit, der Profil-Service fragt damit das Portal (`GET /api/me`) nach Name und Rolle. Die Kennung lässt sich nicht im Browser wählen, `?user=` und `X-User-Id` werden ignoriert. Ohne gültige Anmeldung antwortet der Service mit 401, ist das Portal nicht erreichbar mit 503. Portal und firefly müssen auf derselben Domain liegen (z. B. `/` und `/firefly`). Änderungen an Nutzern wirken nach höchstens 30 Sekunden.
+- **Ohne Anmeldung (Standard, nur zum Ausprobieren):** Die Kennung kommt ungeprüft aus dem Header `X-User-Id` (Name per `USER_HEADER` änderbar), sonst aus `DEFAULT_USER_ID` (Standard: `mitarbeiter`). Mehrere Mitarbeiter ausprobieren: <http://localhost:3000/?user=anna>, die Kennung wird im Browser gemerkt. Admins gibt es hier nicht, weil sich jeder als Admin ausgeben könnte.
+
+**Admin-Sicht:** Wer im Portal die Rolle `admin` hat (`python server/users.py add <name> --admin`), sieht oben „Alle Profile“: eine Zeile je Person mit der zuletzt gepflegten Version, dem Datum der letzten Pflege und einem Hinweis, wenn es mehrere Versionen gibt. Ein Klick auf den Namen zeigt den Lebenslauf. Admins können fremde Profile nur lesen, jeder Zugriff steht im Log des Profil-Service.
+
+Lokal mit Portal: `python server/server.py` im Portal-Repo starten und in `.env` `PORTAL_URL=http://host.docker.internal:8097` sowie `PORTAL_LOGIN_URL=http://localhost:8097/login` setzen.
 
 ## API
 
@@ -79,6 +83,9 @@ Der Profil-Service ermittelt den Mitarbeiter aus dem HTTP-Header `X-User-Id` (Na
 | GET, PUT | `/api/me/versions/{id}` | Inhalt einer Version lesen oder ersetzen, Body `{de, en}` |
 | PATCH | `/api/me/versions/{id}` | Name und Unterschied ändern, Body `{name, difference}` |
 | DELETE | `/api/me/versions/{id}` | Version löschen (nicht `standard`) |
+| GET | `/api/session` | Wer ist angemeldet? Antwort `{user, admin, loginUrl}`, ohne Anmeldung `user: null` |
+| GET | `/api/admin/profiles` | Nur Admins: `{profiles: [{ownerId, name, jobTitle, updatedAt, versions}]}`, zuletzt gepflegte zuerst |
+| GET | `/api/admin/profiles/{ownerId}` | Nur Admins: zuletzt gepflegte Version einer Person, nur lesend |
 | POST | `/api/me/import` | Lebenslauf hochladen (multipart, Feld `file`), Antwort: Profilentwurf `{de, en}`, speichert nichts |
 | POST | `/api/translate` | Text eines Feldes übersetzen, Body `{lang, text}` mit `lang` als Zielsprache, Antwort `{text}`, speichert nichts |
 | POST | `/api/proofread` | Eine Zeile prüfen, Body `{lang, text}`, Antwort `{corrections: [{start, end, original, replacement}]}`, speichert nichts |
@@ -254,7 +261,16 @@ kubectl -n firefly-arc create secret generic firefly-arc-env \
 
 Danach `kubectl -n firefly-arc rollout restart deploy/firefly-arc-profile-service`, damit der Service die Werte liest.
 
-**Anmeldung:** Ohne Login-Proxy vor der Oberfläche teilen sich alle das Profil `auth.defaultUserId`. Sitzt ein Proxy davor, der die Kennung als Header setzt, `auth.defaultUserId: ""` und ggf. `auth.userHeader` setzen.
+**Anmeldung:** Ohne weitere Einstellung teilen sich alle das Profil `auth.defaultUserId`. Damit jeder nur das eigene Profil sieht, in Argo CD den Parameter `auth.portalUrl` auf den Service des App-Portals setzen (Name im App-Baum des Portals):
+
+```yaml
+helm:
+  parameters:
+    - name: auth.portalUrl
+      value: http://app-portal   # anderer Namespace: http://app-portal.<namespace>.svc
+```
+
+Das bisher gemeinsame Profil bleibt gespeichert, sichtbar ist es danach nur noch für Admins. Alternativ kann ein Login-Proxy die Kennung als Header setzen: dann `auth.defaultUserId: ""` und ggf. `auth.userHeader`. Der Proxy muss einen vom Browser mitgeschickten Header überschreiben.
 
 Chart prüfen:
 

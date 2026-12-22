@@ -27,6 +27,9 @@ services:
       MONGODB_URI: mongodb://mongo:27017
       MONGODB_DB: firefly_arc
       EXTRACTOR_URL: http://text-extractor:8000
+      # Anmeldung über das App-Portal (leer = ohne Anmeldung)
+      PORTAL_URL: ${PORTAL_URL:-}
+      PORTAL_LOGIN_URL: ${PORTAL_LOGIN_URL:-/login}
       LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
       OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b}

@@ -4,6 +4,7 @@ im Europass-Format, getrennt auf Deutsch und Englisch, gespeichert in MongoDB.""
 import asyncio
 import logging
 from contextlib import asynccontextmanager
+from datetime import datetime
 from typing import Any, Coroutine
 
 import httpx
@@ -14,10 +15,14 @@ from pymongo import ReturnDocument
 from pymongo.errors import PyMongoError
 
 from . import config, cv_import, hornet, llm_settings, proofread, tracing, translate, versions
+from .auth import User, current_user, find_user, require_admin
 from .db import database
-from .profiles import LANGUAGES, clean, current_user, now_utc, out
+from .profiles import LANGUAGES, clean, now_utc, out
 
 log = logging.getLogger("profile-service")
+# uvicorn richtet nur seine eigenen Logger ein, ohne Handler gingen INFO-Meldungen verloren
+logging.basicConfig(format="%(levelname)s:     %(message)s")
+log.setLevel(logging.INFO)
 
 
 @asynccontextmanager
@@ -106,6 +111,72 @@ async def import_cv(file: UploadFile, user: str = Depends(current_user)):
         draft = await cv_import.map_cv_text(text, settings)
         span.update(output=tracing.content(draft), metadata={"characters": len(text)})
     return {**draft, "source": {"filename": file.filename, "characters": len(text)}}
+
+
+# ---------------------------------------------------------------- Anmeldung und Admin-Sicht
+
+
+@app.get("/api/session")
+async def session(user: User | None = Depends(find_user)):
+    """Wer ist angemeldet? Antwortet auch ohne Anmeldung, dann mit user = null."""
+    return {
+        "user": user.name if user else None,
+        "admin": bool(user and user.admin),
+        "loginUrl": config.PORTAL_LOGIN_URL if config.PORTAL_URL else "",
+    }
+
+
+@app.get("/api/admin/profiles")
+async def list_profiles(_admin: User = Depends(require_admin)):
+    """Alle Profile, eine Zeile je Person: die zuletzt gepflegte Version und wie viele es gibt."""
+
+    def personal(field: str) -> dict:
+        return {lang: f"${lang}.personal.{field}" for lang in LANGUAGES}
+
+    # Erst verkleinern, dann sortieren: Fotos und Texte braucht die Liste nicht
+    slim = [
+        {"$match": {"ownerId": {"$type": "string"}}},
+        {"$project": {"ownerId": 1, "updatedAt": 1, **{f: personal(f) for f in ("title", "firstName", "lastName", "jobTitle")}}},
+    ]
+    rows = await database.profiles.aggregate([
+        *slim,
+        {"$unionWith": {"coll": database.versions.name, "pipeline": slim}},
+        {"$sort": {"updatedAt": -1, "_id": -1}},
+        {"$group": {"_id": "$ownerId", "latest": {"$first": "$$ROOT"}, "versions": {"$sum": 1}}},
+        {"$sort": {"latest.updatedAt": -1, "_id": 1}},
+    ])
+    profiles = []
+    async for row in rows:
+        latest = row["latest"]
+
+        def text(field: str) -> str:
+            values = latest.get(field) or {}
+            return next((v.strip() for lang in LANGUAGES if isinstance(v := values.get(lang), str) and v.strip()), "")
+
+        updated = latest.get("updatedAt")
+        profiles.append({
+            "ownerId": row["_id"],
+            "name": " ".join(filter(None, (text("title"), text("firstName"), text("lastName")))),
+            "jobTitle": text("jobTitle"),
+            "updatedAt": updated.isoformat() if isinstance(updated, datetime) else None,
+            "versions": row["versions"],
+        })
+    return {"profiles": profiles}
+
+
+@app.get("/api/admin/profiles/{owner_id:path}")
+async def read_profile(owner_id: str, admin: User = Depends(require_admin)):
+    """Zuletzt gepflegte Version einer Person, nur lesend."""
+    found = [
+        await collection.find_one({"ownerId": owner_id}, sort=[("updatedAt", -1), ("_id", -1)])
+        for collection in (database.profiles, database.versions)
+    ]
+    docs = [doc for doc in found if doc]
+    if not docs:
+        raise HTTPException(404, "Kein Profil gefunden")
+    doc = max(docs, key=lambda d: d["updatedAt"])
+    log.info("Admin %s liest das Profil von %s", admin.name, owner_id)
+    return out(doc)
 
 
 # ---------------------------------------------------------------- Korrekturvorschläge und Übersetzung

@@ -141,6 +141,22 @@ body.importing .editor { opacity: .55; pointer-events: none; }
 .ready.warn { border-left-color: var(--danger); }
 .ready[hidden] { display: none; }
 
+/* Admin-Sicht: Liste aller Profile (admin.js) */
+.admin { width: min(960px, calc(100vw - 32px)); max-height: 86vh; padding: 0; border: var(--border-width) solid var(--line); border-radius: var(--radius-card); background: var(--panel); color: var(--ink); }
+.admin::backdrop { background: #04102899; }
+.admin-content { padding: 20px 24px 24px; }
+.admin-content header { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.admin-content h2 { margin: 0 auto 0 0; font-size: calc(20px * var(--ui-text-scale)); }
+.admin-note { margin: 0 0 14px; font-size: var(--text-body); color: var(--muted); }
+#admin-body { overflow-x: auto; }
+.admin .cv { margin: 0 auto; }
+#login-link { color: var(--accent); }
+.admin-table { width: 100%; border-collapse: collapse; font-size: var(--text-body); }
+.admin-table th, .admin-table td { padding: 10px 12px 10px 0; text-align: left; border-bottom: var(--border-width) solid var(--line); overflow-wrap: anywhere; }
+.admin-table th { font-size: var(--text-label); color: var(--muted); font-weight: var(--weight-bold); }
+.admin-table td:last-child { white-space: nowrap; }
+.admin-versions { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: var(--radius-pill); background: var(--accent-soft); font-size: var(--text-tiny); white-space: nowrap; }
+
 /* Release Notes (Inhalt in release-notes.js) */
 .release-notes { width: min(560px, calc(100vw - 32px)); max-height: 80vh; padding: 0; border: var(--border-width) solid var(--line); border-radius: var(--radius-card); background: var(--panel); color: var(--ink); }
 .release-notes::backdrop { background: #04102899; }
@@ -369,6 +385,8 @@ details.item[open] > summary { border-bottom: var(--border-width) solid var(--li
   .cv { padding: var(--mobile-cv-padding); min-height: 0; }
   .cv-entry { grid-template-columns: 1fr; gap: 2px; }
   .cv-header { flex-direction: column; }
+  .admin-content { padding: 16px; }
+  .admin-table :is(th, td):is(:nth-child(2), :nth-child(3)) { display: none; } /* nur Name und Datum */
 }
 
 /* ---------- 10. Fliegendes Glühwürmchen ---------- */
@@ -397,7 +415,7 @@ details.item[open] > summary { border-bottom: var(--border-width) solid var(--li
 @media print {
   @page { size: A4; margin: 14mm 14mm 16mm; } /* Seitenränder beim Drucken */
   body { background: #fff; }
-  .topbar, .editor, .pane-tabs, .firefly, .release-notes { display: none !important; }
+  .topbar, .editor, .pane-tabs, .admin, .firefly, .release-notes { display: none !important; }
   .layout { display: block; height: auto; }
   .preview-pane { display: block !important; background: none; border: 0; overflow: visible; }
   .preview-scroll { padding: 0; display: block; }

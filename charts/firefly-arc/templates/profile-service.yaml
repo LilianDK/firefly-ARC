@@ -49,6 +49,10 @@ spec:
               value: {{ .Values.auth.userHeader | quote }}
             - name: DEFAULT_USER_ID
               value: {{ .Values.auth.defaultUserId | quote }}
+            - name: PORTAL_URL
+              value: {{ .Values.auth.portalUrl | quote }}
+            - name: PORTAL_LOGIN_URL
+              value: {{ .Values.auth.portalLoginUrl | quote }}
             # KI-Verbindung: kommt nur von hier, in der Oberfläche nicht änderbar
             - name: LLM_PROVIDER
               value: {{ include "firefly-arc.llmProvider" . | quote }}

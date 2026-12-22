@@ -12,8 +12,8 @@ export function t(text) {
 }
 
 const EN = {
-  'firefly-ARC dient dazu, Mitarbeiterprofile im Europass-Format zu pflegen. Hier bearbeiten Sie Ihr eigenes Profil auf Deutsch und Englisch, rechts entsteht der Lebenslauf live zum Drucken oder als PDF. Eine Suche oder Liste über andere Profile gibt es nicht. Beim Import eines bisherigen Lebenslaufs (PDF oder Word) liest ein internes Sprachmodell das Dokument und füllt die Felder vor. Bitte prüfen Sie das Ergebnis vor dem Speichern. firefly-ARC ist ein Prototyp. Funktionen und gespeicherte Daten können sich noch ändern, deshalb ist ein langfristig stabiler Betrieb nicht garantiert. Die Anwendung läuft auf unserer internen Infrastruktur und unterliegt damit denselben Informationssicherheitsfreigaben wie unsere übrigen internen Anwendungen. Eine Anbindung an eine Public Cloud, wie beispielsweise an Copilot, besteht nicht.':
-    'firefly-ARC is used to maintain employee profiles in the Europass format. Here you edit your own profile in German and English, while the CV builds live on the right for printing or as a PDF. There is no search or list of other profiles. When you import an existing CV (PDF or Word), an internal language model reads the document and pre-fills the fields. Please check the result before saving. firefly-ARC is a prototype. Features and stored data may still change, so long-term stable operation is not guaranteed. The application runs on our internal infrastructure and is therefore subject to the same information security approvals as our other internal applications. There is no connection to a public cloud, such as Copilot.',
+  'firefly-ARC dient dazu, Mitarbeiterprofile im Europass-Format zu pflegen. Hier bearbeiten Sie Ihr eigenes Profil auf Deutsch und Englisch, rechts entsteht der Lebenslauf live zum Drucken oder als PDF. Andere Mitarbeitende sehen Ihr Profil nicht. Admins können alle Profile lesen und sehen, wann sie zuletzt gepflegt wurden. Beim Import eines bisherigen Lebenslaufs (PDF oder Word) liest ein internes Sprachmodell das Dokument und füllt die Felder vor. Bitte prüfen Sie das Ergebnis vor dem Speichern. firefly-ARC ist ein Prototyp. Funktionen und gespeicherte Daten können sich noch ändern, deshalb ist ein langfristig stabiler Betrieb nicht garantiert. Die Anwendung läuft auf unserer internen Infrastruktur und unterliegt damit denselben Informationssicherheitsfreigaben wie unsere übrigen internen Anwendungen. Eine Anbindung an eine Public Cloud, wie beispielsweise an Copilot, besteht nicht.':
+    'firefly-ARC is used to maintain employee profiles in the Europass format. Here you edit your own profile in German and English, while the CV builds live on the right for printing or as a PDF. Other employees cannot see your profile. Admins can read all profiles and see when they were last updated. When you import an existing CV (PDF or Word), an internal language model reads the document and pre-fills the fields. Please check the result before saving. firefly-ARC is a prototype. Features and stored data may still change, so long-term stable operation is not guaranteed. The application runs on our internal infrastructure and is therefore subject to the same information security approvals as our other internal applications. There is no connection to a public cloud, such as Copilot.',
   'Hell/Dunkel umschalten': 'Toggle light/dark mode',
   'Dunkel': 'Dark',
   'Hell': 'Light',
@@ -243,6 +243,18 @@ const EN = {
   'Wofür warst du verantwortlich, was war dein Ziel?': 'What were you responsible for, what was your goal?',
   'Was hast du konkret selbst getan?': 'What exactly did you do yourself?',
   'Was hat dein Beitrag bewirkt, möglichst messbar?': 'What did your contribution achieve, ideally in numbers?',
+  // Anmeldung und Admin-Sicht
+  'Du bist nicht angemeldet. Melde dich im App-Portal an und lade diese Seite danach neu.': 'You are not signed in. Sign in to the app portal, then reload this page.',
+  'Zur Anmeldung': 'Go to sign-in',
+  'Alle Profile': 'All profiles',
+  'Zurück zur Liste': 'Back to the list',
+  'Kennung': 'User ID',
+  'Zuletzt gepflegt': 'Last updated',
+  'Versionen': 'versions',
+  'Neueste von': 'Latest of',
+  'Angezeigt wird die zuletzt gepflegte Version.': 'The most recently updated version is shown.',
+  'Noch keine Profile gespeichert.': 'No profiles saved yet.',
+  'Konnte nicht geladen werden': 'Could not be loaded',
   // Profilversionen
   'Profilversion': 'Profile version',
   'Neue Version': 'New version',

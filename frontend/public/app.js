@@ -5,6 +5,7 @@ import { initTranslate } from './translate.js';
 import { initVersions, loadVersions, setVersion, versionPath, versionsBusy, drawVersions } from './versions.js';
 import { t, setLang, getLang } from './i18n.js';
 import { showReadiness } from './status.js';
+import { initAdmin, showSession } from './admin.js';
 import { initProofread } from './proofread.js';
 import { initFirefly } from './firefly.js';
 import { initReleaseNotes } from './release-notes.js';
@@ -37,7 +38,7 @@ function store(key, value) {
 }
 
 // Solange es keinen Login gibt, kann man zum Testen per ?user=<kennung> einen
-// Mitarbeiter wählen. Später setzt der Login-Proxy die Kennung serverseitig.
+// Mitarbeiter wählen. Mit App-Portal zählt nur dessen Anmeldung, der Header wird ignoriert.
 const urlUser = new URLSearchParams(location.search).get('user');
 if (urlUser) store('firefly-user', urlUser);
 const userId = urlUser || store('firefly-user');
@@ -53,6 +54,7 @@ async function api(path, opts = {}) {
     const err = new Error(typeof body.detail === 'string' ? body.detail : `Fehler ${res.status}`);
     err.status = res.status;
     err.detail = typeof body.detail === 'string' ? body.detail : '';
+    if (res.status === 401) showSession(api); // Sitzung abgelaufen: Hinweis mit Link zur Anmeldung
     throw err;
   }
   return body;
@@ -332,6 +334,8 @@ setLang(store('firefly-lang') || (navigator.language?.startsWith('de') ? 'de' : 
 initTranslate(api, store);
 initProofread(api, store);
 initHornet(api);
+initAdmin(api);
+showSession(api);
 initFirefly();
 initReleaseNotes();
 load();

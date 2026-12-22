@@ -14,6 +14,12 @@ USER_HEADER = os.getenv("USER_HEADER", "X-User-Id")
 # Leer setzen, sobald ein Login davor sitzt, dann ist der Header Pflicht.
 DEFAULT_USER_ID = os.getenv("DEFAULT_USER_ID", "mitarbeiter")
 
+# App-Portal im internen Netz, z. B. http://app-portal. Gesetzt = Kennung und Rolle kommen aus der
+# Anmeldung am Portal, USER_HEADER und DEFAULT_USER_ID gelten dann nicht (siehe auth.py).
+PORTAL_URL = os.getenv("PORTAL_URL", "").strip().rstrip("/")
+# Anmeldeseite des Portals, wie der Browser sie erreicht
+PORTAL_LOGIN_URL = os.getenv("PORTAL_LOGIN_URL", "/login").strip()
+
 # Initial Load (Lebenslauf importieren)
 EXTRACTOR_URL = os.getenv("EXTRACTOR_URL", "http://localhost:8001")
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "15"))

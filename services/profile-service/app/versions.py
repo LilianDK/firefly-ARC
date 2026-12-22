@@ -15,8 +15,9 @@ from fastapi import APIRouter, Body, Depends, HTTPException
 from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
+from .auth import current_user
 from .db import database
-from .profiles import clean, current_user, now_utc, out
+from .profiles import clean, now_utc, out
 
 STANDARD = "standard"
 STANDARD_NAME = "Standard"
