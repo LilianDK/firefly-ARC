@@ -120,6 +120,8 @@ const EN = {
 
   // Oberfläche
   'Mein Profil': 'My profile',
+  'Release Notes anzeigen': 'Show release notes',
+  'Schließen': 'Close',
   'Eingabesprache': 'Input language',
   'Speichern': 'Save',
   'Speichern (Strg+S)': 'Save (Ctrl+S)',

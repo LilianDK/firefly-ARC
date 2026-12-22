@@ -37,7 +37,7 @@
 
   --text-base:          calc(16px   * var(--ui-text-scale)); /* Grundschrift, Buttons, Eingabefelder */
   --text-app-name:      calc(21px   * var(--ui-text-scale)); /* „firefly-ARC“ in der Kopfzeile */
-  --text-brand:         calc(17px   * var(--ui-text-scale)); /* „Mein Profil“ neben dem App-Namen */
+  --text-brand:         calc(17px   * var(--ui-text-scale)); /* Grundgröße links in der Kopfzeile */
   --text-app-version:   calc(11.5px * var(--ui-text-scale)); /* „v0.1.0“ */
   --text-status:        calc(13px   * var(--ui-text-scale)); /* „Gespeichert“ usw. */
   --text-theme-toggle:  calc(13px   * var(--ui-text-scale)); /* „☾ Dunkel“ / „☀ Hell“ */
