@@ -293,7 +293,8 @@ frontend/                    Oberfläche (statisch, ohne Build-Schritt) + nginx
   public/form.js             Formular
   public/proofread.js        Korrekturvorschläge beim Tippen
   public/hornet.js           Projekte aus hornet suchen und verknüpfen
-
+  public/versions.js         Profilversionen wechseln, anlegen, bearbeiten, löschen
+  public/firefly.js          Glühwürmchen, das der Maus folgt
   public/dom.js              Helfer zum Bauen von DOM-Elementen
   public/status.js           Statuszeile: Text-Extraktor und LLM erreichbar?
   public/preview.js          Lebenslauf-Vorschau

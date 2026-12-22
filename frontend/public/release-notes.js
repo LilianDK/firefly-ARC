@@ -13,6 +13,7 @@ const RELEASES = [
     de: [
       'Eigenes Profil im Europass-Format auf Deutsch und Englisch pflegen, mit Live-Vorschau des Lebenslaufs',
       'Lebenslauf drucken oder als PDF speichern',
+      'Mehrere Profilversionen anlegen, z. B. je Angebot oder Zielgruppe',
       'Bisherigen Lebenslauf aus PDF oder Word importieren',
       'Korrekturvorschläge beim Tippen',
       'Projekte aus hornet verknüpfen und die Eigenleistung nach STAR beschreiben',
@@ -20,6 +21,7 @@ const RELEASES = [
     en: [
       'Maintain your own profile in the Europass format in German and English, with a live CV preview',
       'Print the CV or save it as PDF',
+      'Create several profile versions, e.g. per proposal or target group',
       'Import an existing CV from PDF or Word',
       'Correction suggestions while typing',
       'Link projects from hornet and describe your own contribution using STAR',
