@@ -25,3 +25,6 @@ ollama:
 service:
   aliases:
     - firefly-arc-firefly-arc
+# hornet-ARC läuft im Namespace ldk-dev (nicht hornet-arc wie im Chart-Standard)
+hornet:
+  url: http://hornet-arc-hornet-arc.ldk-dev.svc
