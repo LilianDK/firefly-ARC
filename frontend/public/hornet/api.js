@@ -13,6 +13,7 @@ export const api = {
   word: (id) => download(`${BASE}/${encodeURIComponent(id)}/steckbrief.docx`),
   wordBulk: (ids) => download("/steckbriefe.docx", { method: "POST", body: JSON.stringify({ ids }) }),
   dokument: (file) => upload("/dokument-auslesen", file),
+  formulierungen: (feld, text, signal) => request("/formulierungen", { method: "POST", body: JSON.stringify({ feld, text }), signal }),
   status: () => request("/status"),
   abteilungen: () => request("/pflege/abteilungen"),
   umbenennen: (alt, neu) => send("POST", "/pflege/abteilung-umbenennen", { alt, neu }),

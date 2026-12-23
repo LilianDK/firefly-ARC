@@ -12,7 +12,7 @@ export async function llmCheck(hintEl) {
     const s = await api.status();
     if (s.ok) return;
     const reasons = [!s.extractor && "Der Text-Extraktor ist nicht erreichbar.", !s.llm.ok && s.llm.message].filter(Boolean);
-    hintEl.textContent = `Dokument-Auslesen${s.llm.ok ? "" : " und Korrekturvorschläge"} zurzeit nicht möglich: ${reasons.join(" ")}`;
+    hintEl.textContent = `Dokument-Auslesen${s.llm.ok ? "" : ", Korrektur- und Formulierungsvorschläge"} zurzeit nicht möglich: ${reasons.join(" ")}`;
     hintEl.hidden = false;
   } catch { /* ohne Auskunft kein Hinweis */ }
 }

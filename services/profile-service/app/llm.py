@@ -49,9 +49,9 @@ def response_format(s: LlmSettings, name: str, schema: dict) -> dict:
     return {}
 
 
-def _text_request(s: LlmSettings, prompt: str, text: str, name: str, schema: dict) -> dict:
+def _text_request(s: LlmSettings, prompt: str, text: str, name: str, schema: dict, answers: int) -> dict:
     # Reicht für den Text und eine kurze Denkphase, begrenzt aber endlose Antworten
-    max_tokens = 1024 + len(text)
+    max_tokens = 1024 + answers * len(text)
     payload: dict[str, Any] = {
         "model": s.model,
         "stream": False,
@@ -76,14 +76,16 @@ def _unreadable(name: str, reason: str) -> HTTPException:
     return HTTPException(502, "Die Antwort des Sprachmodells konnte nicht gelesen werden.")
 
 
-async def ask_json(s: LlmSettings, prompt: str, text: str, *, name: str, schema: dict, timeout: float) -> dict:
+async def ask_json(s: LlmSettings, prompt: str, text: str, *, name: str, schema: dict, timeout: float, answers: int = 1) -> dict:
     """Text an das LLM geben und ein JSON-Objekt nach ``schema`` zurückbekommen.
+
+    ``answers``: so oft kommt der Text in der Antwort vor, z. B. in mehreren Fassungen.
 
     Nicht jeder Server erzwingt das Schema: Felder können fehlen oder einen falschen Typ haben.
     """
     if not s.model:
         raise HTTPException(503, "Kein Modell konfiguriert.")
-    url, payload = chat_url(s), _text_request(s, prompt, text, name, schema)
+    url, payload = chat_url(s), _text_request(s, prompt, text, name, schema, answers)
     try:
         async with llm_settings.client(s, timeout) as client:
             resp = await client.post(url, json=payload, headers=llm_settings.headers(s))

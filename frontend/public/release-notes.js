@@ -14,11 +14,13 @@ const RELEASES = [
     de: [
       'hornet ist jetzt Teil von firefly: Projektreferenzen erfassen, filtern, merken und als Word-Steckbrief herunterladen, im eigenen Fenster „Projektreferenzen“',
       'Projektsuche im Profil und Projektreferenzen nutzen denselben Datenbestand, Änderungen sind sofort im Profil zu sehen',
+      'Projektreferenzen nur grob ausfüllen und mit „Besser formulieren“ passende Formulierungen für das jeweilige Feld vorschlagen lassen',
       'Vorhandene Referenzen werden einmalig aus dem bisherigen hornet übernommen, Verknüpfungen bleiben erhalten',
     ],
     en: [
       'hornet is now part of firefly: record, filter and bookmark project references and download them as Word fact sheets, in their own “Project references” window (in German)',
       'The project search in your profile and the project references share the same data, changes show up in the profile right away',
+      'Fill in project references roughly and let “Besser formulieren” suggest better wording for each field',
       'Existing references are copied once from the previous hornet application, links are kept',
     ],
   },

@@ -1,4 +1,4 @@
-"""Hilfe beim Schreiben: Korrekturvorschläge und Übersetzung."""
+"""Hilfe beim Schreiben: Korrekturvorschläge, Übersetzung und Formulierungsvorschläge."""
 
 import asyncio
 import re
@@ -8,6 +8,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Request
 
 from .. import llm_settings, proofread, translate
 from ..auth import current_user
+from ..hornet import formulierung
 from ..profiles import LANGUAGES
 
 router = APIRouter()
@@ -61,3 +62,17 @@ async def translate_texts(request: Request, body: Any = Body(...), _user: str = 
     fields = body if isinstance(body, dict) else {}
     lang, texts = _lang(fields), _texts(fields.get("texts"))
     return {"texts": await _until_disconnect(request, translate.translate(texts, lang, llm_settings.current()))}
+
+
+@router.post("/api/formulierungen")
+async def suggest_wording(request: Request, body: Any = Body(...), _user: str = Depends(current_user)):
+    """Grobe Notizen eines Feldes einer Projektreferenz ausformulieren: {feld, text} -> {vorschlaege: [{fassung, text, neueZahlen}]}."""
+    fields = body if isinstance(body, dict) else {}
+    feld, text = fields.get("feld"), fields.get("text")
+    if not isinstance(feld, str) or feld not in formulierung.FELDER:
+        raise HTTPException(400, f"„feld“ muss eines von {', '.join(formulierung.FELDER)} sein")
+    if not isinstance(text, str) or not text.strip():
+        raise HTTPException(400, "„text“ darf nicht leer sein")
+    if len(text) > formulierung.MAX_CHARS:
+        raise HTTPException(400, f"Der Text ist zu lang für Formulierungsvorschläge (höchstens {formulierung.MAX_CHARS} Zeichen).")
+    return {"vorschlaege": await _until_disconnect(request, formulierung.suggest(feld, text, llm_settings.current()))}
