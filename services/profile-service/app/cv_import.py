@@ -46,7 +46,7 @@ async def _extract_text(filename: str, content: bytes, content_type: str | None)
         raise HTTPException(resp.status_code if resp.status_code < 500 else 502, detail or "Die Datei konnte nicht gelesen werden.")
     text = resp.json().get("text", "")
     if len(text) > MAX_TEXT_CHARS:
-        raise HTTPException(413, "Das Dokument enthält zu viel Text für einen Lebenslauf.")
+        raise HTTPException(413, "Das Dokument enthält zu viel Text.")
     return text
 
 

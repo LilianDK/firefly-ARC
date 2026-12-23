@@ -43,7 +43,7 @@ services:
       LLM_RESPONSE_FORMAT: ${LLM_RESPONSE_FORMAT:-json_schema}
       LLM_VERIFY_TLS: ${LLM_VERIFY_TLS:-true}
       PROOFREAD_TIMEOUT: ${PROOFREAD_TIMEOUT:-90}
-      # Projekte aus hornet-ARC verknüpfen (Standard: hornet läuft per Docker auf demselben Rechner)
+      # Früheres eigenständiges hornet: einmalige Übernahme der Projektreferenzen (leer = keine)
       HORNET_URL: ${HORNET_URL-http://host.docker.internal:38471}
       HORNET_TIMEOUT: ${HORNET_TIMEOUT:-10}
       HORNET_VERIFY_TLS: ${HORNET_VERIFY_TLS:-true}

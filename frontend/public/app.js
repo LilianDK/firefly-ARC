@@ -14,6 +14,8 @@ import { initProofread } from './proofread.js';
 import { initFirefly } from './firefly.js';
 import { initDataModel } from './data-model.js';
 import { initReleaseNotes } from './release-notes.js';
+import { currentView, drawTitle, initViews } from './views.js';
+import { saveReference, showReferences } from './hornet/view.js';
 import { isLinked, linkedItem, refreshLinked } from './hornet.js';
 
 const formEl = $('#form');
@@ -109,7 +111,7 @@ function translateStatic() {
   document.querySelectorAll('.lang-switch [data-lang]').forEach((b) => {
     b.setAttribute('aria-checked', String(b.dataset.lang === getLang()));
   });
-  document.title = `firefly-ARC · ${t('Mein Profil')}`;
+  drawTitle();
 }
 
 function render() {
@@ -253,7 +255,8 @@ $('#btn-copy-lang').addEventListener('click', () => {
 document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
     e.preventDefault();
-    save();
+    if (currentView() === 'referenzen') saveReference();
+    else save();
   }
 });
 
@@ -305,5 +308,7 @@ showSession();
 initFirefly();
 initDataModel();
 initReleaseNotes();
+// Nach Änderungen an den Referenzen zeigt das Profil beim Zurückwechseln den neuen Stand
+initViews({ profil: syncHornet, referenzen: showReferences });
 load();
 showReadiness();

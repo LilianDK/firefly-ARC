@@ -412,46 +412,84 @@
 <text x="1508" y="1072.5" font-size="12.5" fill="#55657a" text-anchor="end">Text, multi-line</text>
 <text x="1262" y="1096.5" font-size="13.5" fill="#111a2e">result</text>
 <text x="1508" y="1096.5" font-size="12.5" fill="#55657a" text-anchor="end">Text, multi-line</text>
-<rect x="1650" y="726" width="270" height="78" rx="6" fill="#fff"/>
-<path d="M1650 772V732a6 6 0 0 1 6 -6H1914a6 6 0 0 1 6 6V772Z" fill="#fbe7c6"/>
-<rect x="1650" y="726" width="270" height="78" rx="6" fill="none" stroke="#33485c" stroke-width="1.5" stroke-dasharray="7 5"/>
-<text x="1662" y="746" font-size="15" font-weight="700" fill="#5a3b00">Project reference</text>
-<text x="1662" y="763" font-size="12" fill="#7d5a1a">external system hornet-ARC</text>
-<text x="1662" y="792.5" font-size="13.5" fill="#111a2e" font-weight="700">id<tspan dx="7" font-size="11" fill="#a34d00">PK</tspan></text>
+<rect x="1650" y="726" width="270" height="558" rx="6" fill="#fff"/>
+<path d="M1650 772V732a6 6 0 0 1 6 -6H1914a6 6 0 0 1 6 6V772Z" fill="#041a42"/>
+<rect x="1650" y="726" width="270" height="558" rx="6" fill="none" stroke="#33485c" stroke-width="1.5"/>
+<text x="1662" y="746" font-size="15" font-weight="700" fill="#ffffff">Project reference (hornet)</text>
+<text x="1662" y="763" font-size="12" fill="#b9cdec">Collection project_references</text>
+<text x="1662" y="792.5" font-size="13.5" fill="#111a2e" font-weight="700">_id<tspan dx="7" font-size="11" fill="#a34d00">PK</tspan></text>
 <text x="1908" y="792.5" font-size="12.5" fill="#55657a" text-anchor="end">Text</text>
-<text x="1650" y="934" font-size="15" font-weight="700" fill="#111a2e">Legend</text>
-<path d="M1650 962H1710" class="line"/><path d="M1710 951V973" stroke="#33485c" stroke-width="4"/>
-<path d="M1702 970L1702 954" class="line"/>
-<path d="M1695 970L1695 954" class="line"/>
-<text x="1728" y="967" class="key">exactly one</text>
-<path d="M1650 992H1710" class="line"/><path d="M1710 981V1003" stroke="#33485c" stroke-width="4"/>
-<path d="M1702 1000L1702 984" class="line"/>
-<circle cx="1691" cy="992" r="5" class="ring"/>
-<text x="1728" y="997" class="key">zero or one</text>
-<path d="M1650 1022H1710" class="line"/><path d="M1710 1011V1033" stroke="#33485c" stroke-width="4"/>
-<path d="M1697 1022L1710 1014" class="line"/>
-<path d="M1697 1022L1710 1030" class="line"/>
-<path d="M1691 1030L1691 1014" class="line"/>
-<text x="1728" y="1027" class="key">one or more</text>
-<path d="M1650 1052H1710" class="line"/><path d="M1710 1041V1063" stroke="#33485c" stroke-width="4"/>
-<path d="M1697 1052L1710 1044" class="line"/>
-<path d="M1697 1052L1710 1060" class="line"/>
-<circle cx="1687" cy="1052" r="5" class="ring"/>
-<text x="1728" y="1057" class="key">zero, one or more</text>
-<path d="M1650 1082H1710" class="line" stroke-dasharray="7 5"/>
-<text x="1728" y="1087" class="key">Reference by ID</text>
-<rect x="1650" y="1103" width="60" height="18" rx="4" fill="#041a42" stroke="#33485c"/>
-<text x="1728" y="1117" class="key">MongoDB collection</text>
-<rect x="1650" y="1133" width="60" height="18" rx="4" fill="#dce8f8" stroke="#33485c"/>
-<text x="1728" y="1147" class="key">embedded in the profile</text>
-<rect x="1650" y="1163" width="60" height="18" rx="4" fill="#fbe7c6" stroke="#33485c"/>
-<text x="1728" y="1177" class="key">outside firefly</text>
-<text x="1650" y="1209" class="key" font-weight="700">PK</text>
-<text x="1680" y="1209" class="key">primary key</text>
-<text x="1650" y="1231" class="key" font-weight="700">FK</text>
-<text x="1680" y="1231" class="key">reference</text>
-<text x="1650" y="1253" class="key" font-weight="700">UK</text>
-<text x="1680" y="1253" class="key">unique; for versions</text>
-<text x="1650" y="1275" class="key" font-weight="700"></text>
-<text x="1680" y="1275" class="key">ownerId and nameKey together</text>
+<text x="1662" y="816.5" font-size="13.5" fill="#111a2e" font-weight="700">refnr<tspan dx="7" font-size="11" fill="#a34d00">UK</tspan></text>
+<text x="1908" y="816.5" font-size="12.5" fill="#55657a" text-anchor="end">Text</text>
+<text x="1662" y="840.5" font-size="13.5" fill="#111a2e">name</text>
+<text x="1908" y="840.5" font-size="12.5" fill="#55657a" text-anchor="end">Text</text>
+<text x="1662" y="864.5" font-size="13.5" fill="#111a2e">kunde</text>
+<text x="1908" y="864.5" font-size="12.5" fill="#55657a" text-anchor="end">Text</text>
+<text x="1662" y="888.5" font-size="13.5" fill="#111a2e">von</text>
+<text x="1908" y="888.5" font-size="12.5" fill="#55657a" text-anchor="end">YYYY-MM or YYYY</text>
+<text x="1662" y="912.5" font-size="13.5" fill="#111a2e">bis</text>
+<text x="1908" y="912.5" font-size="12.5" fill="#55657a" text-anchor="end">YYYY-MM or YYYY</text>
+<text x="1662" y="936.5" font-size="13.5" fill="#111a2e">laufend</text>
+<text x="1908" y="936.5" font-size="12.5" fill="#55657a" text-anchor="end">yes / no</text>
+<text x="1662" y="960.5" font-size="13.5" fill="#111a2e">volumenPT</text>
+<text x="1908" y="960.5" font-size="12.5" fill="#55657a" text-anchor="end">Number</text>
+<text x="1662" y="984.5" font-size="13.5" fill="#111a2e">volumenEUR</text>
+<text x="1908" y="984.5" font-size="12.5" fill="#55657a" text-anchor="end">Number</text>
+<text x="1662" y="1008.5" font-size="13.5" fill="#111a2e">klassifizierung</text>
+<text x="1908" y="1008.5" font-size="12.5" fill="#55657a" text-anchor="end">Choice</text>
+<text x="1662" y="1032.5" font-size="13.5" fill="#111a2e">beschreibung</text>
+<text x="1908" y="1032.5" font-size="12.5" fill="#55657a" text-anchor="end">Text</text>
+<text x="1662" y="1056.5" font-size="13.5" fill="#111a2e">situation</text>
+<text x="1908" y="1056.5" font-size="12.5" fill="#55657a" text-anchor="end">Text</text>
+<text x="1662" y="1080.5" font-size="13.5" fill="#111a2e">herausforderungen</text>
+<text x="1908" y="1080.5" font-size="12.5" fill="#55657a" text-anchor="end">Text</text>
+<text x="1662" y="1104.5" font-size="13.5" fill="#111a2e">loesung</text>
+<text x="1908" y="1104.5" font-size="12.5" fill="#55657a" text-anchor="end">Text</text>
+<text x="1662" y="1128.5" font-size="13.5" fill="#111a2e">sonstiges</text>
+<text x="1908" y="1128.5" font-size="12.5" fill="#55657a" text-anchor="end">Text</text>
+<text x="1662" y="1152.5" font-size="13.5" fill="#111a2e">abteilung</text>
+<text x="1908" y="1152.5" font-size="12.5" fill="#55657a" text-anchor="end">Text</text>
+<text x="1662" y="1176.5" font-size="13.5" fill="#111a2e">sharepoint</text>
+<text x="1908" y="1176.5" font-size="12.5" fill="#55657a" text-anchor="end">URL</text>
+<text x="1662" y="1200.5" font-size="13.5" fill="#111a2e">kritis</text>
+<text x="1908" y="1200.5" font-size="12.5" fill="#55657a" text-anchor="end">Choice</text>
+<text x="1662" y="1224.5" font-size="13.5" fill="#111a2e">themen</text>
+<text x="1908" y="1224.5" font-size="12.5" fill="#55657a" text-anchor="end">List of texts</text>
+<text x="1662" y="1248.5" font-size="13.5" fill="#111a2e">createdAt</text>
+<text x="1908" y="1248.5" font-size="12.5" fill="#55657a" text-anchor="end">Date/time</text>
+<text x="1662" y="1272.5" font-size="13.5" fill="#111a2e">updatedAt</text>
+<text x="1908" y="1272.5" font-size="12.5" fill="#55657a" text-anchor="end">Date/time</text>
+<text x="1650" y="1344" font-size="15" font-weight="700" fill="#111a2e">Legend</text>
+<path d="M1650 1372H1710" class="line"/><path d="M1710 1361V1383" stroke="#33485c" stroke-width="4"/>
+<path d="M1702 1380L1702 1364" class="line"/>
+<path d="M1695 1380L1695 1364" class="line"/>
+<text x="1728" y="1377" class="key">exactly one</text>
+<path d="M1650 1402H1710" class="line"/><path d="M1710 1391V1413" stroke="#33485c" stroke-width="4"/>
+<path d="M1702 1410L1702 1394" class="line"/>
+<circle cx="1691" cy="1402" r="5" class="ring"/>
+<text x="1728" y="1407" class="key">zero or one</text>
+<path d="M1650 1432H1710" class="line"/><path d="M1710 1421V1443" stroke="#33485c" stroke-width="4"/>
+<path d="M1697 1432L1710 1424" class="line"/>
+<path d="M1697 1432L1710 1440" class="line"/>
+<path d="M1691 1440L1691 1424" class="line"/>
+<text x="1728" y="1437" class="key">one or more</text>
+<path d="M1650 1462H1710" class="line"/><path d="M1710 1451V1473" stroke="#33485c" stroke-width="4"/>
+<path d="M1697 1462L1710 1454" class="line"/>
+<path d="M1697 1462L1710 1470" class="line"/>
+<circle cx="1687" cy="1462" r="5" class="ring"/>
+<text x="1728" y="1467" class="key">zero, one or more</text>
+<path d="M1650 1492H1710" class="line" stroke-dasharray="7 5"/>
+<text x="1728" y="1497" class="key">Reference by ID</text>
+<rect x="1650" y="1513" width="60" height="18" rx="4" fill="#041a42" stroke="#33485c"/>
+<text x="1728" y="1527" class="key">MongoDB collection</text>
+<rect x="1650" y="1543" width="60" height="18" rx="4" fill="#dce8f8" stroke="#33485c"/>
+<text x="1728" y="1557" class="key">embedded in the profile</text>
+<text x="1650" y="1589" class="key" font-weight="700">PK</text>
+<text x="1680" y="1589" class="key">primary key</text>
+<text x="1650" y="1611" class="key" font-weight="700">FK</text>
+<text x="1680" y="1611" class="key">reference</text>
+<text x="1650" y="1633" class="key" font-weight="700">UK</text>
+<text x="1680" y="1633" class="key">unique; for versions</text>
+<text x="1650" y="1655" class="key" font-weight="700"></text>
+<text x="1680" y="1655" class="key">ownerId and nameKey together</text>
 </svg>

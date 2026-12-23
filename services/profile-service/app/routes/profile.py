@@ -5,7 +5,7 @@ from typing import Any
 
 from fastapi import APIRouter, Body, Depends, HTTPException, UploadFile
 
-from .. import config, cv_import, llm_settings, tracing
+from .. import cv_import, llm_settings, tracing, uploads
 from ..auth import current_user
 from ..db import database
 from ..profiles import out, save_standard
@@ -37,12 +37,7 @@ async def import_cv(file: UploadFile, user: str = Depends(current_user)):
     Die Datei geht an den Text-Extraktor, der Text an das LLM. Gespeichert wird hier
     noch nichts: Die Oberfläche zeigt den Entwurf, gespeichert wird mit PUT /api/me.
     """
-    limit = config.MAX_UPLOAD_MB * 1024 * 1024
-    content = await file.read(limit + 1)
-    if not content:
-        raise HTTPException(400, "Die Datei ist leer.")
-    if len(content) > limit:
-        raise HTTPException(413, f"Die Datei ist zu groß (maximal {config.MAX_UPLOAD_MB} MB).")
+    content = await uploads.read(file)
     settings = llm_settings.current()
     with tracing.trace(
         "lebenslauf-import",

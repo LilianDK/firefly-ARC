@@ -1,17 +1,17 @@
-# firefly-ARC · Mitarbeiterprofile
+# firefly-ARC · Mitarbeiterprofile und Projektreferenzen
 
-Mitarbeiterprofile im **Europass-Format** pflegen: links das Formular mit allen Europass-Feldern, rechts füllt sich der Lebenslauf live beim Tippen. Die Daten liegen in **MongoDB Community**.
+Mitarbeiterprofile im **Europass-Format** pflegen: links das Formular mit allen Europass-Feldern, rechts füllt sich der Lebenslauf live beim Tippen. Im zweiten Fenster **Projektreferenzen** (hornet) werden Projekte gemeinsam gepflegt und mit den Profilen verknüpft. Die Daten liegen in **MongoDB Community**.
 
 ## Architektur
 
 | Container | Technik | Port | Aufgabe |
 |---|---|---|---|
 | `frontend` | nginx | 3000 | Oberfläche (Formular + Live-Lebenslauf), leitet `/api` an den Profil-Service weiter |
-| `profile-service` | Python 3.13, FastAPI | 8010 | REST-Microservice für Mitarbeiterprofile, API-Doku unter <http://localhost:8010/docs> |
+| `profile-service` | Python 3.13, FastAPI | 8010 | Gemeinsames Backend für Mitarbeiterprofile und Projektreferenzen, API-Doku unter <http://localhost:8010/docs> |
 | `text-extractor` | Python 3.13, FastAPI, pypdf, python-docx | intern | Liest den Text aus PDF- und Word-Dateien (.docx) |
 | `ollama` | Ollama | intern | Lokales LLM (Standard `qwen2.5:7b`), ordnet beim Import den Text den Feldern zu |
 | `ollama-pull` | Ollama | – | Lädt beim ersten Start das Modell herunter und beendet sich dann (nur lokal mit Docker Compose; im Cluster siehe „LLM (lokal, ohne Internet)“) |
-| `mongo` | MongoDB Community 4.4 | 27018 | Datenbank `firefly_arc`, Collections `profiles` (Standardversion) und `profile_versions` (weitere Versionen) |
+| `mongo` | MongoDB Community 4.4 | 27018 | Datenbank `firefly_arc`, Collections `profiles` (Standardversion) und `profile_versions` (weitere Versionen), `project_references` (Projektreferenzen) und `counters` (intern) |
 | `langfuse-*` | Langfuse 4 (optional, Profil `langfuse`) | 3100 | Tracing der LLM-Aufrufe beim Import |
 
 ## Starten (empfohlen: Docker)
@@ -44,7 +44,7 @@ set STATIC_DIR=..\..\frontend\public   # Linux/macOS: export STATIC_DIR=../../fr
 uvicorn app.main:app --port 3000
 ```
 
-Konfiguration über Umgebungsvariablen: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR`, `CORS_ORIGINS`, `USER_HEADER`, `DEFAULT_USER_ID`, für den Import `EXTRACTOR_URL` (Standard `http://localhost:8001`), `LLM_PROVIDER`, `OLLAMA_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_TIMEOUT`, `LLM_MAX_TOKENS`, `LLM_RESPONSE_FORMAT`, `LLM_VERIFY_TLS`, `PROOFREAD_TIMEOUT`, für hornet `HORNET_URL`, `HORNET_TIMEOUT`, `HORNET_VERIFY_TLS`, für das Tracing `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`, `LANGFUSE_CAPTURE_CONTENT`. Den Text-Extraktor startet man ebenso mit `uvicorn app.main:app --port 8001` in `services/text-extractor`.
+Konfiguration über Umgebungsvariablen: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR`, `CORS_ORIGINS`, `USER_HEADER`, `DEFAULT_USER_ID`, für den Import `EXTRACTOR_URL` (Standard `http://localhost:8001`), `LLM_PROVIDER`, `OLLAMA_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_TIMEOUT`, `LLM_MAX_TOKENS`, `LLM_RESPONSE_FORMAT`, `LLM_VERIFY_TLS`, `PROOFREAD_TIMEOUT`, für die Übernahme aus dem früheren hornet `HORNET_URL`, `HORNET_TIMEOUT`, `HORNET_VERIFY_TLS`, für das Tracing `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`, `LANGFUSE_CAPTURE_CONTENT`. Den Text-Extraktor startet man ebenso mit `uvicorn app.main:app --port 8001` in `services/text-extractor`.
 
 ## Funktionen
 
@@ -55,7 +55,8 @@ Konfiguration über Umgebungsvariablen: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR
 - **Live-Vorschau** im A4-Layout; leere Abschnitte werden ausgeblendet. Mehrzeilige Beschreibungen werden zu Aufzählungen.
 - **Ganzes Profil übersetzen:** Oben rechts die gewünschte Sprache wählen und über dem Formular „Profil auf Deutsch übersetzen“ bzw. „Translate profile to English“ drücken. Das Sprachmodell füllt diese Fassung mit einem ersten Vorschlag aus der anderen und ersetzt dabei, was dort stand. „Vorschlag verwerfen“ holt den vorherigen Stand zurück, gespeichert wird erst mit „Speichern“. Ist die andere Fassung leer, werden die Angaben der gewählten Fassung selbst übersetzt. Unverändert bleiben Name, Foto, Zeiträume, Links, Angaben aus hornet und Eigennamen (`properName: true` in `schema.js`, z. B. Arbeitgeber).
 - **Lebenslauf importieren (Initial Load):** Bisherigen Lebenslauf als PDF oder Word-Datei (.docx) hochladen. Der Text-Extraktor liest den Text, ein lokales LLM ordnet ihn den Feldern zu und erstellt die deutsche und die englische Fassung. Das Ergebnis erscheint im Formular und wird erst mit „Speichern“ übernommen. Kontaktdaten, Hobbys usw. werden bewusst nicht übernommen; fachliche Interessen, Weiterbildungs- und Projektwünsche landen unter „Sonstiges“. Gescannte PDFs ohne Texterkennung und alte .doc-Dateien gehen nicht.
-- **Projekte aus hornet verknüpfen:** Im Abschnitt „Projekte“ sucht man das Projekt in [hornet-ARC](https://github.com/LilianDK/hornet-ARC) und verknüpft es. Titel, Auftraggeber, Zeitraum und Beschreibung kommen aus hornet, auszufüllen ist nur die Eigenleistung nach STAR (Situation, Aufgabe, Vorgehen, Ergebnis). Siehe „Projekte aus hornet“.
+- **Projekte aus hornet verknüpfen:** Im Abschnitt „Projekte“ sucht man das Projekt in den Projektreferenzen und verknüpft es. Titel, Auftraggeber, Zeitraum und Beschreibung kommen von dort, auszufüllen ist nur die Eigenleistung nach STAR (Situation, Aufgabe, Vorgehen, Ergebnis).
+- **Projektreferenzen pflegen:** siehe „Projektreferenzen (hornet)“.
 - **Korrekturvorschläge beim Tippen:** Nach einer kurzen Tipp-Pause prüft das Sprachmodell die geänderte Zeile auf Tippfehler und Grammatik, auf Deutsch oder Englisch je nach Fassung. Vorschläge stehen unter dem Feld und lassen sich übernehmen (Strg+Z geht) oder verwerfen, von selbst wird nichts geändert. Geprüft werden mehrzeilige Felder und Felder mit `proof: true` in `schema.js`, also keine Namen, Firmen oder Orte. Bei Staatsangehörigkeit und Muttersprache gilt das auch für schon mit Enter bestätigte Einträge (dort ohne Strg+Z). Abschaltbar über das Häkchen über dem Formular (gilt je Browser).
 - **Drucken / PDF** über den Browser-Druckdialog (nur der Lebenslauf wird gedruckt).
 - **Datenmodell ansehen:** „Datenmodell“ in der Kopfzeile zeigt das ER-Diagramm mit Krähenfuß-Notation (ein Klick darauf vergrößert) und die YAML-Datei dazu, auch zum Herunterladen. Die YAML-Datei ist ein JSON Schema, gegen das sich Daten prüfen lassen, z. B. vor einem Initial Load. Nach Änderungen an `frontend/public/datenmodell.yaml` das Diagramm mit `python docs/er-diagramm.py` neu erzeugen.
@@ -90,28 +91,53 @@ Lokal mit Portal: `python server/server.py` im Portal-Repo starten und in `.env`
 | POST | `/api/me/import` | Lebenslauf hochladen (multipart, Feld `file`), Antwort: Profilentwurf `{de, en}`, speichert nichts |
 | POST | `/api/translate` | Texte eines Abschnitts übersetzen, Body `{lang, texts: {name: text}}` mit `lang` als Zielsprache, Antwort `{texts}`, speichert nichts |
 | POST | `/api/proofread` | Eine Zeile prüfen, Body `{lang, text}`, Antwort `{corrections: [{start, end, original, replacement}]}`, speichert nichts |
-| GET | `/api/hornet/projects?q=…` | Projekte in hornet suchen, Antwort `{projects, total}` (höchstens 20 Treffer) |
+| GET | `/api/hornet/projects?q=…` | Projektreferenzen für das Profil suchen, Antwort `{projects, total}` (höchstens 20 Treffer) |
 | POST | `/api/hornet/projects/lookup` | Aktueller Stand verknüpfter Projekte, Body `{ids}`, Antwort `{projects, missing}` |
+| GET, POST | `/api/referenzen` | Projektreferenzen auflisten (`?q=…&einheit=PT`) oder anlegen |
+| GET, PUT, DELETE | `/api/referenzen/{id}` | Eine Referenz lesen, ersetzen, löschen |
+| GET | `/api/referenzen/{id}/steckbrief.docx` | Eine Referenz als Word-Datei |
+| POST | `/api/steckbriefe.docx` | Mehrere Referenzen in einer Word-Datei, Body `{ids}` |
+| POST | `/api/dokument-auslesen` | Formularwerte aus PDF/Word vorschlagen (multipart, Feld `file`), Antwort `{felder}`, speichert nichts |
+| GET | `/api/pflege/abteilungen` | Abteilungskürzel mit Anzahl |
+| POST | `/api/pflege/abteilung-umbenennen` | Kürzel in allen Referenzen ändern, Body `{alt, neu}` |
+| GET | `/api/export.csv`, `/api/export.json` | Alle Referenzen als Datei |
+| POST | `/api/import` | Referenzen im Format des JSON-Exports anlegen, sie bekommen neue Nummern |
+| GET | `/api/uebernahme` | Steht die Übernahme aus dem früheren hornet noch aus? Antwort `{offen}` |
 | GET | `/api/status` | Text-Extraktor und LLM erreichbar? Antwort `{ok, extractor, llm}` |
 | GET | `/api/health` | Datenbank-Check |
 
-## Projekte aus hornet
+## Projektreferenzen (hornet)
 
-Der Profil-Service liest die Projektreferenzen über die REST-API von hornet-ARC (`GET /api/referenzen`), geschrieben wird dort nichts. Adresse über `HORNET_URL`:
+hornet war früher eine eigene Anwendung und ist jetzt das zweite Fenster von firefly: „Projektreferenzen“ in der Kopfzeile, direkt erreichbar über `#referenzen` (z. B. `/firefly/#referenzen`). Profile und Referenzen teilen sich Profil-Service, Datenbank, Anmeldung und KI-Verbindung.
 
-| Betrieb | Standard |
-|---|---|
-| Docker Compose | `http://host.docker.internal:38471` (hornet läuft auf demselben Rechner) |
-| Ohne Docker | `http://localhost:38471` |
-| Helm-Chart (`hornet.url`) | `http://hornet-arc-hornet-arc.hornet-arc.svc` (hornet-Chart im Namespace `hornet-arc`) |
-| Cluster (`values-prod.yaml`) | `http://hornet-arc-hornet-arc.ldk-dev.svc` (hornet läuft dort im Namespace `ldk-dev`) |
+- **Referenzen pflegen:** anlegen, bearbeiten, löschen, nach Stichworten suchen, filtern, sortieren. Eine PDF- oder Word-Datei füllt das Formular vor, gespeichert wird erst nach Prüfung. Korrekturvorschläge gibt es wie im Profil. Die Oberfläche ist nur auf Deutsch.
+- **Weitergeben:** einzelne oder gemerkte Referenzen als Word-Steckbrief, alle als CSV oder JSON über die API.
+- **Datenpflege:** ein Abteilungskürzel in allen Referenzen umbenennen.
+- **Wer darf was?** Alle Angemeldeten sehen, ändern und löschen alle Referenzen, auch vertrauliche. Ohne App-Portal gibt es keine Anmeldung, dann gilt das für alle, die firefly erreichen.
+- **Mit dem Profil verknüpfen:** Am Projekteintrag im Profil stehen die Kennung der Referenz, eine Kopie der Angaben für den Lebenslauf und die Eigenleistung (`star`). Beim Laden des Profils und beim Wechsel zurück ins Profil werden die Angaben aufgefrischt; ist die Referenz gelöscht, bleibt der letzte Stand.
+- **Vertrauliche Projekte:** Bei „Vertraulich“ oder „Streng vertraulich“ werden Auftraggeber und Beschreibung weder im Profil gespeichert noch im Lebenslauf gezeigt. Der Titel lässt sich dann für den Lebenslauf ändern.
+- **Zwei Sprachen:** Ein verknüpftes Projekt kommt auch in die andere Fassung, wenn diese schon Inhalte hat. Die Referenzen sind deutsch, deshalb entfällt die Beschreibung im englischen Lebenslauf, und der Titel ist dort änderbar.
+- Projekte, zu denen es keine Referenz gibt, legt man im Profil weiterhin von Hand an. Der Lebenslauf-Import lässt verknüpfte Projekte stehen.
 
-Unter Linux ist der hornet-Container aus firefly heraus nur erreichbar, wenn er nicht allein an 127.0.0.1 gebunden ist (in hornet `HORNET_BIND` setzen). Leerer Wert schaltet die Anbindung ab. Weitere Einstellungen: `HORNET_TIMEOUT`, `HORNET_VERIFY_TLS`.
+Neue KRITIS-Sektoren, Themen oder Klassifizierungen in `services/profile-service/app/hornet/labels.py`, `frontend/public/hornet/config.js` und `frontend/public/datenmodell.yaml` eintragen.
 
-- **Verknüpfung:** Am Projekteintrag im Profil stehen die hornet-ID, eine Kopie der Angaben für den Lebenslauf und die Eigenleistung (`star`). Beim Laden des Profils werden die Angaben aus hornet aufgefrischt; ist hornet nicht erreichbar oder das Projekt dort gelöscht, bleibt der letzte Stand.
-- **Vertrauliche Projekte:** Bei „Vertraulich“, „Streng vertraulich“ oder fehlender Einstufung werden Auftraggeber und Beschreibung weder im Profil gespeichert noch im Lebenslauf gezeigt. Der Titel lässt sich dann für den Lebenslauf ändern.
-- **Zwei Sprachen:** Ein verknüpftes Projekt kommt auch in die andere Fassung, wenn diese schon Inhalte hat. Die Texte aus hornet sind deutsch, deshalb entfällt die Beschreibung im englischen Lebenslauf, und der Titel ist dort änderbar.
-- Projekte, die nicht in hornet stehen, legt man weiterhin von Hand an. Der Lebenslauf-Import lässt verknüpfte Projekte stehen.
+### Umstieg vom eigenständigen hornet
+
+Beim Start übernimmt der Profil-Service einmalig alle Referenzen aus dem bisherigen hornet, dort wird nur gelesen. Kennungen und Nummern bleiben gleich, vorhandene Verknüpfungen in den Profilen stimmen also weiter.
+
+1. Das bisherige hornet laufen lassen und firefly aktualisieren. Adresse über `HORNET_URL`:
+
+   | Betrieb | Standard |
+   |---|---|
+   | Docker Compose | `http://host.docker.internal:38471` (hornet auf demselben Rechner) |
+   | Ohne Docker | leer (keine Übernahme) |
+   | Helm-Chart (`hornet.url`) | `http://hornet-arc-hornet-arc.hornet-arc.svc` |
+   | Cluster (`values-prod.yaml`) | `http://hornet-arc-hornet-arc.ldk-dev.svc` |
+
+2. Unter „Projektreferenzen“ prüfen, ob alles da ist. Solange die Übernahme aussteht, steht dort ein Hinweis; der Service versucht es jede Minute erneut. Im Log steht danach „… Projektreferenzen aus dem bisherigen hornet übernommen“.
+3. Ab jetzt nur noch in firefly pflegen: Spätere Änderungen im alten hornet kommen nicht mehr an. Das alte hornet abschalten und `HORNET_URL` leeren.
+
+Unter Linux ist der alte hornet-Container aus firefly heraus nur erreichbar, wenn er nicht allein an 127.0.0.1 gebunden ist (dort `HORNET_BIND` setzen). Weitere Einstellungen: `HORNET_TIMEOUT`, `HORNET_VERIFY_TLS`.
 
 ## Lebenslauf-Import: welches LLM?
 
@@ -317,7 +343,9 @@ frontend/                    Oberfläche (statisch, ohne Build-Schritt) + nginx
   public/storage.js          Lokale Ablage im Browser
   public/proofread.js        Korrekturvorschläge beim Tippen (Textarbeit in proofread-text.js)
   public/translate.js        Ganzes Profil übersetzen: Knopf, Texte sammeln, Vorschlag einsetzen
-  public/hornet.js           Projekte aus hornet suchen und verknüpfen
+  public/hornet.js           Projektreferenzen im Profil suchen und verknüpfen
+  public/hornet/             Fenster „Projektreferenzen“ (Einstieg view.js, Aussehen hornet.css)
+  public/views.js            Wechsel zwischen „Mein Profil“ und „Projektreferenzen“
   public/versions.js         Profilversionen wechseln, anlegen, bearbeiten, löschen
   public/datenmodell.yaml    Datenmodell: Sammlungen, Dokumente, Felder (JSON Schema als YAML)
   public/data-model.js       Datenmodell ansehen: ER-Diagramm und YAML
@@ -334,10 +362,11 @@ docs/er-diagramm.py          Zeichnet aus datenmodell.yaml das ER-Diagramm für 
 sbom/                        Software-Stückliste (SBOM) und das Skript dazu
 services/profile-service/    Python-Microservice (FastAPI + PyMongo Async)
   app/main.py                Aufbau der Anwendung
-  app/routes/                REST-Endpunkte: Profil und Import, Versionen, Admin-Sicht, Schreibhilfen, hornet, Status
+  app/routes/                REST-Endpunkte: Profil und Import, Versionen, Admin-Sicht, Schreibhilfen, Projektreferenzen, Status
   app/auth.py                Anmeldung über das App-Portal, Rollen
   app/profiles.py            Prüfung, Ausgabe und Speichern eines Profils
   app/db.py                  MongoDB-Anbindung
+  app/hornet/                Projektreferenzen: Prüfung, Speichern, Word/CSV, Dokument auslesen, Übernahme
   app/llm_settings.py        KI-Verbindung: Werte aus der Umgebung, Erreichbarkeit prüfen
   app/llm.py                 Gemeinsames für LLM-Anfragen, Textanfragen für Korrektur und Übersetzung
   app/cv_import.py           Lebenslauf-Import: Extraktor aufrufen, Ergebnis aufbereiten
@@ -345,7 +374,6 @@ services/profile-service/    Python-Microservice (FastAPI + PyMongo Async)
   app/cv_schema.py           Lebenslauf-Import: Zielschema und Anweisung für das LLM
   app/proofread.py           Korrekturvorschläge: Anweisung und Wortvergleich
   app/translate.py           Übersetzung der Texte eines Abschnitts (Deutsch/Englisch)
-  app/hornet.py              Projekte aus hornet-ARC lesen
   app/tracing.py             Langfuse-Tracing (optional)
   tests/                     API-Tests (pytest, benötigen eine laufende MongoDB)
 services/text-extractor/     Python-Microservice: Text aus PDF/.docx (POST /extract)

@@ -114,8 +114,9 @@ function showRunning() {
 }
 
 function setStatus(message) {
-  $('#proof-status').textContent = message
+  const text = message
     ? `${t(message)} ${t('Zurzeit keine Vorschläge, ein neuer Versuch folgt beim Weiterschreiben.')}` : '';
+  document.querySelectorAll('.proof-status').forEach((n) => { n.textContent = text; });
 }
 
 async function pump() {
@@ -160,11 +161,13 @@ async function pump() {
 /**
  * @param {object} def  input: Eingabefeld, state/list: Anzeige-Elemente,
  *                      owner/key: Profil-Objekt und Feldname (überleben einen Neuaufbau),
- *                      source: Textzugriff, falls der Text nicht nur im Eingabefeld steht
+ *                      source: Textzugriff, falls der Text nicht nur im Eingabefeld steht,
+ *                      lang: Sprache des Textes, sonst die gewählte Eingabesprache
+ * @returns {{reset: () => void}}  reset: Das Feld zeigt jetzt einen anderen Text, bisherige Vorschläge gelten nicht mehr
  */
 export function attachProofread(def) {
   const source = def.source || inputSource(def.input);
-  const field = { ...def, source, lang: getLang(), items: [], visible: [], signature: '[]', value: source.text() };
+  const field = { ...def, source, lang: def.lang || getLang(), items: [], visible: [], signature: '[]', value: source.text() };
   fields.push(field);
   source.onChange(() => {
     const value = source.text();
@@ -180,6 +183,15 @@ export function attachProofread(def) {
     render(field);
     schedule();
   }
+  return {
+    reset() {
+      field.items = [];
+      field.value = source.text();
+      edited.set(field.owner, { ...edited.get(field.owner), [field.key]: 0 });
+      render(field);
+      showRunning();
+    },
+  };
 }
 
 export function initProofread() {

@@ -75,6 +75,14 @@ button.add { align-self: flex-start; border-style: dashed; color: var(--accent);
 .status.ok { color: var(--topbar-status-ok); }
 .status.error { color: var(--on-accent); background: var(--danger); padding: 3px 8px; border-radius: var(--radius-small); }
 
+/* Wechsel zwischen „Mein Profil“ und „Projektreferenzen“ (views.js) */
+.view-nav { display: flex; align-self: stretch; gap: 4px; margin-right: auto; }
+.view-nav a { display: flex; align-items: center; padding: 0 10px; border-bottom: 3px solid transparent; border-top: 3px solid transparent; color: var(--topbar-ink); font-size: var(--text-body); text-decoration: none; white-space: nowrap; opacity: .75; }
+.view-nav a:hover { opacity: 1; }
+.view-nav a[aria-current] { opacity: 1; border-bottom-color: var(--highlight); font-weight: var(--weight-bold); }
+.view-nav a:focus-visible { outline: var(--focus-ring-width) solid var(--topbar-ink); outline-offset: -3px; }
+.topbar .other-view, .layout[hidden] { display: none; }
+
 /* Sprachumschalter DE/EN */
 .lang-switch { display: inline-flex; border: var(--border-width) solid var(--topbar-button-line); border-radius: var(--radius-button); overflow: hidden; margin-right: 6px; }
 .topbar .lang-switch button { border: 0; border-radius: 0; background: transparent; padding: var(--button-padding); font-weight: var(--weight-bold); letter-spacing: .5px; }
@@ -368,12 +376,12 @@ details.item[open] > summary { border-bottom: var(--border-width) solid var(--li
 .cv-legend { font-size: var(--cv-text-legend); color: var(--cv-ink-6); }
 
 /* ---------- 9. Schmale Bildschirme ---------- */
-/* Unter 1320px: Kopfzeile enger, unter 1120px zweizeilig, damit alle Knöpfe Platz haben */
-@media (max-width: 1320px) {
+/* Unter 1600px: Kopfzeile enger, unter 1360px zweizeilig, damit alle Knöpfe Platz haben */
+@media (max-width: 1600px) {
   .toolbar { gap: 5px; }
   .topbar button:not(.info-button) { padding-inline: 8px; font-size: var(--text-small); white-space: nowrap; }
 }
-@media (max-width: 1120px) {
+@media (max-width: 1360px) {
   :root { --topbar-height: 92px; }
   .topbar { flex-wrap: wrap; align-content: center; row-gap: 6px; }
 }
@@ -433,7 +441,7 @@ details.item[open] > summary { border-bottom: var(--border-width) solid var(--li
 @media print {
   @page { size: A4; margin: 14mm 14mm 16mm; } /* Seitenränder beim Drucken */
   body { background: #fff; }
-  .topbar, .editor, .pane-tabs, .admin, .firefly, .release-notes, .data-model { display: none !important; }
+  .topbar, .editor, .pane-tabs, .admin, .firefly, .release-notes, .data-model, .hornet > :not(.wrap), .hornet .ref-toolbar, .hornet .filters, .hornet .actions { display: none !important; }
   .layout { display: block; height: auto; }
   .preview-pane { display: block !important; background: none; border: 0; overflow: visible; }
   .preview-scroll { padding: 0; display: block; }

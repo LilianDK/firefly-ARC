@@ -1,5 +1,6 @@
 """Profil-Service: jede Mitarbeiterin / jeder Mitarbeiter pflegt das eigene Profil
-im Europass-Format, getrennt auf Deutsch und Englisch, gespeichert in MongoDB.
+im Europass-Format, getrennt auf Deutsch und Englisch. Dazu kommen die gemeinsamen
+Projektreferenzen (hornet). Gespeichert wird beides in MongoDB.
 
 Hier steht nur der Aufbau der Anwendung, die Endpunkte liegen in ``routes/``."""
 
@@ -14,7 +15,8 @@ from pymongo.errors import PyMongoError
 
 from . import config, tracing
 from .db import database
-from .routes import admin, hornet, profile, status, versions, writing
+from .hornet import takeover
+from .routes import admin, hornet, profile, references, status, versions, writing
 
 log = logging.getLogger("profile-service")
 # uvicorn richtet nur seine eigenen Logger ein, ohne Handler gingen INFO-Meldungen verloren
@@ -36,12 +38,14 @@ async def lifespan(_app: FastAPI):
             log.warning("MongoDB noch nicht erreichbar (Versuch %s/10): %s", attempt, exc)
             await asyncio.sleep(3)
     tracing.init()
+    takeover_task = asyncio.create_task(takeover.run())
     yield
+    takeover_task.cancel()
     tracing.shutdown()
     await database.close()
 
 
-app = FastAPI(title="firefly-ARC Profil-Service", version=config.SERVICE_VERSION, lifespan=lifespan)
+app = FastAPI(title="firefly-ARC", version=config.SERVICE_VERSION, lifespan=lifespan)
 
 if config.CORS_ORIGINS:
     app.add_middleware(
@@ -51,7 +55,7 @@ if config.CORS_ORIGINS:
         allow_headers=["*"],
     )
 
-for module in (status, profile, versions, admin, writing, hornet):
+for module in (status, profile, versions, admin, writing, hornet, references):
     app.include_router(module.router)
 
 # Zuletzt: fängt alle Pfade ab, die kein Endpunkt sind
