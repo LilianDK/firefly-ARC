@@ -18,6 +18,7 @@ const RELEASES = [
       'Korrekturvorschläge beim Tippen',
       'Ganzes Profil per Knopf auf Deutsch oder Englisch übersetzen, als ersten Vorschlag',
       'Projekte aus hornet verknüpfen und die Eigenleistung nach STAR beschreiben',
+      'Datenmodell als ER-Diagramm ansehen und als YAML-Datei herunterladen',
     ],
     en: [
       'Maintain your own profile in the Europass format in German and English, with a live CV preview',
@@ -27,6 +28,7 @@ const RELEASES = [
       'Correction suggestions while typing',
       'Translate the whole profile to German or English with one click, as a first draft',
       'Link projects from hornet and describe your own contribution using STAR',
+      'View the data model as an ER diagram and download it as a YAML file',
     ],
   },
 ];

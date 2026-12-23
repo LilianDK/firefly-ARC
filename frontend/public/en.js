@@ -239,6 +239,14 @@ export const EN = {
   'Angezeigt wird die zuletzt gepflegte Version.': 'The most recently updated version is shown.',
   'Noch keine Profile gespeichert.': 'No profiles saved yet.',
   'Konnte nicht geladen werden': 'Could not be loaded',
+  // Datenmodell
+  'Datenmodell': 'Data model',
+  'Datenmodell ansehen: ER-Diagramm und YAML': 'View the data model: ER diagram and YAML',
+  'ER-Diagramm': 'ER diagram',
+  'Herunterladen': 'Download',
+  'ER-Diagramm des Datenmodells': 'ER diagram of the data model',
+  'Vergrößern': 'Zoom in',
+  'Ganzes Diagramm': 'Whole diagram',
   // Profilversionen
   'Profilversion': 'Profile version',
   'Neue Version': 'New version',
