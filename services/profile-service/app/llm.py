@@ -70,12 +70,20 @@ def _text_request(s: LlmSettings, prompt: str, text: str, name: str, schema: dic
     return payload
 
 
-async def ask_text(s: LlmSettings, prompt: str, text: str, *, name: str, schema: dict, timeout: float) -> str:
-    """Text an das LLM geben und das eine Textfeld aus ``schema`` zurückbekommen."""
+def _unreadable(name: str, reason: str) -> HTTPException:
+    # Inhalt nicht loggen: es ist Text aus dem Profil
+    log.warning("Antwort des Modells nicht lesbar (%s, %s)", name, reason)
+    return HTTPException(502, "Die Antwort des Sprachmodells konnte nicht gelesen werden.")
+
+
+async def ask_json(s: LlmSettings, prompt: str, text: str, *, name: str, schema: dict, timeout: float) -> dict:
+    """Text an das LLM geben und ein JSON-Objekt nach ``schema`` zurückbekommen.
+
+    Nicht jeder Server erzwingt das Schema: Felder können fehlen oder einen falschen Typ haben.
+    """
     if not s.model:
         raise HTTPException(503, "Kein Modell konfiguriert.")
     url, payload = chat_url(s), _text_request(s, prompt, text, name, schema)
-    [key] = schema["required"]
     try:
         async with llm_settings.client(s, timeout) as client:
             resp = await client.post(url, json=payload, headers=llm_settings.headers(s))
@@ -95,11 +103,18 @@ async def ask_text(s: LlmSettings, prompt: str, text: str, *, name: str, schema:
     try:
         body = resp.json()
         message = body["message"] if s.provider == "ollama" else body["choices"][0]["message"]
-        answer = parse_json_answer(message["content"])[key]
-        if not isinstance(answer, str):
-            raise TypeError(f"{key} ist kein Text")
+        answer = parse_json_answer(message["content"])
     except (json.JSONDecodeError, ValueError, KeyError, IndexError, TypeError) as exc:
-        # Inhalt nicht loggen: es ist Text aus dem Profil
-        log.warning("Antwort des Modells nicht lesbar (%s, %s)", name, type(exc).__name__)
-        raise HTTPException(502, "Die Antwort des Sprachmodells konnte nicht gelesen werden.")
+        raise _unreadable(name, type(exc).__name__)
+    if not isinstance(answer, dict):
+        raise _unreadable(name, "kein Objekt")
+    return answer
+
+
+async def ask_text(s: LlmSettings, prompt: str, text: str, *, name: str, schema: dict, timeout: float) -> str:
+    """Wie ``ask_json``, liefert das eine Textfeld aus ``schema``."""
+    [key] = schema["required"]
+    answer = (await ask_json(s, prompt, text, name=name, schema=schema, timeout=timeout)).get(key)
+    if not isinstance(answer, str):
+        raise _unreadable(name, f"{key} fehlt")
     return answer

@@ -1,6 +1,7 @@
-"""Hilfe beim Schreiben: Korrekturvorschläge und Übersetzung einzelner Felder."""
+"""Hilfe beim Schreiben: Korrekturvorschläge und Übersetzung."""
 
 import asyncio
+import re
 from typing import Any, Coroutine
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Request
@@ -12,18 +13,14 @@ from ..profiles import LANGUAGES
 router = APIRouter()
 
 
-def _text_and_lang(body: Any, max_chars: int) -> tuple[str, str]:
-    fields = body if isinstance(body, dict) else {}
-    text, lang = fields.get("text"), fields.get("lang")
-    if lang not in LANGUAGES:
+def _lang(fields: dict) -> str:
+    if fields.get("lang") not in LANGUAGES:
         raise HTTPException(400, "„lang“ muss de oder en sein")
-    if not isinstance(text, str) or not text.strip() or len(text) > max_chars:
-        raise HTTPException(400, f"„text“ muss 1 bis {max_chars} Zeichen haben")
-    return text, lang
+    return fields["lang"]
 
 
 async def _until_disconnect(request: Request, work: Coroutine) -> Any:
-    """Bricht der Browser ab, weil weitergetippt wurde, endet auch die Anfrage an das LLM.
+    """Bricht der Browser ab, weil weitergetippt oder abgebrochen wurde, endet auch die Anfrage an das LLM.
 
     Sonst rechnet ein Modell ohne Grafikkarte an längst überholten Texten weiter.
     """
@@ -40,12 +37,27 @@ async def _until_disconnect(request: Request, work: Coroutine) -> Any:
 @router.post("/api/proofread")
 async def proofread_text(request: Request, body: Any = Body(...), _user: str = Depends(current_user)):
     """Eine Zeile oder einen Satz prüfen: {text, lang} -> {corrections: [{start, end, original, replacement}]}."""
-    text, lang = _text_and_lang(body, proofread.MAX_CHARS)
+    fields = body if isinstance(body, dict) else {}
+    lang, text = _lang(fields), fields.get("text")
+    if not isinstance(text, str) or not text.strip() or len(text) > proofread.MAX_CHARS:
+        raise HTTPException(400, f"„text“ muss 1 bis {proofread.MAX_CHARS} Zeichen haben")
     return {"corrections": await _until_disconnect(request, proofread.proofread(text, lang, llm_settings.current()))}
 
 
+def _texts(value: Any) -> dict[str, str]:
+    """Texte prüfen. Die Schlüssel landen im Antwortschema, deshalb nur einfache Namen."""
+    if not isinstance(value, dict) or not 0 < len(value) <= translate.MAX_TEXTS:
+        raise HTTPException(400, f"„texts“ muss 1 bis {translate.MAX_TEXTS} Texte enthalten")
+    if not all(re.fullmatch(r"\w{1,60}", key) and isinstance(text, str) and text.strip() for key, text in value.items()):
+        raise HTTPException(400, "„texts“ darf nur Texte unter einfachen Namen enthalten")
+    if sum(map(len, value.values())) > translate.MAX_CHARS:
+        raise HTTPException(400, f"„texts“ darf zusammen höchstens {translate.MAX_CHARS} Zeichen haben")
+    return value
+
+
 @router.post("/api/translate")
-async def translate_text(request: Request, body: Any = Body(...), _user: str = Depends(current_user)):
-    """Text eines Feldes übersetzen: {text, lang} -> {text}. ``lang`` ist die Zielsprache."""
-    text, lang = _text_and_lang(body, translate.MAX_CHARS)
-    return {"text": await _until_disconnect(request, translate.translate(text, lang, llm_settings.current()))}
+async def translate_texts(request: Request, body: Any = Body(...), _user: str = Depends(current_user)):
+    """Texte eines Abschnitts übersetzen: {texts: {name: text}, lang} -> {texts}. ``lang`` ist die Zielsprache."""
+    fields = body if isinstance(body, dict) else {}
+    lang, texts = _lang(fields), _texts(fields.get("texts"))
+    return {"texts": await _until_disconnect(request, translate.translate(texts, lang, llm_settings.current()))}

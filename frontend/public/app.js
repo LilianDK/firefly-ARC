@@ -6,7 +6,7 @@ import { LANGS, t, setLang, getLang, otherLang } from './i18n.js';
 import { SHARED_PERSONAL, emptyProfile, hasOwnContent, normalize, serialize } from './profile.js';
 import { renderForm } from './form.js';
 import { renderPreview } from './preview.js';
-import { initTranslate } from './translate.js';
+import { drawTranslate, forgetTranslation, initTranslate, translating } from './translate.js';
 import { initVersions, loadVersions, setVersion, versionPath, versionsBusy, drawVersions } from './versions.js';
 import { showReadiness } from './status.js';
 import { initAdmin, showSession } from './admin.js';
@@ -51,6 +51,7 @@ function refreshPreview() {
   raf = requestAnimationFrame(() => {
     renderPreview(previewEl, cv());
     updateBanner();
+    drawTranslate();
   });
 }
 
@@ -116,6 +117,7 @@ function render() {
   updateBanner();
   updateStatus();
   drawVersions();
+  drawTranslate();
 }
 
 function switchLang(lang) {
@@ -159,6 +161,7 @@ async function openVersion(id) {
     saved = false;
   }
   dirty = false;
+  forgetTranslation();
   if (id) setVersion(id);
   render();
   syncHornet();
@@ -184,7 +187,7 @@ async function save() {
 
 // ---------- Lebenslauf importieren (Initial Load) ----------
 function startImport() {
-  if (importing || versionsBusy()) return;
+  if (importing || translating() || versionsBusy()) return;
   if (anyContent() && !confirm(t('Der Import ersetzt die bisherigen Angaben in beiden Sprachen. Mit hornet verknüpfte Projekte bleiben erhalten. Fortfahren?'))) return;
   $('#import-file').click();
 }
@@ -204,6 +207,7 @@ async function runImport(file) {
     // Verknüpfte Projekte samt Eigenleistung auch
     for (const l of LANGS) next[l].projects.unshift(...data[l].projects.filter(isLinked));
     data = next;
+    forgetTranslation();
     dirty = true;
     importing = false;
     render();
@@ -268,7 +272,7 @@ const versionKey = `firefly-version:${userId || ''}`;
 initVersions({
   remember: (id) => store(versionKey, id),
   recall: () => store(versionKey),
-  state: () => ({ saved, dirty, blocked: saving || importing }),
+  state: () => ({ saved, dirty, blocked: saving || importing || translating() }),
   content: () => serialize(data),
   open: openVersion,
   created: () => {
@@ -279,7 +283,20 @@ initVersions({
 });
 setLang(store('firefly-lang') || (navigator.language?.startsWith('de') ? 'de' : 'en'));
 onUnauthorized(showSession);   // Hinweis mit Link zur Anmeldung
-initTranslate();
+initTranslate({
+  data: () => data,
+  blocked: () => saving || importing || versionsBusy(),
+  apply: (lang, profile) => {
+    data[lang] = profile;
+    dirty = true;
+    render();
+  },
+  changed: () => {
+    $('#btn-import').disabled = translating();
+    drawVersions();
+    drawTranslate();
+  },
+});
 initProofread();
 initAdmin();
 showSession();

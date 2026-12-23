@@ -16,7 +16,7 @@ const RELEASES = [
       'Mehrere Profilversionen anlegen, z. B. je Angebot oder Zielgruppe',
       'Bisherigen Lebenslauf aus PDF oder Word importieren',
       'Korrekturvorschläge beim Tippen',
-      'Texte zwischen Deutsch und Englisch übersetzen, direkt unter dem Feld',
+      'Ganzes Profil per Knopf auf Deutsch oder Englisch übersetzen, als ersten Vorschlag',
       'Projekte aus hornet verknüpfen und die Eigenleistung nach STAR beschreiben',
     ],
     en: [
@@ -25,7 +25,7 @@ const RELEASES = [
       'Create several profile versions, e.g. per proposal or target group',
       'Import an existing CV from PDF or Word',
       'Correction suggestions while typing',
-      'Translate text between German and English, right below the field',
+      'Translate the whole profile to German or English with one click, as a first draft',
       'Link projects from hornet and describe your own contribution using STAR',
     ],
   },

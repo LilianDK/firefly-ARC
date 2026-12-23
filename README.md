@@ -50,10 +50,10 @@ Konfiguration über Umgebungsvariablen: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR
 
 - **Mein Profil:** Jede Mitarbeiterin und jeder Mitarbeiter sieht und bearbeitet nur das eigene Profil. Admins können zusätzlich alle Profile lesen (siehe „Wer ist angemeldet?“).
 - **Mehrere Profilversionen:** Neben der Version „Standard“ kann man weitere benannte Versionen anlegen, z. B. je Angebot oder Zielgruppe, und in der Leiste über dem Formular zwischen ihnen wechseln. Pflicht ist dabei die Angabe, was die Version anders macht. Eine neue Version startet als Kopie des aktuellen Formularinhalts und ist danach unabhängig: Änderungen, auch an Name und Foto, gelten nur für die geöffnete Version. Name und Unterschied lassen sich ändern, alle Versionen außer „Standard“ auch löschen. Höchstens 50 Versionen je Person.
-- **Deutsch / Englisch:** Mit dem Umschalter DE/EN oben pflegt man zwei Fassungen des Lebenslaufs. Formular und Vorschau wechseln die Sprache mit. Name und Foto gelten für beide Fassungen. Ist eine Fassung noch leer, kann man die andere als Vorlage übernehmen und dann übersetzen.
+- **Deutsch / Englisch:** Mit dem Umschalter DE/EN oben pflegt man zwei Fassungen des Lebenslaufs. Formular und Vorschau wechseln die Sprache mit. Name und Foto gelten für beide Fassungen. Ist eine Fassung noch leer, kann man die andere als Vorlage übernehmen oder übersetzen lassen.
 - **Formular** mit den Europass-Abschnitten: Persönliche Informationen (akademischer Titel, Vor-/Nachname, Position, Foto, Staatsangehörigkeit, „Über mich“), Berufserfahrung, Schul- und Berufsbildung (inkl. Abschlussarbeit), Sprachkenntnisse (GER-Raster A1–C2), Digitale Kompetenzen (Freitext), Projekte, Veröffentlichungen, Zertifikate, Konferenzen, Mitgliedschaften, Sonstiges (Freitext, z. B. besondere Interessen, Weiterbildungs- und Projektwünsche).
 - **Live-Vorschau** im A4-Layout; leere Abschnitte werden ausgeblendet. Mehrzeilige Beschreibungen werden zu Aufzählungen.
-- **Übersetzen zwischen Deutsch und Englisch:** Steht in der deutschen Fassung englischer Text, erscheint unter dem Feld „Auf Deutsch übersetzen“, in der englischen Fassung bei deutschem Text „Translate to English“. Ein Klick ersetzt den Text im Feld, „Original wiederherstellen“ holt ihn zurück. Angeboten wird das in denselben Feldern wie die Korrekturvorschläge, außer bei Schlagwörtern. Die Sprache erkennt der Browser an häufigen Wörtern; kurze Titel wie „Project Manager“ gelten nicht als englisch. Abschaltbar über das zweite Häkchen über dem Formular (gilt je Browser).
+- **Ganzes Profil übersetzen:** Oben rechts die gewünschte Sprache wählen und über dem Formular „Profil auf Deutsch übersetzen“ bzw. „Translate profile to English“ drücken. Das Sprachmodell füllt diese Fassung mit einem ersten Vorschlag aus der anderen und ersetzt dabei, was dort stand. „Vorschlag verwerfen“ holt den vorherigen Stand zurück, gespeichert wird erst mit „Speichern“. Ist die andere Fassung leer, werden die Angaben der gewählten Fassung selbst übersetzt. Unverändert bleiben Name, Foto, Zeiträume, Links, Angaben aus hornet und Eigennamen (`properName: true` in `schema.js`, z. B. Arbeitgeber).
 - **Lebenslauf importieren (Initial Load):** Bisherigen Lebenslauf als PDF oder Word-Datei (.docx) hochladen. Der Text-Extraktor liest den Text, ein lokales LLM ordnet ihn den Feldern zu und erstellt die deutsche und die englische Fassung. Das Ergebnis erscheint im Formular und wird erst mit „Speichern“ übernommen. Kontaktdaten, Hobbys usw. werden bewusst nicht übernommen; fachliche Interessen, Weiterbildungs- und Projektwünsche landen unter „Sonstiges“. Gescannte PDFs ohne Texterkennung und alte .doc-Dateien gehen nicht.
 - **Projekte aus hornet verknüpfen:** Im Abschnitt „Projekte“ sucht man das Projekt in [hornet-ARC](https://github.com/LilianDK/hornet-ARC) und verknüpft es. Titel, Auftraggeber, Zeitraum und Beschreibung kommen aus hornet, auszufüllen ist nur die Eigenleistung nach STAR (Situation, Aufgabe, Vorgehen, Ergebnis). Siehe „Projekte aus hornet“.
 - **Korrekturvorschläge beim Tippen:** Nach einer kurzen Tipp-Pause prüft das Sprachmodell die geänderte Zeile auf Tippfehler und Grammatik, auf Deutsch oder Englisch je nach Fassung. Vorschläge stehen unter dem Feld und lassen sich übernehmen (Strg+Z geht) oder verwerfen, von selbst wird nichts geändert. Geprüft werden mehrzeilige Felder und Felder mit `proof: true` in `schema.js`, also keine Namen, Firmen oder Orte. Bei Staatsangehörigkeit und Muttersprache gilt das auch für schon mit Enter bestätigte Einträge (dort ohne Strg+Z). Abschaltbar über das Häkchen über dem Formular (gilt je Browser).
@@ -87,7 +87,7 @@ Lokal mit Portal: `python server/server.py` im Portal-Repo starten und in `.env`
 | GET | `/api/admin/profiles` | Nur Admins: `{profiles: [{ownerId, name, jobTitle, updatedAt, versions}]}`, zuletzt gepflegte zuerst |
 | GET | `/api/admin/profiles/{ownerId}` | Nur Admins: zuletzt gepflegte Version einer Person, nur lesend |
 | POST | `/api/me/import` | Lebenslauf hochladen (multipart, Feld `file`), Antwort: Profilentwurf `{de, en}`, speichert nichts |
-| POST | `/api/translate` | Text eines Feldes übersetzen, Body `{lang, text}` mit `lang` als Zielsprache, Antwort `{text}`, speichert nichts |
+| POST | `/api/translate` | Texte eines Abschnitts übersetzen, Body `{lang, texts: {name: text}}` mit `lang` als Zielsprache, Antwort `{texts}`, speichert nichts |
 | POST | `/api/proofread` | Eine Zeile prüfen, Body `{lang, text}`, Antwort `{corrections: [{start, end, original, replacement}]}`, speichert nichts |
 | GET | `/api/hornet/projects?q=…` | Projekte in hornet suchen, Antwort `{projects, total}` (höchstens 20 Treffer) |
 | POST | `/api/hornet/projects/lookup` | Aktueller Stand verknüpfter Projekte, Body `{ids}`, Antwort `{projects, missing}` |
@@ -315,7 +315,7 @@ frontend/                    Oberfläche (statisch, ohne Build-Schritt) + nginx
   public/api.js              Zugriff auf den Profil-Service
   public/storage.js          Lokale Ablage im Browser
   public/proofread.js        Korrekturvorschläge beim Tippen (Textarbeit in proofread-text.js)
-  public/translate.js        Übersetzung Deutsch/Englisch: Sprache erkennen, anbieten, ersetzen
+  public/translate.js        Ganzes Profil übersetzen: Knopf, Texte sammeln, Vorschlag einsetzen
   public/hornet.js           Projekte aus hornet suchen und verknüpfen
   public/versions.js         Profilversionen wechseln, anlegen, bearbeiten, löschen
   public/firefly.js          Glühwürmchen, das der Maus folgt
@@ -340,7 +340,7 @@ services/profile-service/    Python-Microservice (FastAPI + PyMongo Async)
   app/cv_llm.py              Lebenslauf-Import: Anfrage an Ollama oder OpenAI-kompatible Server
   app/cv_schema.py           Lebenslauf-Import: Zielschema und Anweisung für das LLM
   app/proofread.py           Korrekturvorschläge: Anweisung und Wortvergleich
-  app/translate.py           Übersetzung eines Feldes (Deutsch/Englisch)
+  app/translate.py           Übersetzung der Texte eines Abschnitts (Deutsch/Englisch)
   app/hornet.py              Projekte aus hornet-ARC lesen
   app/tracing.py             Langfuse-Tracing (optional)
   tests/                     API-Tests (pytest, benötigen eine laufende MongoDB)
