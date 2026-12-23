@@ -12,6 +12,7 @@ import { showReadiness } from './status.js';
 import { initAdmin, showSession } from './admin.js';
 import { initProofread } from './proofread.js';
 import { initFirefly } from './firefly.js';
+import { initDataModel } from './data-model.js';
 import { initReleaseNotes } from './release-notes.js';
 import { isLinked, linkedItem, refreshLinked } from './hornet.js';
 
@@ -103,6 +104,7 @@ function translateStatic() {
   document.documentElement.lang = getLang();
   document.querySelectorAll('[data-i18n]').forEach((n) => { n.textContent = t(n.dataset.i18n); });
   document.querySelectorAll('[data-i18n-title]').forEach((n) => { n.title = t(n.dataset.i18nTitle); });
+  document.querySelectorAll('[data-i18n-alt]').forEach((n) => { n.alt = t(n.dataset.i18nAlt); });
   document.querySelectorAll('[data-i18n-aria]').forEach((n) => n.setAttribute('aria-label', t(n.dataset.i18nAria)));
   document.querySelectorAll('.lang-switch [data-lang]').forEach((b) => {
     b.setAttribute('aria-checked', String(b.dataset.lang === getLang()));
@@ -301,6 +303,7 @@ initProofread();
 initAdmin();
 showSession();
 initFirefly();
+initDataModel();
 initReleaseNotes();
 load();
 showReadiness();

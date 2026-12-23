@@ -29,6 +29,7 @@
       <input id="import-file" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
       <button id="btn-save" class="primary" data-i18n="Speichern" data-i18n-title="Speichern (Strg+S)" title="Speichern (Strg+S)">Speichern</button>
       <button id="btn-admin" data-i18n="Alle Profile" aria-haspopup="dialog" hidden>Alle Profile</button>
+      <button type="button" id="btn-data-model" data-i18n="Datenmodell" aria-haspopup="dialog" data-i18n-title="Datenmodell ansehen: ER-Diagramm und YAML" title="Datenmodell ansehen: ER-Diagramm und YAML">Datenmodell</button>
       <button id="btn-print" data-i18n="Drucken / PDF" data-i18n-title="Lebenslauf drucken oder als PDF speichern" title="Lebenslauf drucken oder als PDF speichern">Drucken / PDF</button>
     </div>
   </header>
@@ -83,6 +84,24 @@
         <button type="button" id="btn-admin-close" data-i18n="Schließen">Schließen</button>
       </header>
       <div id="admin-body"></div>
+    </div>
+  </dialog>
+
+  <!-- Datenmodell: ER-Diagramm und YAML-Datei (data-model.js) -->
+  <dialog id="data-model" class="data-model" aria-labelledby="data-model-title">
+    <div class="data-model-content">
+      <header>
+        <h2 id="data-model-title" data-i18n="Datenmodell">Datenmodell</h2>
+        <button type="button" class="data-model-tab" data-view="diagram" data-i18n="ER-Diagramm">ER-Diagramm</button>
+        <button type="button" class="data-model-tab" data-view="yaml">YAML</button>
+        <button type="button" id="btn-data-model-zoom">Vergrößern</button>
+        <a id="data-model-download" class="button" href="datenmodell.yaml" download data-i18n="Herunterladen">Herunterladen</a>
+        <button type="button" id="btn-data-model-close" data-i18n="Schließen">Schließen</button>
+      </header>
+      <div id="data-model-view" class="data-model-view" tabindex="0">
+        <img id="data-model-image" alt="ER-Diagramm des Datenmodells" data-i18n-alt="ER-Diagramm des Datenmodells">
+      </div>
+      <pre id="data-model-yaml" class="data-model-view" tabindex="0"></pre>
     </div>
   </dialog>
 

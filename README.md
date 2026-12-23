@@ -58,6 +58,7 @@ Konfiguration über Umgebungsvariablen: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR
 - **Projekte aus hornet verknüpfen:** Im Abschnitt „Projekte“ sucht man das Projekt in [hornet-ARC](https://github.com/LilianDK/hornet-ARC) und verknüpft es. Titel, Auftraggeber, Zeitraum und Beschreibung kommen aus hornet, auszufüllen ist nur die Eigenleistung nach STAR (Situation, Aufgabe, Vorgehen, Ergebnis). Siehe „Projekte aus hornet“.
 - **Korrekturvorschläge beim Tippen:** Nach einer kurzen Tipp-Pause prüft das Sprachmodell die geänderte Zeile auf Tippfehler und Grammatik, auf Deutsch oder Englisch je nach Fassung. Vorschläge stehen unter dem Feld und lassen sich übernehmen (Strg+Z geht) oder verwerfen, von selbst wird nichts geändert. Geprüft werden mehrzeilige Felder und Felder mit `proof: true` in `schema.js`, also keine Namen, Firmen oder Orte. Bei Staatsangehörigkeit und Muttersprache gilt das auch für schon mit Enter bestätigte Einträge (dort ohne Strg+Z). Abschaltbar über das Häkchen über dem Formular (gilt je Browser).
 - **Drucken / PDF** über den Browser-Druckdialog (nur der Lebenslauf wird gedruckt).
+- **Datenmodell ansehen:** „Datenmodell“ in der Kopfzeile zeigt das ER-Diagramm mit Krähenfuß-Notation (ein Klick darauf vergrößert) und die YAML-Datei dazu, auch zum Herunterladen. Die YAML-Datei ist ein JSON Schema, gegen das sich Daten prüfen lassen, z. B. vor einem Initial Load. Nach Änderungen an `frontend/public/datenmodell.yaml` das Diagramm mit `python docs/er-diagramm.py` neu erzeugen.
 - **Release Notes:** Das Info-Symbol neben der Versionsnummer öffnet die Neuerungen je Version. Gepflegt werden sie auf Deutsch und Englisch in `frontend/public/release-notes.js`; der oberste Eintrag bestimmt auch die Versionsnummer in der Kopfzeile.
 - Speichern mit **Strg+S**; Warnung bei ungespeicherten Änderungen.
 
@@ -318,6 +319,8 @@ frontend/                    Oberfläche (statisch, ohne Build-Schritt) + nginx
   public/translate.js        Ganzes Profil übersetzen: Knopf, Texte sammeln, Vorschlag einsetzen
   public/hornet.js           Projekte aus hornet suchen und verknüpfen
   public/versions.js         Profilversionen wechseln, anlegen, bearbeiten, löschen
+  public/datenmodell.yaml    Datenmodell: Sammlungen, Dokumente, Felder (JSON Schema als YAML)
+  public/data-model.js       Datenmodell ansehen: ER-Diagramm und YAML
   public/firefly.js          Glühwürmchen, das der Maus folgt
   public/img/favicon.svg     Glühwürmchen als Favicon
   public/dom.js              Helfer zum Bauen von DOM-Elementen
@@ -327,7 +330,7 @@ frontend/                    Oberfläche (statisch, ohne Build-Schritt) + nginx
   public/en.js               Englische Beschriftungen für Formular und Lebenslauf
   public/tokens.css          Design-Tokens: Farben, Schriften, Textgrößen, Abstände (hier das Aussehen ändern)
   public/styles.css          Aufbau der Bausteine, liest alle Werte aus tokens.css
-docs/datenmodell.yaml        Datenmodell: Sammlungen, Dokumente, Felder (JSON Schema als YAML)
+docs/er-diagramm.py          Zeichnet aus datenmodell.yaml das ER-Diagramm für die Oberfläche
 sbom/                        Software-Stückliste (SBOM) und das Skript dazu
 services/profile-service/    Python-Microservice (FastAPI + PyMongo Async)
   app/main.py                Aufbau der Anwendung
@@ -348,7 +351,7 @@ services/profile-service/    Python-Microservice (FastAPI + PyMongo Async)
 services/text-extractor/     Python-Microservice: Text aus PDF/.docx (POST /extract)
 ```
 
-Neue Felder ergänzt man in `frontend/public/schema.js` (Formular), in `docs/datenmodell.yaml` (Beschreibung des Datenmodells) und bei Bedarf in `frontend/public/preview.js` (Darstellung). Der Service speichert das Profil-Dokument so, wie es kommt, und muss dafür nicht angepasst werden.
+Neue Felder ergänzt man in `frontend/public/schema.js` (Formular), in `frontend/public/datenmodell.yaml` (Beschreibung des Datenmodells, danach `python docs/er-diagramm.py`) und bei Bedarf in `frontend/public/preview.js` (Darstellung). Der Service speichert das Profil-Dokument so, wie es kommt, und muss dafür nicht angepasst werden.
 
 ## SBOM
 

@@ -9,11 +9,16 @@
 #   required      Pflichtangaben; alles andere darf fehlen. Das Formular speichert leere Felder nicht.
 #   bsonType      Typ in MongoDB, wo er vom JSON-Typ abweicht
 #
-# Beschreibend, nicht erzwungen: Der Service prüft beim Speichern nur, dass die Feldnamen erlaubt sind
-# und in mindestens einer Sprachfassung ein Vor- oder Nachname steht. Die Felder des Lebenslaufs legt
-# frontend/public/schema.js fest. Neue Felder bitte dort und hier ergänzen.
-# Ältere Dokumente können bis zum nächsten Speichern noch entfallene Felder enthalten (siehe
-# normalize() in frontend/public/profile.js).
+# Daten dagegen prüfen: mit jedem JSON-Schema-Werkzeug. Einen einzelnen Lebenslauf (de oder en) prüft
+# man gegen #/$defs/Lebenslauf, ein ganzes Dokument gegen #/$defs/Profil. Unbekannte Feldnamen gelten
+# als Fehler, so fallen Tippfehler auf. bsonType werten nur MongoDB-Werkzeuge aus.
+#
+# Der Service selbst prüft beim Speichern nur, dass die Feldnamen erlaubt sind und in mindestens einer
+# Sprachfassung ein Vor- oder Nachname steht. Ältere Dokumente können bis zum nächsten Speichern noch
+# entfallene Felder enthalten (siehe normalize() in profile.js).
+#
+# Die Felder des Lebenslaufs legt schema.js fest. Neue Felder bitte dort und hier ergänzen und danach
+# das ER-Diagramm mit python docs/er-diagramm.py neu zeichnen.
 
 $schema: https://json-schema.org/draft/2020-12/schema
 title: Datenmodell firefly-ARC
@@ -60,7 +65,11 @@ $defs:
   Profil:
     title: Profil (Sammlung profiles)
     type: object
+    additionalProperties: false
     required: [ownerId, de, en, createdAt, updatedAt]
+    anyOf:   # Vor- oder Nachname in mindestens einer Sprachfassung
+      - properties: { de: { $ref: "#/$defs/MitNamen" } }
+      - properties: { en: { $ref: "#/$defs/MitNamen" } }
     properties:
       _id: { $ref: "#/$defs/ObjectId" }
       ownerId: { $ref: "#/$defs/Kennung" }
@@ -80,7 +89,11 @@ $defs:
   Profilversion:
     title: Weitere Version (Sammlung profile_versions)
     type: object
+    additionalProperties: false
     required: [ownerId, name, nameKey, difference, de, en, createdAt, updatedAt]
+    anyOf:   # Vor- oder Nachname in mindestens einer Sprachfassung
+      - properties: { de: { $ref: "#/$defs/MitNamen" } }
+      - properties: { en: { $ref: "#/$defs/MitNamen" } }
     properties:
       _id: { $ref: "#/$defs/ObjectId" }
       ownerId: { $ref: "#/$defs/Kennung" }
@@ -108,6 +121,7 @@ $defs:
     title: Eine Sprachfassung des Lebenslaufs
     description: Abschnitte nach Europass. Die Reihenfolge in Listen ist die Reihenfolge im Lebenslauf.
     type: object
+    additionalProperties: false
     properties:
       personal: { $ref: "#/$defs/PersoenlicheInformationen" }
       work: { title: Berufserfahrung, type: array, items: { $ref: "#/$defs/Taetigkeit" } }
@@ -116,6 +130,7 @@ $defs:
       digitalSkills:
         title: Digitale Kompetenzen
         type: object
+        additionalProperties: false
         properties:
           text: { title: Kompetenzen, $ref: "#/$defs/Mehrzeilig" }
       projects: { title: Projekte, type: array, items: { $ref: "#/$defs/Projekt" } }
@@ -126,6 +141,7 @@ $defs:
       misc:
         title: Sonstiges
         type: object
+        additionalProperties: false
         properties:
           text: { title: Interessen und weitere Angaben, $ref: "#/$defs/Mehrzeilig" }
 
@@ -135,6 +151,7 @@ $defs:
       Foto, Titel, Vor- und Nachname gelten für beide Sprachen und stehen gleichlautend in de und en.
       Vor- oder Nachname muss in mindestens einer Fassung angegeben sein.
     type: object
+    additionalProperties: false
     properties:
       photo:
         title: Foto
@@ -155,6 +172,7 @@ $defs:
   Taetigkeit:
     title: Tätigkeit
     type: object
+    additionalProperties: false
     properties:
       position: { title: Beruf oder Funktion, type: string }
       employer: { title: Arbeitgeber, type: string }
@@ -168,6 +186,7 @@ $defs:
   Abschluss:
     title: Abschluss
     type: object
+    additionalProperties: false
     properties:
       qualification: { title: Bezeichnung der erworbenen Qualifikation, type: string }
       organisation: { title: Bildungs- oder Ausbildungseinrichtung, type: string }
@@ -183,6 +202,7 @@ $defs:
   Sprachkenntnisse:
     title: Sprachkenntnisse
     type: object
+    additionalProperties: false
     properties:
       motherTongues: { title: Muttersprache(n), type: array, items: { type: string } }
       other: { title: Weitere Sprachen, type: array, items: { $ref: "#/$defs/Fremdsprache" } }
@@ -190,6 +210,7 @@ $defs:
   Fremdsprache:
     title: Sprache
     type: object
+    additionalProperties: false
     properties:
       language: { title: Sprache, type: string }
       listening: { title: Hören, $ref: "#/$defs/Sprachniveau" }
@@ -205,6 +226,7 @@ $defs:
       Von Hand angelegt oder mit hornet verknüpft. Nur verknüpfte Projekte haben hornet, star und cvTitle;
       Titel und Zeitraum kommen dann aus hornet, und role, link und description sind nicht eingebbar.
     type: object
+    additionalProperties: false
     dependentRequired:
       star: [hornet]
       cvTitle: [hornet]
@@ -229,6 +251,7 @@ $defs:
     title: Verknüpfung mit hornet
     description: Kopie der Angaben aus hornet-ARC. Unbekannte Angaben sind leere Strings.
     type: object
+    additionalProperties: false
     required: [id]
     properties:
       id: { type: string, minLength: 1, description: Kennung der Projektreferenz in hornet }
@@ -246,6 +269,7 @@ $defs:
   Eigenleistung:
     title: Eigenleistung nach STAR
     type: object
+    additionalProperties: false
     properties:
       situation: { title: Situation, $ref: "#/$defs/Mehrzeilig" }
       task: { title: Aufgabe (Task), $ref: "#/$defs/Mehrzeilig" }
@@ -255,6 +279,7 @@ $defs:
   Zertifikat:
     title: Zertifikat
     type: object
+    additionalProperties: false
     properties:
       title: { title: Bezeichnung, type: string }
       organisation: { title: Ausstellende Stelle, type: string }
@@ -266,6 +291,7 @@ $defs:
   Veroeffentlichung:
     title: Veröffentlichung
     type: object
+    additionalProperties: false
     properties:
       title: { title: Titel, type: string }
       type:
@@ -281,6 +307,7 @@ $defs:
   Veranstaltung:
     title: Veranstaltung
     type: object
+    additionalProperties: false
     properties:
       title: { title: Veranstaltung, type: string }
       role:
@@ -295,6 +322,7 @@ $defs:
   Mitgliedschaft:
     title: Mitgliedschaft
     type: object
+    additionalProperties: false
     properties:
       organisation: { title: Organisation / Netzwerk, type: string }
       role: { title: Funktion, type: string }
@@ -302,6 +330,15 @@ $defs:
       to: { title: Bis, $ref: "#/$defs/Monat" }
       current: { title: Aktuell, $ref: "#/$defs/Laufend" }
       description: { title: Beschreibung, $ref: "#/$defs/Mehrzeilig" }
+
+  MitNamen:
+    description: Lebenslauf, in dem ein Vor- oder Nachname steht. Dient nur der Prüfung.
+    required: [personal]
+    properties:
+      personal:
+        anyOf:
+          - { required: [firstName], properties: { firstName: { pattern: "\\S" } } }
+          - { required: [lastName], properties: { lastName: { pattern: "\\S" } } }
 
   # ================================================================ Einfache Typen
 

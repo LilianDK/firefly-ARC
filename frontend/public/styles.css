@@ -26,11 +26,13 @@ html, body { margin: 0; height: 100%; background: var(--bg); }
 button, input, select, textarea { font: inherit; color: inherit; }
 
 /* ---------- 2. Buttons ---------- */
-button {
+button, a.button {
   border: var(--border-width) solid var(--line); background: var(--surface); border-radius: var(--radius-button);
   padding: var(--button-padding); cursor: pointer;
 }
-button:hover:not(:disabled) { background: var(--accent-soft); }
+a.button { color: inherit; text-decoration: none; }
+a.button[hidden] { display: none; }
+button:hover:not(:disabled), a.button:hover { background: var(--accent-soft); }
 button:disabled { opacity: .45; cursor: default; }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: var(--weight-bold); }
 button.primary:hover:not(:disabled) { background: var(--accent-dark); }
@@ -155,6 +157,18 @@ body.importing .editor { opacity: .55; pointer-events: none; }
 .admin-table th { font-size: var(--text-label); color: var(--muted); font-weight: var(--weight-bold); }
 .admin-table td:last-child { white-space: nowrap; }
 .admin-versions { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: var(--radius-pill); background: var(--accent-soft); font-size: var(--text-tiny); white-space: nowrap; }
+
+/* Datenmodell: ER-Diagramm (ganz oder in Originalgröße zum Verschieben) und YAML-Datei (data-model.js) */
+.data-model { width: min(1400px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: var(--border-width) solid var(--line); border-radius: var(--radius-card); background: var(--panel); color: var(--ink); overflow: hidden; }
+.data-model::backdrop { background: #04102899; }
+.data-model-content { display: flex; flex-direction: column; max-height: calc(100dvh - 34px); padding: 20px 24px 24px; }
+.data-model-content header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+.data-model-content h2 { margin: 0 auto 0 0; font-size: calc(20px * var(--ui-text-scale)); }
+.data-model-tab[aria-pressed=true], .data-model-tab[aria-pressed=true]:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.data-model-view { overflow: auto; min-height: 0; border: var(--border-width) solid var(--line); border-radius: var(--radius-small); }
+.data-model-view img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+.data-model-view.large img { width: auto; max-width: none; cursor: zoom-out; }
+#data-model-yaml { margin: 0; padding: 16px; background: var(--surface-2); font-family: var(--font-mono); font-size: var(--text-small); line-height: var(--leading-intro); }
 
 /* Release Notes (Inhalt in release-notes.js) */
 .release-notes { width: min(560px, calc(100vw - 32px)); max-height: 80vh; padding: 0; border: var(--border-width) solid var(--line); border-radius: var(--radius-card); background: var(--panel); color: var(--ink); }
@@ -354,6 +368,15 @@ details.item[open] > summary { border-bottom: var(--border-width) solid var(--li
 .cv-legend { font-size: var(--cv-text-legend); color: var(--cv-ink-6); }
 
 /* ---------- 9. Schmale Bildschirme ---------- */
+/* Unter 1320px: Kopfzeile enger, unter 1120px zweizeilig, damit alle Knöpfe Platz haben */
+@media (max-width: 1320px) {
+  .toolbar { gap: 5px; }
+  .topbar button:not(.info-button) { padding-inline: 8px; font-size: var(--text-small); white-space: nowrap; }
+}
+@media (max-width: 1120px) {
+  :root { --topbar-height: 92px; }
+  .topbar { flex-wrap: wrap; align-content: center; row-gap: 6px; }
+}
 /* Unter 1000px: Formular und Vorschau als Reiter statt nebeneinander */
 @media (max-width: 1000px) {
   .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "tabs" "main"; }
@@ -379,7 +402,8 @@ details.item[open] > summary { border-bottom: var(--border-width) solid var(--li
   .cv { padding: var(--mobile-cv-padding); min-height: 0; }
   .cv-entry { grid-template-columns: 1fr; gap: 2px; }
   .cv-header { flex-direction: column; }
-  .admin-content { padding: 16px; }
+  .admin-content, .data-model-content { padding: 16px; }
+  .data-model-content h2 { flex-basis: 100%; }
   .admin-table :is(th, td):is(:nth-child(2), :nth-child(3)) { display: none; } /* nur Name und Datum */
 }
 
@@ -409,7 +433,7 @@ details.item[open] > summary { border-bottom: var(--border-width) solid var(--li
 @media print {
   @page { size: A4; margin: 14mm 14mm 16mm; } /* Seitenränder beim Drucken */
   body { background: #fff; }
-  .topbar, .editor, .pane-tabs, .admin, .firefly, .release-notes { display: none !important; }
+  .topbar, .editor, .pane-tabs, .admin, .firefly, .release-notes, .data-model { display: none !important; }
   .layout { display: block; height: auto; }
   .preview-pane { display: block !important; background: none; border: 0; overflow: visible; }
   .preview-scroll { padding: 0; display: block; }
