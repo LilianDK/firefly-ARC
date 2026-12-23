@@ -1,0 +1,342 @@
+# Datenmodell von firefly-ARC: was der Profil-Service in MongoDB speichert.
+#
+# Aufbau: JSON Schema (Draft 2020-12), als YAML geschrieben.
+#   x-datenbank   Sammlungen, Indizes und Beziehungen
+#   $defs         Dokumente (Profil, Profilversion), Lebenslauf und seine Bausteine
+#
+# Lesehilfe
+#   title         Beschriftung im Formular
+#   required      Pflichtangaben; alles andere darf fehlen. Das Formular speichert leere Felder nicht.
+#   bsonType      Typ in MongoDB, wo er vom JSON-Typ abweicht
+#
+# Beschreibend, nicht erzwungen: Der Service prüft beim Speichern nur, dass die Feldnamen erlaubt sind
+# und in mindestens einer Sprachfassung ein Vor- oder Nachname steht. Die Felder des Lebenslaufs legt
+# frontend/public/schema.js fest. Neue Felder bitte dort und hier ergänzen.
+# Ältere Dokumente können bis zum nächsten Speichern noch entfallene Felder enthalten (siehe
+# normalize() in frontend/public/profile.js).
+
+$schema: https://json-schema.org/draft/2020-12/schema
+title: Datenmodell firefly-ARC
+description: Ein Dokument aus einer der beiden Sammlungen.
+anyOf:
+  - $ref: "#/$defs/Profil"
+  - $ref: "#/$defs/Profilversion"
+
+x-datenbank:
+  system: MongoDB Community 4.4
+  name: firefly_arc            # Umgebungsvariable MONGODB_DB
+  sammlungen:
+    profiles:
+      beschreibung: Standardversion des Profils, höchstens ein Dokument je Person.
+      dokument: "#/$defs/Profil"
+      indizes:
+        - felder: { ownerId: 1 }
+          eindeutig: true
+          nurWenn: ownerId ist ein String
+    profile_versions:
+      beschreibung: >-
+        Weitere benannte Versionen, z. B. je Angebot oder Zielgruppe. Jede ist eine eigenständige Kopie.
+        Höchstens 49 je Person, mit der Standardversion also 50.
+      dokument: "#/$defs/Profilversion"
+      indizes:
+        - felder: { ownerId: 1, nameKey: 1 }
+          eindeutig: true
+  beziehungen:
+    - von: profile_versions.ownerId
+      nach: profiles.ownerId
+      art: n:1
+      hinweis: >-
+        Gleiche Kennung, von der Datenbank nicht erzwungen. Versionen kann es auch geben,
+        wenn noch keine Standardversion gespeichert ist.
+    - von: projects[].hornet.id
+      nach: Projektreferenz in hornet-ARC
+      art: n:1
+      hinweis: Externes System. Im Profil liegt eine Kopie der Angaben, die beim Laden aufgefrischt wird.
+
+$defs:
+
+  # ================================================================ Dokumente
+
+  Profil:
+    title: Profil (Sammlung profiles)
+    type: object
+    required: [ownerId, de, en, createdAt, updatedAt]
+    properties:
+      _id: { $ref: "#/$defs/ObjectId" }
+      ownerId: { $ref: "#/$defs/Kennung" }
+      versionName:
+        type: string
+        maxLength: 80
+        description: Name der Standardversion. Fehlt, solange sie nicht umbenannt wurde, dann gilt „Standard“.
+      difference:
+        type: string
+        maxLength: 300
+        description: Was macht diese Version anders? Bei der Standardversion freiwillig.
+      de: { $ref: "#/$defs/Lebenslauf", description: Deutsche Fassung }
+      en: { $ref: "#/$defs/Lebenslauf", description: Englische Fassung }
+      createdAt: { $ref: "#/$defs/Zeitpunkt" }
+      updatedAt: { $ref: "#/$defs/Zeitpunkt" }
+
+  Profilversion:
+    title: Weitere Version (Sammlung profile_versions)
+    type: object
+    required: [ownerId, name, nameKey, difference, de, en, createdAt, updatedAt]
+    properties:
+      _id: { $ref: "#/$defs/ObjectId" }
+      ownerId: { $ref: "#/$defs/Kennung" }
+      name:
+        type: string
+        minLength: 1
+        maxLength: 80
+        description: Je Person eindeutig, ohne Unterschied zwischen Groß- und Kleinschreibung.
+      nameKey:
+        type: string
+        description: Name in Kleinschreibung (casefold), für Eindeutigkeit und Sortierung. Nur intern.
+      difference:
+        type: string
+        minLength: 1
+        maxLength: 300
+        description: Was macht diese Version anders? Pflichtangabe.
+      de: { $ref: "#/$defs/Lebenslauf", description: Deutsche Fassung }
+      en: { $ref: "#/$defs/Lebenslauf", description: Englische Fassung }
+      createdAt: { $ref: "#/$defs/Zeitpunkt" }
+      updatedAt: { $ref: "#/$defs/Zeitpunkt" }
+
+  # ================================================================ Lebenslauf
+
+  Lebenslauf:
+    title: Eine Sprachfassung des Lebenslaufs
+    description: Abschnitte nach Europass. Die Reihenfolge in Listen ist die Reihenfolge im Lebenslauf.
+    type: object
+    properties:
+      personal: { $ref: "#/$defs/PersoenlicheInformationen" }
+      work: { title: Berufserfahrung, type: array, items: { $ref: "#/$defs/Taetigkeit" } }
+      education: { title: Schul- und Berufsbildung, type: array, items: { $ref: "#/$defs/Abschluss" } }
+      languages: { $ref: "#/$defs/Sprachkenntnisse" }
+      digitalSkills:
+        title: Digitale Kompetenzen
+        type: object
+        properties:
+          text: { title: Kompetenzen, $ref: "#/$defs/Mehrzeilig" }
+      projects: { title: Projekte, type: array, items: { $ref: "#/$defs/Projekt" } }
+      certificates: { title: Zertifikate und Weiterbildungen, type: array, items: { $ref: "#/$defs/Zertifikat" } }
+      publications: { title: Veröffentlichungen, type: array, items: { $ref: "#/$defs/Veroeffentlichung" } }
+      conferences: { title: Konferenzen und Seminare, type: array, items: { $ref: "#/$defs/Veranstaltung" } }
+      memberships: { title: Mitgliedschaften und Netzwerke, type: array, items: { $ref: "#/$defs/Mitgliedschaft" } }
+      misc:
+        title: Sonstiges
+        type: object
+        properties:
+          text: { title: Interessen und weitere Angaben, $ref: "#/$defs/Mehrzeilig" }
+
+  PersoenlicheInformationen:
+    title: Persönliche Informationen
+    description: >-
+      Foto, Titel, Vor- und Nachname gelten für beide Sprachen und stehen gleichlautend in de und en.
+      Vor- oder Nachname muss in mindestens einer Fassung angegeben sein.
+    type: object
+    properties:
+      photo:
+        title: Foto
+        type: string
+        pattern: "^data:image/"
+        description: JPEG als Data-URL, vom Browser auf höchstens 400 × 400 Pixel verkleinert.
+      title:
+        title: Akademischer Titel
+        type: string
+        description: Freitext mit Vorschlagsliste.
+        examples: [Dr., Prof. Dr., Dipl.-Ing.]
+      jobTitle: { title: Position / Berufsbezeichnung, type: string }
+      firstName: { title: Vorname(n), type: string }
+      lastName: { title: Nachname(n), type: string }
+      nationality: { title: Staatsangehörigkeit(en), type: array, items: { type: string } }
+      about: { title: Über mich, $ref: "#/$defs/Mehrzeilig" }
+
+  Taetigkeit:
+    title: Tätigkeit
+    type: object
+    properties:
+      position: { title: Beruf oder Funktion, type: string }
+      employer: { title: Arbeitgeber, type: string }
+      city: { title: Ort, type: string }
+      country: { title: Land, type: string }
+      from: { title: Von, $ref: "#/$defs/Monat" }
+      to: { title: Bis, $ref: "#/$defs/Monat" }
+      current: { title: Aktuell, $ref: "#/$defs/Laufend" }
+      description: { title: Wichtigste Tätigkeiten und Zuständigkeiten, $ref: "#/$defs/Mehrzeilig" }
+
+  Abschluss:
+    title: Abschluss
+    type: object
+    properties:
+      qualification: { title: Bezeichnung der erworbenen Qualifikation, type: string }
+      organisation: { title: Bildungs- oder Ausbildungseinrichtung, type: string }
+      city: { title: Ort, type: string }
+      country: { title: Land, type: string }
+      from: { title: Von, $ref: "#/$defs/Monat" }
+      to: { title: Bis, $ref: "#/$defs/Monat" }
+      current: { title: Aktuell, $ref: "#/$defs/Laufend" }
+      fieldOfStudy: { title: Studienfach / Fachrichtung, type: string }
+      thesis: { title: Titel der Abschlussarbeit, type: string }
+      description: { title: Hauptfächer / erworbene Kompetenzen, $ref: "#/$defs/Mehrzeilig" }
+
+  Sprachkenntnisse:
+    title: Sprachkenntnisse
+    type: object
+    properties:
+      motherTongues: { title: Muttersprache(n), type: array, items: { type: string } }
+      other: { title: Weitere Sprachen, type: array, items: { $ref: "#/$defs/Fremdsprache" } }
+
+  Fremdsprache:
+    title: Sprache
+    type: object
+    properties:
+      language: { title: Sprache, type: string }
+      listening: { title: Hören, $ref: "#/$defs/Sprachniveau" }
+      reading: { title: Lesen, $ref: "#/$defs/Sprachniveau" }
+      spokenProduction: { title: Zusammenhängendes Sprechen, $ref: "#/$defs/Sprachniveau" }
+      spokenInteraction: { title: An Gesprächen teilnehmen, $ref: "#/$defs/Sprachniveau" }
+      writing: { title: Schreiben, $ref: "#/$defs/Sprachniveau" }
+      certificate: { title: Zertifikat / Diplom, type: string }
+
+  Projekt:
+    title: Projekt
+    description: >-
+      Von Hand angelegt oder mit hornet verknüpft. Nur verknüpfte Projekte haben hornet, star und cvTitle;
+      Titel und Zeitraum kommen dann aus hornet, und role, link und description sind nicht eingebbar.
+    type: object
+    dependentRequired:
+      star: [hornet]
+      cvTitle: [hornet]
+    properties:
+      title: { title: Projekttitel, type: string }
+      role: { title: Rolle, type: string }
+      link: { title: Link, $ref: "#/$defs/Link" }
+      from: { title: Von, $ref: "#/$defs/Monat" }
+      to: { title: Bis, $ref: "#/$defs/Monat" }
+      current: { title: Aktuell, $ref: "#/$defs/Laufend" }
+      description: { title: Beschreibung, $ref: "#/$defs/Mehrzeilig" }
+      hornet: { $ref: "#/$defs/HornetVerknuepfung" }
+      star: { $ref: "#/$defs/Eigenleistung" }
+      cvTitle:
+        title: Titel im Lebenslauf
+        type: string
+        description: >-
+          Ersetzt den Titel aus hornet im Lebenslauf. Eingebbar in der englischen Fassung
+          und bei vertraulichen Projekten.
+
+  HornetVerknuepfung:
+    title: Verknüpfung mit hornet
+    description: Kopie der Angaben aus hornet-ARC. Unbekannte Angaben sind leere Strings.
+    type: object
+    required: [id]
+    properties:
+      id: { type: string, minLength: 1, description: Kennung der Projektreferenz in hornet }
+      refnr: { type: string, description: Lesbare Nummer, examples: [hornet-arc-0001] }
+      classification:
+        type: string
+        description: Einstufung in hornet.
+        examples: [Öffentlich, Intern, Vertraulich, Streng vertraulich]
+      confidential:
+        type: boolean
+        description: true bei jeder Einstufung außer „Öffentlich“ und „Intern“, auch wenn sie fehlt.
+      customer: { type: string, description: Auftraggeber. Leer bei vertraulichen Projekten. }
+      summary: { type: string, description: Projektbeschreibung. Leer bei vertraulichen Projekten. }
+
+  Eigenleistung:
+    title: Eigenleistung nach STAR
+    type: object
+    properties:
+      situation: { title: Situation, $ref: "#/$defs/Mehrzeilig" }
+      task: { title: Aufgabe (Task), $ref: "#/$defs/Mehrzeilig" }
+      action: { title: Vorgehen (Action), $ref: "#/$defs/Mehrzeilig" }
+      result: { title: Ergebnis (Result), $ref: "#/$defs/Mehrzeilig" }
+
+  Zertifikat:
+    title: Zertifikat
+    type: object
+    properties:
+      title: { title: Bezeichnung, type: string }
+      organisation: { title: Ausstellende Stelle, type: string }
+      date: { title: Datum, $ref: "#/$defs/Monat" }
+      validUntil: { title: Gültig bis, $ref: "#/$defs/Monat" }
+      link: { title: Link / Nachweis, $ref: "#/$defs/Link" }
+      description: { title: Beschreibung, $ref: "#/$defs/Mehrzeilig" }
+
+  Veroeffentlichung:
+    title: Veröffentlichung
+    type: object
+    properties:
+      title: { title: Titel, type: string }
+      type:
+        title: Art
+        description: In beiden Sprachfassungen der deutsche Wert.
+        enum: [Artikel, Buch, Buchkapitel, Konferenzbeitrag, Blogbeitrag, Sonstiges]
+      date: { title: Datum, $ref: "#/$defs/Monat" }
+      publisher: { title: Verlag / Medium, type: string }
+      link: { title: Link, $ref: "#/$defs/Link" }
+      authors: { title: Autor(en), type: string }
+      description: { title: Beschreibung, $ref: "#/$defs/Mehrzeilig" }
+
+  Veranstaltung:
+    title: Veranstaltung
+    type: object
+    properties:
+      title: { title: Veranstaltung, type: string }
+      role:
+        title: Rolle
+        description: In beiden Sprachfassungen der deutsche Wert.
+        enum: [Teilnahme, Vortrag, Workshop-Leitung, Organisation, Moderation]
+      date: { title: Datum, $ref: "#/$defs/Monat" }
+      city: { title: Ort, type: string }
+      country: { title: Land, type: string }
+      description: { title: Beschreibung / Thema, $ref: "#/$defs/Mehrzeilig" }
+
+  Mitgliedschaft:
+    title: Mitgliedschaft
+    type: object
+    properties:
+      organisation: { title: Organisation / Netzwerk, type: string }
+      role: { title: Funktion, type: string }
+      from: { title: Von, $ref: "#/$defs/Monat" }
+      to: { title: Bis, $ref: "#/$defs/Monat" }
+      current: { title: Aktuell, $ref: "#/$defs/Laufend" }
+      description: { title: Beschreibung, $ref: "#/$defs/Mehrzeilig" }
+
+  # ================================================================ Einfache Typen
+
+  ObjectId:
+    description: Von MongoDB vergeben. Bei weiteren Versionen als String die id in der API.
+    bsonType: objectId
+
+  Kennung:
+    type: string
+    minLength: 1
+    maxLength: 200
+    description: Kennung der Person aus der Anmeldung am App-Portal, ohne Portal aus Header oder DEFAULT_USER_ID.
+
+  Zeitpunkt:
+    description: UTC, auf Millisekunden genau. Die API gibt ihn als ISO-8601-String aus.
+    bsonType: date
+
+  Monat:
+    type: string
+    pattern: "^(\\d{4}-(0[1-9]|1[0-2]))?$"
+    description: JJJJ-MM. Bei Projekten aus hornet auch leer.
+    examples: ["2024-03"]
+
+  Laufend:
+    type: boolean
+    description: true = bis heute, ein vorhandenes Bis-Datum zählt dann nicht. Fehlt = nein.
+
+  Mehrzeilig:
+    type: string
+    description: Mehrzeiliger Text. Mehrere Zeilen werden im Lebenslauf zu Aufzählungspunkten.
+
+  Link:
+    type: string
+    description: Webadresse.
+
+  Sprachniveau:
+    description: Stufe nach dem Gemeinsamen Europäischen Referenzrahmen (GER).
+    enum: [A1, A2, B1, B2, C1, C2]

@@ -327,6 +327,7 @@ frontend/                    Oberfläche (statisch, ohne Build-Schritt) + nginx
   public/en.js               Englische Beschriftungen für Formular und Lebenslauf
   public/tokens.css          Design-Tokens: Farben, Schriften, Textgrößen, Abstände (hier das Aussehen ändern)
   public/styles.css          Aufbau der Bausteine, liest alle Werte aus tokens.css
+docs/datenmodell.yaml        Datenmodell: Sammlungen, Dokumente, Felder (JSON Schema als YAML)
 sbom/                        Software-Stückliste (SBOM) und das Skript dazu
 services/profile-service/    Python-Microservice (FastAPI + PyMongo Async)
   app/main.py                Aufbau der Anwendung
@@ -347,7 +348,7 @@ services/profile-service/    Python-Microservice (FastAPI + PyMongo Async)
 services/text-extractor/     Python-Microservice: Text aus PDF/.docx (POST /extract)
 ```
 
-Neue Felder ergänzt man in `frontend/public/schema.js` (Formular) und bei Bedarf in `frontend/public/preview.js` (Darstellung). Der Service speichert das Profil-Dokument so, wie es kommt, und muss dafür nicht angepasst werden.
+Neue Felder ergänzt man in `frontend/public/schema.js` (Formular), in `docs/datenmodell.yaml` (Beschreibung des Datenmodells) und bei Bedarf in `frontend/public/preview.js` (Darstellung). Der Service speichert das Profil-Dokument so, wie es kommt, und muss dafür nicht angepasst werden.
 
 ## SBOM
 
