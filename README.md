@@ -103,6 +103,7 @@ Der Profil-Service liest die Projektreferenzen über die REST-API von hornet-ARC
 | Docker Compose | `http://host.docker.internal:38471` (hornet läuft auf demselben Rechner) |
 | Ohne Docker | `http://localhost:38471` |
 | Helm-Chart (`hornet.url`) | `http://hornet-arc-hornet-arc.hornet-arc.svc` (hornet-Chart im Namespace `hornet-arc`) |
+| Cluster (`values-prod.yaml`) | `http://hornet-arc-hornet-arc.ldk-dev.svc` (hornet läuft dort im Namespace `ldk-dev`) |
 
 Unter Linux ist der hornet-Container aus firefly heraus nur erreichbar, wenn er nicht allein an 127.0.0.1 gebunden ist (in hornet `HORNET_BIND` setzen). Leerer Wert schaltet die Anbindung ab. Weitere Einstellungen: `HORNET_TIMEOUT`, `HORNET_VERIFY_TLS`.
 
