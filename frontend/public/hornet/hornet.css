@@ -1,0 +1,389 @@
+/* =====================================================================
+   hornet · Projektreferenzen
+   ---------------------------------------------------------------------
+   Farben, Schriften und Rundungen kommen aus ../tokens.css. Hier oben
+   stehen nur die Werte, die es ausschließlich in dieser Ansicht gibt.
+   Alle Regeln gelten nur innerhalb von .hornet.
+
+   Inhalt:
+     Grundlagen · Kopfbereich · Buttons · Suche und Filter · Tabelle
+     Steckbrief · Kennzeichen · Seitenpanels · Formular · Datenpflege
+     Meldungen · Handy/Tablet
+   ===================================================================== */
+
+.hornet {
+  /* Schriftgrößen, folgen --ui-text-scale aus tokens.css */
+  --fs-2xs:  calc(11px * var(--ui-text-scale));
+  --fs-xs:   calc(12px * var(--ui-text-scale));
+  --fs-sm:   calc(13px * var(--ui-text-scale));
+  --fs-md:   calc(14px * var(--ui-text-scale));
+  --fs-base: calc(15px * var(--ui-text-scale));
+  --fs-lg:   calc(18px * var(--ui-text-scale));
+  --fs-xl:   calc(20px * var(--ui-text-scale));
+  --fs-2xl:  calc(24px * var(--ui-text-scale));
+  --text-button:        var(--fs-md);
+  --text-button-small:  var(--fs-sm);
+  --text-table:         calc(13.5px * var(--ui-text-scale));
+  --text-table-head:    var(--fs-xs);
+  --text-table-topics:  calc(11.5px * var(--ui-text-scale)); /* Themen unter dem Titel in der Tabelle */
+  --text-detail-title:  var(--fs-2xl);
+  --text-panel-title:   var(--fs-xl);
+  --text-group-title:   var(--fs-2xs);
+  --text-label-chip:    var(--fs-2xs);                       /* Themen- und Sektor-Labels */
+  --text-chip:          var(--fs-sm);                        /* Filter-Auswahlfelder */
+
+  /* Abstände */
+  --page-pad: 28px clamp(16px, 2.5vw, 40px) 48px;
+  --page-gap: 18px;
+  --button-pad: 8px 14px;
+  --button-pad-small: 4px 10px;
+  --control-height: 40px;
+  --chip-height: 32px;
+  --radius-chip: 16px;
+  --input-pad: 9px 11px;
+  --table-cell-pad: 8px 10px;
+  --table-head-pad: 10px 10px;
+  --detail-pad: 24px clamp(16px, 3vw, 32px);
+  --detail-gap: 20px;
+  --panel-pad-x: 20px;
+  --panel-head-pad-y: 14px;
+  --panel-foot-pad-y: 12px;
+  --panel-body-pad-top: 18px;
+  --panel-body-pad-bottom: 24px;
+  --panel-gap: 16px;
+  --group-pad: 12px 16px 16px;
+  --group-gap: 14px;
+  --field-gap: 5px;
+
+  /* Breiten */
+  --panel-width: 75vw;                         /* Formular */
+  --panel-width-small: min(640px, 100%);       /* Datenpflege */
+  --detail-min-width: 380px;
+  --list-share: 1.4fr;                         /* Tabelle : Steckbrief = 1.4 : 1 */
+  --text-max-width: 72ch;
+  --field-width-quelle: 200px;
+  --field-width-klasse: 220px;
+  --field-width-kritis: 280px;
+  --field-width-datum: 170px;
+  --field-width-pt: 150px;
+  --field-width-eur: 190px;
+
+  /* Effekte */
+  --meadow-opacity: .07;                       /* Hintergrundbild Blumenwiese */
+  --meadow-opacity-panel: .06;
+  --panel-shadow: -12px 0 40px rgba(4,18,43,.25);
+  --scrim: rgba(4, 18, 43, .55);
+  --anim-panel: .18s;
+  --danger-soft: #fde8e6;
+}
+:root[data-theme=dark] .hornet { --meadow-opacity: .1; --danger-soft: #3a1c26; }
+
+/* ---------- Grundlagen ---------- */
+.hornet {
+  position: relative; height: calc(100vh - var(--topbar-height)); overflow: auto;
+  font-size: var(--fs-base); line-height: 1.5;
+}
+.hornet[hidden], .hornet [hidden] { display: none !important; }
+/* Dezenter Hintergrund: Blumenwiese mit Roboter-Hornissen (als Maske, die Farbe folgt dem Schema) */
+.hornet::before, .hornet .panel::before {
+  content: ""; inset: 0; pointer-events: none; background: var(--accent);
+  -webkit-mask: url("../img/hornet-meadow.svg") center bottom / cover no-repeat;
+  mask: url("../img/hornet-meadow.svg") center bottom / cover no-repeat;
+}
+.hornet::before { position: fixed; opacity: var(--meadow-opacity); }
+.hornet .wrap { position: relative; padding: var(--page-pad); display: grid; gap: var(--page-gap); }
+.hornet .page-intro { margin: 0; }
+.hornet h2, .hornet h3 { text-wrap: balance; margin: 0; }
+.hornet :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Kopfbereich: Titel und Beschreibung ---------- */
+.hornet h1 { font-size: var(--text-page-title); font-weight: var(--weight-heavy); letter-spacing: -.01em }
+
+/* ---------- Buttons ---------- */
+.hornet .btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: var(--button-pad); border: 1px solid var(--line); border-radius: var(--radius-card);
+  background: var(--surface); cursor: pointer; font-weight: 500; font-size: var(--text-button);
+}
+.hornet .btn:hover { border-color: var(--muted) }
+.hornet a.btn { text-decoration: none; color: inherit }
+.hornet .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600 }
+.hornet .btn.primary:hover { filter: brightness(1.05) }
+.hornet .btn.danger { color: var(--danger); border-color: var(--danger) }
+.hornet .btn.danger.solid { background: var(--danger); color: var(--surface) }
+.hornet .btn.ghost { border-color: transparent; background: transparent }
+.hornet .btn:disabled { opacity: .5; cursor: not-allowed }
+.hornet .actions { display: flex; flex-wrap: wrap; gap: 8px }
+
+/* ---------- Suche und Filter ---------- */
+.hornet .ref-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch }
+.hornet .ref-toolbar > .btn, .hornet .search input { height: var(--control-height) }
+.hornet .ref-toolbar > .btn { white-space: nowrap }
+.hornet .search { flex: 1 1 260px; min-width: 200px; position: relative }
+.hornet .search input { width: 100%; padding: 9px 12px 9px 34px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface) }
+.hornet .search svg { position: absolute; z-index: 1; left: 11px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; stroke: var(--muted); fill: none }
+.hornet .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: -4px }
+.hornet .chip {
+  height: var(--chip-height); max-width: 260px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: var(--radius-chip);
+  font-size: var(--text-chip); color: var(--ink); cursor: pointer;
+  background: var(--panel);
+}
+.hornet .chip.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 600 }
+.hornet .chipreset { height: var(--chip-height); font-size: var(--text-chip); color: var(--accent) }
+
+/* ---------- Hauptbereich: Tabelle links, Steckbrief rechts ---------- */
+.hornet .main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--page-gap); row-gap: 8px; align-items: start }
+.hornet .main.split { grid-template-columns: minmax(0, var(--list-share)) minmax(var(--detail-min-width), 1fr) }
+.hornet .main:not(.split) > .detail { display: none }
+.hornet .listcol { display: contents }
+.hornet .listbar { grid-column: 1; grid-row: 1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; min-height: 36px }
+.hornet .ref-list { grid-column: 1; grid-row: 2; min-width: 0 }
+.hornet .pager { grid-column: 1; grid-row: 3 }
+.hornet .main.split > .detail { grid-column: 2; grid-row: 2 / span 2 }
+
+.hornet .listbar .count { font-size: var(--fs-md); color: var(--muted); font-variant-numeric: tabular-nums }
+.hornet .listbar .count b { color: var(--ink) }
+.hornet .listbar-r { display: flex; gap: 6px; align-items: center }
+
+/* ---------- Referenztabelle ---------- */
+.hornet .ref-list { display: block; overflow-x: auto; overflow-y: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card) }
+.hornet .empty-list { padding: 22px 16px; color: var(--muted); font-size: var(--fs-md) }
+.hornet .rt { width: 100%; border-collapse: collapse; font-size: var(--text-table); font-variant-numeric: tabular-nums }
+.hornet .rt th {
+  position: sticky; top: 0; padding: var(--table-head-pad); text-align: left; white-space: nowrap;
+  font-weight: 600; font-size: var(--text-table-head); color: var(--muted);
+  border-bottom: 1px solid var(--line); background: var(--panel);
+}
+.hornet .rt th[data-sort] { cursor: pointer; user-select: none }
+.hornet .rt th[data-sort]:hover { color: var(--ink) }
+.hornet .rt th .ar { display: inline-block; width: 1em; color: var(--accent) }
+.hornet .rt td { padding: var(--table-cell-pad); border-bottom: 1px solid var(--line); vertical-align: top }
+.hornet .rt tbody tr { cursor: pointer; border-left: 3px solid transparent }
+.hornet .rt tbody tr:hover { background: var(--surface-2) }
+.hornet .rt tbody tr[aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent) }
+.hornet .rt tbody tr:last-child td { border-bottom: 0 }
+.hornet .rt tbody tr:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
+.hornet .rt .c-mark { width: 34px; padding-right: 0 }
+.hornet .rt .c-mark input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; margin: 2px 0 0 }
+.hornet .rt .c-id { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--muted); white-space: nowrap }
+.hornet .rt .c-name { min-width: 220px }
+.hornet .rt .c-name .t { font-weight: 600; display: block }
+.hornet .rt .c-name .th { display: block; font-size: var(--text-table-topics); color: var(--accent); margin-top: 1px }
+.hornet .rt .c-kunde { min-width: 140px }
+.hornet .rt .c-sek { color: var(--muted); min-width: 110px }
+.hornet .rt .c-zeit, .hornet .rt .c-vol { white-space: nowrap }
+.hornet .rt .c-vol, .hornet .rt th.c-vol { text-align: right }
+.hornet .rt .c-cls .cls { margin-left: 0; white-space: nowrap }
+/* Steckbrief offen: weniger Spalten, damit die Tabelle schmaler wird */
+.hornet .main.split .rt .c-vol, .hornet .main.split .rt .c-cls, .hornet .main.split .rt .c-sek { display: none }
+
+.hornet .pager { display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-wrap: wrap; font-size: var(--fs-sm); color: var(--muted) }
+.hornet .pager .btn { padding: var(--button-pad-small); font-size: var(--text-button-small) }
+.hornet .pager .btn[aria-current="page"] { border-color: var(--accent); color: var(--accent); font-weight: 600 }
+.hornet .pager .gap { padding: 0 2px }
+
+/* ---------- Steckbrief (rechts) ---------- */
+.hornet .detail {
+  position: relative; display: grid; gap: var(--detail-gap); min-width: 0; padding: var(--detail-pad);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card);
+}
+.hornet .detail .closer { position: absolute; top: 10px; right: 10px; padding: 4px 9px }
+.hornet .detail .head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start; padding-right: 28px }
+.hornet .detail h2 { font-size: var(--text-detail-title); font-weight: var(--weight-heavy); overflow-wrap: anywhere }
+.hornet .detail .client { color: var(--muted); font-size: var(--fs-base); margin-top: 2px }
+.hornet .detail .labels { margin-top: 8px }
+.hornet .rid { display: block; font-family: var(--font-mono); font-size: var(--fs-2xs); letter-spacing: .06em; color: var(--muted) }
+.hornet .facts {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px;
+  background: var(--line); border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden;
+}
+.hornet .fact { background: var(--surface); padding: 10px 14px; display: grid; gap: 2px }
+.hornet .fact .k { font-family: var(--font-mono); font-size: var(--fs-2xs); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.hornet .fact .v { font-weight: 600; font-variant-numeric: tabular-nums }
+.hornet .sec { display: grid; gap: 6px; max-width: var(--text-max-width) }
+.hornet .sec h3 { font-size: var(--fs-sm); font-family: var(--font-mono); font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--accent) }
+.hornet .sec p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere }
+.hornet .sec.na p { color: var(--muted); font-style: italic }
+.hornet .splink a { color: var(--accent); font-weight: 500; text-underline-offset: 3px }
+.hornet .meta { font-size: var(--fs-xs); color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px }
+.hornet .placeholder { color: var(--muted); padding: 28px 8px; display: grid; gap: 10px; justify-items: start }
+.hornet .placeholder strong { color: var(--ink); font-family: var(--font-ui); font-size: var(--fs-lg) }
+.hornet .confirm { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--danger-soft); padding: 10px 12px; border-radius: var(--radius-card); font-size: var(--fs-md) }
+
+/* ---------- Kennzeichen: Klassifizierung, „Neu“, Themen ---------- */
+.hornet .cls {
+  display: inline-block; margin-left: 8px; padding: 0 7px; border: 1px solid currentColor; border-radius: var(--radius-pill);
+  font-family: var(--font-ui); font-size: var(--text-badge); font-weight: 600; letter-spacing: .02em; line-height: 16px;
+  vertical-align: 1px; color: var(--muted);
+}
+.hornet .fact .cls { margin-left: 0; font-size: var(--fs-sm); line-height: 20px }
+.hornet .cls[data-cls="Vertraulich"] { color: var(--accent) }
+.hornet .cls[data-cls="Streng vertraulich"] { color: var(--danger) }
+.hornet .neu {
+  display: inline-block; margin-left: 8px; padding: 0 7px; border-radius: var(--radius-pill);
+  background: var(--accent); color: var(--on-accent); font-family: var(--font-ui);
+  font-size: var(--text-badge); font-weight: 700; letter-spacing: .03em; line-height: 17px; vertical-align: 2px; text-transform: uppercase;
+}
+.hornet h2 .neu { font-size: var(--fs-2xs); vertical-align: 5px }
+.hornet .labels { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px }
+.hornet .lab {
+  display: inline-block; padding: 1px 8px; border-radius: var(--radius-pill);
+  font-size: var(--text-label-chip); font-weight: 500; line-height: 16px;
+  background: var(--accent-soft); color: var(--accent);
+}
+.hornet .lab.kritis { background: transparent; border: 1px solid var(--line); color: var(--muted) }
+
+/* ---------- Seitenpanels (Formular, Datenpflege) ---------- */
+.hornet .scrim { position: fixed; inset: 0; z-index: 20; background: var(--scrim) }
+.hornet .panel {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 21; width: var(--panel-width-small);
+  display: grid; grid-template-rows: auto 1fr auto;
+  background: var(--bg); border-left: 1px solid var(--line); box-shadow: var(--panel-shadow);
+}
+.hornet #panel { width: var(--panel-width) }
+.hornet .panel::before { position: absolute; z-index: 0; opacity: var(--meadow-opacity-panel) }
+.hornet .panel > * { position: relative; z-index: 1 }
+/* Kopfzeile im Stil der Leiste oben */
+.hornet .panel .ph {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: calc(var(--panel-head-pad-y) + env(safe-area-inset-top, 0px)) max(var(--panel-pad-x), env(safe-area-inset-right, 0px))
+           var(--panel-head-pad-y) var(--panel-pad-x);
+  background: var(--topbar-bg); color: var(--topbar-ink);
+}
+.hornet .panel h2 { font-size: var(--text-panel-title) }
+.hornet .panel .ph h2 { color: var(--topbar-ink); font-weight: 300; letter-spacing: .02em }
+.hornet .panel .ph .btn.ghost { color: var(--topbar-ink) }
+.hornet .panel .ph .btn.ghost:hover { background: var(--topbar-button-hover) }
+/* Fußzeile mit Speichern/Abbrechen */
+.hornet .panel .pf {
+  display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 10px;
+  padding: var(--panel-foot-pad-y) max(var(--panel-pad-x), env(safe-area-inset-right, 0px))
+           calc(var(--panel-foot-pad-y) + env(safe-area-inset-bottom, 0px)) var(--panel-pad-x);
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+.hornet .pf .hint { margin-right: auto }
+/* Inhalt (scrollt) */
+.hornet .pb {
+  overflow-y: auto; display: grid; gap: var(--panel-gap); align-content: start;
+  padding: var(--panel-body-pad-top) max(var(--panel-pad-x), env(safe-area-inset-right, 0px)) var(--panel-body-pad-bottom) var(--panel-pad-x);
+}
+
+/* ---------- Formular ---------- */
+/* Abschnitte „1 · Wer erfasst“ usw. als Karten, aufklappbar */
+.hornet .group {
+  display: grid; gap: var(--group-gap); padding: var(--group-pad);
+  border: 1px solid var(--line); border-radius: var(--radius-card);
+  background: var(--panel);
+  box-shadow: var(--card-shadow);
+}
+/* Aufklapp-Button (all: unset muss vor .group-title stehen, damit dessen Schrift gilt) */
+.hornet .gt-toggle { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 6px; width: 100%; cursor: pointer }
+.hornet .group-title {
+  font-family: var(--font-mono); font-size: var(--text-group-title); font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--accent); border-bottom: 1px solid var(--line); padding-bottom: 6px;
+}
+.hornet .gt-toggle:hover { color: var(--ink) }
+.hornet .gt-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-small) }
+.hornet .gt-toggle .chev { display: inline-block; font-size: var(--fs-base); line-height: 1; transition: transform .15s }
+.hornet .group.collapsed .gt-toggle .chev { transform: rotate(-90deg) }
+.hornet .group.collapsed > :not(.group-title) { display: none }
+
+/* Felder nebeneinander, die je nach Breite umbrechen */
+.hornet .line { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-start }
+.hornet .line > .ref-field { flex: 0 1 auto; min-width: 0 }
+.hornet .line > .ref-field[data-f="abteilung"] { width: var(--field-width-quelle) }
+.hornet .line > .ref-field[data-f="klassifizierung"] { width: var(--field-width-klasse) }
+.hornet .line > .ref-field[data-f="kritis"] { width: var(--field-width-kritis) }
+.hornet .line > .ref-field[data-f="themen"] { flex: 1 1 320px }
+.hornet .line > .ref-field[data-f="themen"] .checks { min-height: 42px; align-items: center }
+.hornet .zrrow { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end }
+.hornet .zrrow > .ref-field { width: var(--field-width-datum) }
+.hornet .zrrow > .ref-check { flex: 0 0 auto; min-height: 42px; display: flex; align-items: center; white-space: nowrap }
+
+.hornet .ref-field { position: relative; display: grid; gap: var(--field-gap); min-width: 0 }
+.hornet .ref-field label, .hornet .ref-field .lbl { font-weight: 600; font-size: var(--text-label) }
+.hornet .ref-field .lbl .hint { font-weight: 400 }
+.hornet .ref-field input[type=text], .hornet .ref-field input[type=url], .hornet .ref-field input[type=number], .hornet .ref-field textarea, .hornet .ref-field select {
+  width: 100%; padding: var(--input-pad); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface);
+}
+.hornet .panel .ref-field input:focus, .hornet .panel .ref-field textarea:focus, .hornet .panel .ref-field select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); outline: none }
+.hornet .ref-field textarea { min-height: 96px; resize: vertical; line-height: 1.5 }
+.hornet .ref-field.invalid input, .hornet .ref-field.invalid textarea { border-color: var(--danger) }
+.hornet .ref-field .err { color: var(--danger); font-size: var(--text-hint) }
+.hornet .req { color: var(--accent); margin-left: 2px }
+.hornet .reqnote { margin: 0 }
+.hornet .hint { font-size: var(--text-hint); color: var(--muted) }
+.hornet .counter { font-size: var(--text-hint); color: var(--muted); justify-self: end; font-variant-numeric: tabular-nums }
+.hornet .checks { display: flex; flex-wrap: wrap; gap: 6px 16px }
+.hornet .ref-check { display: inline-flex; gap: 6px; align-items: center; font-size: var(--fs-sm); color: var(--muted); font-weight: 400 }
+
+/* Volumen: Zahl mit Einheit „PT“ bzw. „EUR“ im Feld */
+.hornet .vol2 { display: flex; flex-wrap: wrap; gap: 12px }
+.hornet .vol2 .unit:first-child { width: var(--field-width-pt) }
+.hornet .vol2 .unit:last-child { width: var(--field-width-eur) }
+.hornet .unit { position: relative; display: block; font-weight: 400 }
+.hornet .unit input { width: 100%; padding-right: 52px }
+.hornet .unit input[type=number] { -moz-appearance: textfield; appearance: textfield }
+.hornet .unit input::-webkit-outer-spin-button, .hornet .unit input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0 }
+.hornet .unit span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--muted); pointer-events: none }
+
+/* Dokument hochladen */
+.hornet .drop {
+  display: grid; gap: 4px; justify-items: center; text-align: center; padding: 16px;
+  border: 1.5px dashed var(--accent); border-radius: var(--radius-card);
+  background: var(--panel); color: var(--muted); font-size: var(--fs-sm); cursor: pointer;
+}
+.hornet .drop:hover, .hornet .drop.over { border-color: var(--accent); color: var(--ink) }
+.hornet .drop strong { color: var(--accent); font-size: var(--fs-md) }
+.hornet .drop.busy { cursor: progress; opacity: .7 }
+.hornet .drop .st { font-size: var(--fs-xs) }
+.hornet .drop .st.err { color: var(--danger) }
+.hornet .drop .st.ok { color: var(--accent) }
+/* Hinweis, wenn das lokale LLM nicht erreichbar ist */
+.hornet .llmhint {
+  margin: 0; padding: 8px 12px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius-card);
+  background: var(--panel); font-size: var(--fs-sm); color: var(--muted);
+}
+.hornet .llmhint code { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink) }
+
+/* ---------- Datenpflege: Tabelle der Abteilungskürzel ---------- */
+.hornet .pt { width: 100%; border-collapse: collapse; font-size: var(--fs-md) }
+.hornet .pt th { text-align: left; font-weight: 600; font-size: var(--fs-xs); color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line) }
+.hornet .pt td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: middle }
+.hornet .pt input { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface) }
+.hornet .group > .hint { margin: 0 }
+
+/* ---------- Meldungen ---------- */
+.hornet .notice { padding: 10px 14px; border-radius: var(--radius-card); background: var(--accent-soft); font-size: var(--fs-md) }
+.hornet .notice.err { background: var(--danger-soft); color: var(--danger) }
+.hornet .toast {
+  position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  max-width: calc(100% - 32px); padding: 10px 16px; border-radius: var(--radius-card);
+  background: var(--ink); color: var(--bg); font-size: var(--fs-md);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hornet .panel { animation: hornet-slide var(--anim-panel) ease-out }
+  @keyframes hornet-slide { from { transform: translateX(24px); opacity: .6 } }
+}
+
+/* ---------- Handy und Tablet ---------- */
+@media (max-width: 1100px) {
+  .hornet .rt .c-sek, .hornet .rt .c-cls { display: none }
+}
+@media (max-width: 820px) {
+  .hornet #panel { width: 100% }                          /* Formular über die ganze Breite */
+  .hornet .main.split { grid-template-columns: 1fr }      /* Steckbrief unter der Tabelle */
+  .hornet .main.split > .detail { grid-column: 1; grid-row: 4 }
+  .hornet .rt .c-kunde, .hornet .rt .c-vol { display: none }
+}
+@media (max-width: 760px) {
+  .hornet { height: auto; overflow: visible }    /* wie im Profil scrollt die ganze Seite */
+}
+@media (max-width: 600px) {
+  .hornet .rt .c-id { display: none }
+}
+@media (max-width: 560px) {
+  .hornet .line > .ref-field, .hornet .zrrow > .ref-field { width: 100% !important }
+}

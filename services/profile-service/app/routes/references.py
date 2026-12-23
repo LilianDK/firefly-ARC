@@ -1,0 +1,147 @@
+"""hornet: Projektreferenzen lesen, pflegen, importieren und herunterladen. Alle Angemeldeten dürfen alles."""
+
+import logging
+from datetime import datetime
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile
+from pydantic import ValidationError
+
+from .. import cv_import, llm_settings, tracing, uploads
+from ..auth import current_user
+from ..hornet import document, store, takeover
+from ..hornet.export import csv_response, json_response, word_response
+from ..hornet.formatierung import slug
+from ..hornet.models import AuswahlIn, Referenz, ReferenzIn, UmbenennenIn
+from ..hornet.steckbrief_docx import steckbriefe_docx
+
+log = logging.getLogger("profile-service")
+
+router = APIRouter(dependencies=[Depends(current_user)])
+
+
+def _found(ref: dict | None) -> dict:
+    if ref is None:
+        raise HTTPException(404, "Referenz nicht gefunden")
+    return ref
+
+
+# ---------------------------------------------------------------- Referenzen
+
+
+@router.get("/api/referenzen", response_model=list[Referenz])
+async def list_references(q: str = Query("", max_length=200, description="Stichwortsuche"), einheit: Literal["PT", "EUR"] | None = None):
+    return await store.find(q, einheit)
+
+
+@router.post("/api/referenzen", response_model=Referenz, status_code=201)
+async def create_reference(data: ReferenzIn):
+    return await store.insert(data)
+
+
+@router.get("/api/referenzen/{ref_id}", response_model=Referenz)
+async def get_reference(ref_id: str):
+    return _found(await store.get(ref_id))
+
+
+@router.put("/api/referenzen/{ref_id}", response_model=Referenz)
+async def update_reference(ref_id: str, data: ReferenzIn):
+    return _found(await store.update(ref_id, data))
+
+
+@router.delete("/api/referenzen/{ref_id}", status_code=204)
+async def delete_reference(ref_id: str, user: str = Depends(current_user)):
+    ref = _found(await store.get(ref_id))
+    await store.delete(ref_id)
+    log.info("%s löscht die Projektreferenz %s", user, ref["refnr"])
+
+
+# ---------------------------------------------------------------- Word
+
+
+@router.get("/api/referenzen/{ref_id}/steckbrief.docx")
+async def download_reference(ref_id: str):
+    """Eine Referenz als Word-Datei (Steckbrief)."""
+    ref = _found(await store.get(ref_id))
+    return word_response(steckbriefe_docx([ref]), f"{ref['refnr']}-{slug(ref['name'])}.docx")
+
+
+@router.post("/api/steckbriefe.docx")
+async def download_references(data: AuswahlIn):
+    """Mehrere Referenzen (z. B. die gemerkten) in einer Word-Datei, ein Steckbrief je Seite."""
+    refs = sorted(await store.by_ids(data.ids), key=lambda ref: ref["refnr"])
+    if not refs:
+        raise HTTPException(404, "Keine der gemerkten Referenzen gefunden")
+    return word_response(steckbriefe_docx(refs), f"hornet-arc-steckbriefe-{datetime.now():%Y-%m-%d}.docx")
+
+
+# ---------------------------------------------------------------- Datenpflege, Import, Export
+
+
+@router.get("/api/pflege/abteilungen")
+async def list_departments():
+    """Alle verwendeten Abteilungskürzel mit der Zahl der Referenzen."""
+    return await store.count_abteilungen()
+
+
+@router.post("/api/pflege/abteilung-umbenennen")
+async def rename_department(data: UmbenennenIn, user: str = Depends(current_user)):
+    """Ein Abteilungskürzel in allen Referenzen umbenennen (z. B. nach einer Umorganisation)."""
+    neu = data.neu.strip()
+    if not neu:
+        raise HTTPException(422, "Das neue Kürzel darf nicht leer sein.")
+    changed = await store.rename_abteilung(data.alt, neu)
+    log.info("%s benennt das Abteilungskürzel „%s“ in „%s“ um (%s Referenzen)", user, data.alt, neu, changed)
+    return {"geaendert": changed}
+
+
+@router.post("/api/import")
+async def import_references(items: list[dict]):
+    """Liste von Referenzen im Format des JSON-Exports anlegen. Jede bekommt eine neue Nummer."""
+    imported, errors = 0, []
+    for index, raw in enumerate(items):
+        try:
+            data = ReferenzIn.model_validate({k: v for k, v in raw.items() if k in ReferenzIn.model_fields})
+        except ValidationError as exc:
+            errors.append({"index": index, "fehler": str(exc)})
+            continue
+        await store.insert(data, store.parse_time(raw.get("createdAt")))
+        imported += 1
+    return {"importiert": imported, "fehler": errors}
+
+
+@router.get("/api/export.csv")
+async def export_csv():
+    return csv_response(await store.find())
+
+
+@router.get("/api/export.json")
+async def export_json():
+    return json_response(await store.find())
+
+
+@router.get("/api/uebernahme")
+async def takeover_state():
+    """Steht die einmalige Übernahme aus der früheren hornet-Anwendung noch aus?"""
+    return {"offen": await takeover.pending()}
+
+
+# ---------------------------------------------------------------- Dokument auslesen
+
+
+@router.post("/api/dokument-auslesen")
+async def read_document(file: UploadFile, user: str = Depends(current_user)):
+    """PDF/Word lesen und Formularwerte vorschlagen lassen: {felder}. Gespeichert wird nichts."""
+    content = await uploads.read(file)
+    settings = llm_settings.current()
+    with tracing.trace(
+        "referenz-dokument",
+        user_id=user,
+        tags=["hornet", settings.provider],
+        input=tracing.content({"filename": file.filename}),
+        metadata={"bytes": len(content), "contentType": file.content_type},
+    ) as span:
+        text = await cv_import.extract_text(file.filename or "upload", content, file.content_type)
+        fields = await document.suggest(text, settings)
+        span.update(output=tracing.content(fields))
+    return {"felder": fields}

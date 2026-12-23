@@ -55,12 +55,13 @@ LLM_VERIFY_TLS = _enabled("LLM_VERIFY_TLS")
 # Live-Korrekturvorschläge: so viele Sekunden darf eine Prüfung dauern (gilt für beide Anbieter)
 PROOFREAD_TIMEOUT = float(os.getenv("PROOFREAD_TIMEOUT", "90"))
 
-# hornet-ARC (Projektreferenzen): Projekte suchen und mit dem Profil verknüpfen. Leer = aus
-HORNET_URL = os.getenv("HORNET_URL", "http://localhost:38471").strip().rstrip("/")
+# Frühere eigenständige hornet-Anwendung: Von dort werden die Projektreferenzen einmalig übernommen
+# (siehe hornet/takeover.py). Leer = keine Übernahme
+HORNET_URL = os.getenv("HORNET_URL", "").strip().rstrip("/")
 HORNET_TIMEOUT = float(os.getenv("HORNET_TIMEOUT", "10"))
 HORNET_VERIFY_TLS = _enabled("HORNET_VERIFY_TLS")
 
-SERVICE_VERSION = "0.6.0"
+SERVICE_VERSION = "0.7.0"
 
 # Langfuse-Tracing (optional): aktiv, sobald beide Keys gesetzt sind
 LANGFUSE_PUBLIC_KEY = os.getenv("LANGFUSE_PUBLIC_KEY", "")

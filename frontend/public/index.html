@@ -13,24 +13,29 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="hornet/hornet.css">
   <script src="theme.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="brand"><span class="logo"></span> <span class="app-name">firefly-ARC</span> <span class="app-version">v0.1.0</span> <button type="button" id="btn-release-notes" class="info-button" aria-haspopup="dialog" data-i18n-title="Release Notes anzeigen" data-i18n-aria="Release Notes anzeigen" title="Release Notes anzeigen" aria-label="Release Notes anzeigen"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9.2v5"/><circle class="dot" cx="10" cy="6.2" r="1.1"/></svg></button></div>
+    <nav class="view-nav" data-i18n-aria="Bereiche" aria-label="Bereiche">
+      <a href="#profil" data-view="profil" data-i18n="Mein Profil">Mein Profil</a>
+      <a href="#referenzen" data-view="referenzen" data-i18n="Projektreferenzen">Projektreferenzen</a>
+    </nav>
     <div class="toolbar">
-      <div class="lang-switch" role="radiogroup" data-i18n-aria="Eingabesprache" aria-label="Eingabesprache">
+      <div class="lang-switch" data-only="profil" role="radiogroup" data-i18n-aria="Eingabesprache" aria-label="Eingabesprache">
         <button type="button" role="radio" data-lang="de" aria-checked="true" title="Deutsch">DE</button>
         <button type="button" role="radio" data-lang="en" aria-checked="false" title="English">EN</button>
       </div>
       <button type="button" id="btn-theme" class="theme-toggle" data-i18n-title="Hell/Dunkel umschalten" title="Hell/Dunkel umschalten" aria-label="Hell/Dunkel umschalten"><span class="theme-icon" aria-hidden="true"></span><span class="theme-label to-dark" data-i18n="Dunkel">Dunkel</span><span class="theme-label to-light" data-i18n="Hell">Hell</span></button>
-      <span id="status" class="status" aria-live="polite"></span>
-      <button id="btn-import" data-i18n="Lebenslauf importieren" data-i18n-title="PDF oder Word-Datei hochladen und das Profil automatisch befüllen" title="PDF oder Word-Datei hochladen und das Profil automatisch befüllen">Lebenslauf importieren</button>
+      <span id="status" class="status" data-only="profil" aria-live="polite"></span>
+      <button id="btn-import" data-only="profil" data-i18n="Lebenslauf importieren" data-i18n-title="PDF oder Word-Datei hochladen und das Profil automatisch befüllen" title="PDF oder Word-Datei hochladen und das Profil automatisch befüllen">Lebenslauf importieren</button>
       <input id="import-file" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
-      <button id="btn-save" class="primary" data-i18n="Speichern" data-i18n-title="Speichern (Strg+S)" title="Speichern (Strg+S)">Speichern</button>
+      <button id="btn-save" class="primary" data-only="profil" data-i18n="Speichern" data-i18n-title="Speichern (Strg+S)" title="Speichern (Strg+S)">Speichern</button>
       <button id="btn-admin" data-i18n="Alle Profile" aria-haspopup="dialog" hidden>Alle Profile</button>
       <button type="button" id="btn-data-model" data-i18n="Datenmodell" aria-haspopup="dialog" data-i18n-title="Datenmodell ansehen: ER-Diagramm und YAML" title="Datenmodell ansehen: ER-Diagramm und YAML">Datenmodell</button>
-      <button id="btn-print" data-i18n="Drucken / PDF" data-i18n-title="Lebenslauf drucken oder als PDF speichern" title="Lebenslauf drucken oder als PDF speichern">Drucken / PDF</button>
+      <button id="btn-print" data-only="profil" data-i18n="Drucken / PDF" data-i18n-title="Lebenslauf drucken oder als PDF speichern" title="Lebenslauf drucken oder als PDF speichern">Drucken / PDF</button>
     </div>
   </header>
 
@@ -63,7 +68,7 @@
       <p class="shared-note" data-i18n="Name und Foto gelten für beide Sprachen.">Name und Foto gelten für beide Sprachen.</p>
       <p class="proof-toggle">
         <label class="checkbox"><input id="proof-on" type="checkbox" checked> <span data-i18n="Korrekturvorschläge beim Tippen">Korrekturvorschläge beim Tippen</span></label>
-        <span id="proof-status" class="proof-status" aria-live="polite"></span>
+        <span class="proof-status" aria-live="polite"></span>
       </p>
       <form id="form" class="form" autocomplete="off" onsubmit="return false"></form>
     </section>
@@ -74,6 +79,164 @@
       </div>
     </section>
   </main>
+
+  <!-- hornet: Projektreferenzen (hornet/view.js). Nur auf Deutsch, deshalb ohne data-i18n -->
+  <section id="hornet" class="hornet" lang="de" aria-label="Projektreferenzen" hidden>
+  <div class="wrap">
+    <header class="page-intro">
+        <h1>Projektreferenzen</h1>
+        <p>In hornet pflegen Sie gemeinsam die Projektreferenzen: neue erfassen, bestehende bearbeiten und gezielt wiederfinden. Die Suche arbeitet mit Stichworten und zeigt nur Referenzen, in denen alle eingegebenen Begriffe vorkommen. Alle Angemeldeten sehen und bearbeiten dieselben Referenzen, auch vertrauliche. Unter „Mein Profil“ lassen sich die Projekte mit dem eigenen Lebenslauf verknüpfen.</p>
+    </header>
+
+    <div id="notice" hidden></div>
+
+    <div class="ref-toolbar">
+      <button class="btn primary" id="btnNew" type="button">+ Neue Referenz</button>
+      <div class="search">
+        <svg viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Suchen in ID, Name, Auftraggeber, Beschreibung, Lösung …" aria-label="Referenzen durchsuchen">
+      </div>
+      <button class="btn" id="btnPflege" type="button">Datenpflege</button>
+    </div>
+
+    <div class="filters" role="group" aria-label="Filter">
+      <select class="chip" id="fKritis" aria-label="Nach KRITIS-Sektor filtern"><option value="">Sektor: alle</option></select>
+      <select class="chip" id="fThema" aria-label="Nach Thema filtern"><option value="">Thema: alle</option></select>
+      <select class="chip" id="fKlass" aria-label="Nach Klassifizierung filtern"><option value="">Klassifizierung: alle</option></select>
+      <select class="chip" id="fVon" aria-label="Zeitraum ab Jahr"><option value="">Zeitraum ab: alle</option></select>
+      <select class="chip" id="fBis" aria-label="Zeitraum bis Jahr"><option value="">Zeitraum bis: alle</option></select>
+      <button class="btn ghost chipreset" id="btnReset" type="button" hidden>Filter zurücksetzen</button>
+    </div>
+
+    <div class="main" id="main">
+      <div class="listcol">
+        <div class="listbar">
+          <span class="count" id="count" aria-live="polite"></span>
+          <span class="listbar-r">
+            <button class="btn" id="btnBulk" type="button" hidden title="Alle gemerkten Steckbriefe als eine Word-Datei herunterladen">Gemerkte herunterladen (0)</button>
+            <button class="btn ghost" id="btnMarkClear" type="button" hidden title="Merkliste leeren">Merkliste leeren</button>
+          </span>
+        </div>
+        <div class="ref-list" id="list" aria-label="Referenzliste"><div class="empty-list">Referenzen werden geladen …</div></div>
+        <nav class="pager" id="pager" aria-label="Seiten" hidden></nav>
+      </div>
+      <section class="detail" id="detail" aria-live="polite">
+        <div class="placeholder">
+          <strong>Noch keine Referenz ausgewählt</strong>
+          <span>Hier erscheint der Steckbrief einer Referenz mit Zeitraum, Volumen, Ausgangssituation, Herausforderungen und Lösung. Legen Sie mit „Neue Referenz“ den ersten Eintrag an.</span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="panel" id="pflege" hidden role="dialog" aria-modal="true" aria-labelledby="pflegeTitle">
+    <div class="ph">
+      <h2 id="pflegeTitle">Datenpflege</h2>
+      <button class="btn ghost" type="button" id="btnPflegeClose" aria-label="Schließen">✕</button>
+    </div>
+    <div class="pb">
+      <div class="group">
+        <div class="group-title">Informationsquelle (Abteilungskürzel)</div>
+        <p class="hint">Ein Kürzel umbenennen ändert es in allen Referenzen, zum Beispiel nach einer Umorganisation.</p>
+        <div id="abtTable"></div>
+      </div>
+    </div>
+    <div class="pf"><span class="hint" id="pflegeMsg" aria-live="polite"></span><button class="btn" type="button" id="btnPflegeDone">Schließen</button></div>
+  </aside>
+  <aside class="panel" id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+    <div class="ph">
+      <h2 id="panelTitle">Neue Referenz</h2>
+      <button class="btn ghost" type="button" id="btnClose" aria-label="Schließen">✕</button>
+    </div>
+    <form class="pb" id="refForm" novalidate>
+      <label class="drop" id="drop" for="docFile">
+        <strong>PDF oder Word hochladen</strong>
+        <span>Datei hierher ziehen oder klicken. Das interne Sprachmodell liest das Dokument und füllt die Felder vor. Bitte danach prüfen.</span>
+        <span class="st" id="dropMsg" aria-live="polite"></span>
+      </label>
+      <p class="llmhint" id="llmHint" hidden></p>
+      <input type="file" id="docFile" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+      <p class="hint reqnote">Mit <span class="req">*</span> markierte Felder sind Pflicht. <span class="proof-status" aria-live="polite"></span></p>
+      <div class="group">
+        <button type="button" class="group-title gt-toggle" aria-expanded="true"><span class="chev" aria-hidden="true">▾</span>1 · Wer erfasst</button>
+        <div class="line">
+        <div class="ref-field" data-f="abteilung">
+          <label for="f_abteilung">Informationsquelle<span class="req">*</span></label>
+          <input type="text" id="f_abteilung" maxlength="40" autocomplete="off" placeholder="Kürzel, z. B. ISEC" title="Abteilungskürzel. Das zuletzt verwendete Kürzel wird vorausgefüllt." list="abtList">
+          <datalist id="abtList"></datalist>
+        </div>
+        <div class="ref-field" data-f="klassifizierung">
+          <label for="f_klassifizierung">Informationsklassifizierung<span class="req">*</span></label>
+          <select id="f_klassifizierung"></select>
+        </div>
+        </div>
+      </div>
+      <div class="group">
+        <button type="button" class="group-title gt-toggle" aria-expanded="true"><span class="chev" aria-hidden="true">▾</span>2 · Projekt</button>
+        <div class="ref-field" data-f="name">
+          <label for="f_name">Projektname<span class="req">*</span></label>
+          <input type="text" id="f_name" maxlength="200" autocomplete="off">
+        </div>
+        <div class="ref-field" data-f="kunde">
+          <label for="f_kunde">Auftraggeber<span class="req">*</span></label>
+          <input type="text" id="f_kunde" maxlength="200" autocomplete="off">
+        </div>
+        <div class="ref-field" data-f="sharepoint"><label for="f_sharepoint">SharePoint-Link<span class="req">*</span></label><input type="url" id="f_sharepoint" maxlength="2000" autocomplete="off" placeholder="https://…"></div>
+      </div>
+      <div class="group">
+        <button type="button" class="group-title gt-toggle" aria-expanded="true"><span class="chev" aria-hidden="true">▾</span>3 · Zeitraum und Umfang</button>
+        <div class="line">
+        <div class="ref-field zr" data-f="zeitraum">
+          <div class="zrrow">
+            <div class="ref-field"><label for="f_von">Von<span class="req">*</span></label><input type="text" id="f_von" placeholder="JJJJ-MM / JJJJ" inputmode="numeric" maxlength="7" autocomplete="off"></div>
+            <div class="ref-field"><label for="f_bis">Bis<span class="req">*</span></label><input type="text" id="f_bis" placeholder="JJJJ-MM / JJJJ" inputmode="numeric" maxlength="7" autocomplete="off"></div>
+            <label class="ref-check"><input type="checkbox" id="f_laufend"> Projekt läuft noch</label>
+          </div>
+        </div>
+        <div class="ref-field" data-f="volumen">
+          <span class="lbl">Volumen<span class="req">*</span> <span class="hint">PT und/oder EUR</span></span>
+          <div class="vol2">
+            <label class="unit"><input type="number" id="f_volPT" min="0" step="any" inputmode="decimal" aria-label="Volumen in Personentagen"><span>PT</span></label>
+            <label class="unit"><input type="number" id="f_volEUR" min="0" step="any" inputmode="decimal" aria-label="Volumen in Euro"><span>EUR</span></label>
+          </div>
+        </div>
+        </div>
+      </div>
+      <div class="group">
+        <button type="button" class="group-title gt-toggle" aria-expanded="true"><span class="chev" aria-hidden="true">▾</span>4 · Einordnung</button>
+        <div class="line">
+        <div class="ref-field" data-f="kritis">
+          <label for="f_kritis">KRITIS-Sektor<span class="req">*</span></label>
+          <select id="f_kritis"></select>
+        </div>
+        <div class="ref-field" data-f="themen">
+          <span class="lbl">Themen</span>
+          <div class="checks" id="f_themen"></div>
+        </div>
+        </div>
+      </div>
+      <div class="group">
+        <button type="button" class="group-title gt-toggle" aria-expanded="true"><span class="chev" aria-hidden="true">▾</span>5 · Inhalt</button>
+        <div class="ref-field" data-f="beschreibung">
+          <label for="f_beschreibung">Kurze Projektbeschreibung<span class="req">*</span></label>
+          <textarea id="f_beschreibung" maxlength="1500" rows="3"></textarea>
+          <span class="counter" id="c_beschreibung"></span>
+        </div>
+        <div class="ref-field"><label for="f_situation">Ausgangssituation des Kunden</label><textarea id="f_situation" maxlength="8000"></textarea></div>
+        <div class="ref-field"><label for="f_herausforderungen">Herausforderungen</label><textarea id="f_herausforderungen" maxlength="8000"></textarea></div>
+        <div class="ref-field"><label for="f_loesung">Lösung</label><textarea id="f_loesung" maxlength="8000"></textarea></div>
+        <div class="ref-field"><label for="f_sonstiges">Sonstiges</label><textarea id="f_sonstiges" maxlength="8000"></textarea></div>
+      </div>
+    </form>
+    <div class="pf">
+      <span class="hint" id="formMsg"></span>
+      <button class="btn" type="button" id="btnCancel">Abbrechen</button>
+      <button class="btn primary" type="submit" form="refForm" id="btnSave">Speichern</button>
+    </div>
+  </aside>
+  <div class="toast" id="toast" hidden></div>
+  </section>
 
   <!-- Admin-Sicht: Liste aller Profile (admin.js) -->
   <dialog id="admin" class="admin" aria-labelledby="admin-title">

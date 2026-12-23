@@ -1,0 +1,193 @@
+"""hornet: Projektreferenzen pflegen, herunterladen, aus Dokumenten vorbefüllen und übernehmen."""
+
+import csv
+import io
+import json
+import re
+import zipfile
+from pathlib import Path
+
+import httpx
+import pytest
+
+from app import config, cv_import
+from app.hornet import document, labels, takeover
+
+
+def test_anlegen_aendern_loeschen(references):
+    client, add = references
+    ref = add()
+    assert ref["refnr"] == "hornet-arc-0001"
+    path = f"/api/referenzen/{ref['id']}"
+    assert client.get(path).json() == ref
+    changed = client.put(path, json={**ref, "laufend": True}).json()
+    assert (changed["bis"], changed["refnr"], changed["createdAt"]) == ("", ref["refnr"], ref["createdAt"])
+    assert client.delete(path).status_code == 204
+    assert client.get(path).status_code == client.put(path, json=ref).status_code == client.delete(path).status_code == 404
+    assert add()["refnr"] == "hornet-arc-0002"   # Nummern werden nicht wiederverwendet
+
+
+@pytest.mark.parametrize("values", [
+    {"von": "2024-13"}, {"bis": "2020"}, {"bis": ""}, {"volumenPT": None, "volumenEUR": None}, {"sharepoint": "ftp://x"},
+    {"kritis": "Unbekannt"}, {"name": " "}, {"beschreibung": "x" * 1501},
+])
+def test_ungueltige_eingaben(references, reference, values):
+    client, _ = references
+    assert client.post("/api/referenzen", json={**reference, **values}).status_code == 422
+
+
+def test_filter_nach_einheit(references):
+    client, add = references
+    add(name="A", volumenEUR=None)
+    add(name="B", volumenPT=None)
+    assert [r["name"] for r in client.get("/api/referenzen?einheit=EUR").json()] == ["B"]
+
+
+def test_export_und_import(references):
+    client, add = references
+    add(volumenPT=1234.5, themen=["Trustworthy AI", "Souveräne Cloud"])
+    rows = list(csv.reader(io.StringIO(client.get("/api/export.csv").content.decode("utf-8-sig")), delimiter=";"))
+    row = dict(zip(*rows))
+    assert (row["Volumen PT"], row["Themen"]) == ("1234,5", "Trustworthy AI; Souveräne Cloud")
+    export = client.get("/api/export.json").json()
+    result = client.post("/api/import", json=[*export, {"name": "unvollständig"}]).json()
+    assert (result["importiert"], [e["index"] for e in result["fehler"]]) == (1, [1])
+    first, second = client.get("/api/referenzen").json()
+    assert first["createdAt"] == second["createdAt"] and first["refnr"] != second["refnr"]
+
+
+def test_word_steckbriefe(references):
+    client, add = references
+    a, b = add(name="Projekt A", volumenPT=1234.5, von="2024", bis="2024-05"), add(name="Projekt B")
+
+    def text(response):
+        assert response.status_code == 200
+        return zipfile.ZipFile(io.BytesIO(response.content)).read("word/document.xml").decode()
+
+    single = client.get(f"/api/referenzen/{a['id']}/steckbrief.docx")
+    assert "hornet-arc-0001-Projekt-A.docx" in single.headers["Content-Disposition"]
+    assert "1.234,5 PT" in text(single) and "2024 – 05/2024" in text(single)
+    both = text(client.post("/api/steckbriefe.docx", json={"ids": [b["id"], a["id"], b["id"], "fehlt"]}))
+    assert both.count('w:type="page"') == 1 and both.index("Projekt A") < both.index("Projekt B")
+    assert client.post("/api/steckbriefe.docx", json={"ids": ["fehlt"]}).status_code == 404
+
+
+def test_abteilung_umbenennen(references):
+    client, add = references
+    add()
+    path = "/api/pflege/abteilung-umbenennen"
+    assert client.post(path, json={"alt": "ISEC", "neu": " SEC "}).json() == {"geaendert": 1}
+    assert client.get("/api/pflege/abteilungen").json() == [{"kuerzel": "SEC", "anzahl": 1}]
+    assert client.post(path, json={"alt": "SEC", "neu": " "}).status_code == 422
+
+
+# ---------------------------------------------------------------- Dokument auslesen
+
+
+def test_dokument_auslesen(llm, monkeypatch):
+    async def extract(*_args):
+        return "Projekt Portal für die Stadt"
+
+    monkeypatch.setattr(cv_import, "extract_text", extract)
+    answer = {"name": " Portal ", "von": "2024-03", "bis": "irgendwann", "laufend": True, "volumenPT": "viel", "volumenEUR": 5000,
+              "kritis": "Unbekannt", "themen": ["Trustworthy AI", "Quatsch"], "fremd": 1}
+    llm["answer"] = lambda _request: httpx.Response(200, json={"message": {"content": json.dumps(answer)}})
+    response = llm["client"].post("/api/dokument-auslesen", files={"file": ("a.pdf", b"x")})
+    assert response.json() == {"felder": {
+        "name": "Portal", "von": "2024-03", "laufend": True, "volumenEUR": 5000, "themen": ["Trustworthy AI"]}}
+    payload = json.loads(llm["calls"][-1].content)
+    assert payload["format"] == document.SCHEMA and "Stadt" in payload["messages"][1]["content"]
+    assert llm["client"].post("/api/dokument-auslesen", files={"file": ("a.pdf", b"")}).status_code == 400
+    llm["answer"] = lambda _request: httpx.Response(500)
+    assert llm["client"].post("/api/dokument-auslesen", files={"file": ("a.pdf", b"x")}).status_code == 503
+
+
+# ---------------------------------------------------------------- Übernahme aus der früheren Anwendung
+
+
+@pytest.fixture()
+def old_hornet(references, reference, monkeypatch):
+    """Bisheriges hornet mit zwei Referenzen; response lässt sich je Test ersetzen."""
+    old = [{**reference, "id": f"alt{i}", "refnr": f"hornet-arc-{i:04d}", "name": f"Alt {i}",
+            "createdAt": "2026-01-02T09:00:00+00:00", "updatedAt": "2026-03-04T10:00:00+00:00"} for i in (1, 7)]
+    state = {"response": httpx.Response(200, json=old), "old": old}
+    real = httpx.AsyncClient
+
+    def handler(request):
+        assert (request.method, request.url.path) == ("GET", "/api/referenzen")   # dort wird nur gelesen
+        if isinstance(state["response"], Exception):
+            raise state["response"]
+        return state["response"]
+
+    monkeypatch.setattr(takeover.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    monkeypatch.setattr(config, "HORNET_URL", "http://hornet")
+    state["client"], state["add"] = references
+    state["run"] = lambda: state["client"].portal.call(takeover.take_over)
+    return state
+
+
+def test_uebernahme(old_hornet):
+    client, add = old_hornet["client"], old_hornet["add"]
+    own = add(name="Schon neu angelegt")
+    assert own["refnr"] == "hornet-arc-0001"
+    assert client.get("/api/uebernahme").json() == {"offen": True}
+    # Noch nicht übernommen darf nicht wie „gelöscht“ aussehen
+    lookup = {"ids": ["alt1", "weg"]}
+    assert client.post("/api/hornet/projects/lookup", json=lookup).json() == {"projects": [], "missing": []}
+
+    assert old_hornet["run"]() == 2
+    assert client.get("/api/uebernahme").json() == {"offen": False}
+    ref = client.get("/api/referenzen/alt7").json()
+    assert ref == {**ref, **old_hornet["old"][1]}   # Kennung, Nummer, Zeiten und Inhalt unverändert
+    assert client.get(f"/api/referenzen/{own['id']}").json()["refnr"] == "hornet-arc-0008"
+    assert add()["refnr"] == "hornet-arc-0009"
+    body = client.post("/api/hornet/projects/lookup", json=lookup).json()
+    assert [p["id"] for p in body["projects"]] == ["alt1"] and body["missing"] == ["weg"]
+
+
+def test_uebernahme_ueberschreibt_nichts(old_hornet):
+    client = old_hornet["client"]
+    old_hornet["run"]()
+    ref = client.get("/api/referenzen/alt1").json()
+    client.put("/api/referenzen/alt1", json={**ref, "name": "Hier geändert"})
+    assert old_hornet["run"]() == 0
+    assert client.get("/api/referenzen/alt1").json()["name"] == "Hier geändert"
+
+
+@pytest.mark.parametrize("response", [
+    httpx.ConnectError("aus"), httpx.Response(500), httpx.Response(200, text="<html>"), httpx.Response(200, json={"a": 1}),
+    httpx.Response(200, json=[{"id": "x", "name": "unvollständig"}]),
+])
+def test_uebernahme_wird_wiederholt(old_hornet, monkeypatch, response):
+    good, old_hornet["response"] = old_hornet["response"], response
+    client, waits = old_hornet["client"], []
+
+    async def sleep(seconds):
+        waits.append(seconds)
+        assert client is not None and len(waits) < 3
+        if len(waits) == 2:
+            old_hornet["response"] = good
+
+    class FakeAsyncio:
+        pass
+
+    FakeAsyncio.sleep = staticmethod(sleep)
+    monkeypatch.setattr(takeover, "asyncio", FakeAsyncio)
+    client.portal.call(takeover.run)
+    assert waits == [takeover.RETRY_SECONDS] * 2
+    assert len(client.get("/api/referenzen").json()) == 2
+
+
+# ---------------------------------------------------------------- Auswahllisten
+
+
+def test_auswahllisten_der_oberflaeche():
+    """labels.py und die Oberfläche müssen dieselben Listen haben."""
+    public = Path(__file__).parents[3] / "frontend" / "public"
+    config_js = (public / "hornet" / "config.js").read_text(encoding="utf-8")
+    for name in ("KRITIS", "THEMEN", "KLASSIFIZIERUNGEN"):
+        values = re.search(rf"export const {name} = (\[.*?\]);", config_js, re.S)[1]
+        assert tuple(json.loads(values)) == getattr(labels, name)
+    html = (public / "index.html").read_text(encoding="utf-8")
+    for field, length in labels.MAX_LAENGE.items():
+        assert re.search(rf'id="f_{field}"[^>]*maxlength="{length}"', html), field

@@ -1,4 +1,4 @@
-"""Gemeinsames für die Tests von Korrektur und Übersetzung: das LLM wird simuliert."""
+"""Gemeinsames für die Tests: simuliertes LLM, Projektreferenzen."""
 
 import asyncio
 
@@ -6,8 +6,12 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app import llm_settings
+from app import config, llm_settings
+from app.db import database
 from app.main import app
+
+# Nie gegen die echte Datenbank testen: die Fixtures unten leeren Sammlungen
+config.MONGODB_DB = "firefly_arc_test"
 
 
 @pytest.fixture()
@@ -29,3 +33,32 @@ def llm(monkeypatch):
     with TestClient(app) as client:
         state["client"] = client
         yield state
+
+
+@pytest.fixture()
+def reference():
+    """Gültige Eingabe für eine Projektreferenz."""
+    return {
+        "name": "Projekt A", "kunde": "Kunde A", "von": "2024", "bis": "2024-05", "laufend": False, "volumenPT": 420,
+        "volumenEUR": 386000, "klassifizierung": "Intern", "beschreibung": "Kurz", "situation": "Alt",
+        "herausforderungen": "Viele", "loesung": "Neu", "sonstiges": "", "abteilung": "ISEC",
+        "sharepoint": "https://sharepoint.example/a?b=1&c=2", "kritis": "Kein KRITIS", "themen": [],
+    }
+
+
+@pytest.fixture()
+def references(reference):
+    """API mit leerer Sammlung und eine Funktion, die Referenzen anlegt."""
+    with TestClient(app) as client:
+        def clear():
+            for name in ("project_references", "counters"):
+                client.portal.call(database.db[name].delete_many, {})
+
+        def add(**values):
+            response = client.post("/api/referenzen", json={**reference, **values})
+            assert response.status_code == 201, response.text
+            return response.json()
+
+        clear()
+        yield client, add
+        clear()

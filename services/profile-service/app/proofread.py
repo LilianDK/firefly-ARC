@@ -25,7 +25,7 @@ SCHEMA = {
     "additionalProperties": False,
 }
 
-SYSTEM_PROMPT = """Du bist Korrektor für Lebensläufe. Der Text in <text> ist auf {language} geschrieben.
+SYSTEM_PROMPT = """Du bist Korrektor für Lebensläufe und Projektbeschreibungen. Der Text in <text> ist auf {language} geschrieben.
 Korrigiere darin ausschließlich Tippfehler, Rechtschreibung, Grammatik und Zeichensetzung.
 
 Regeln:

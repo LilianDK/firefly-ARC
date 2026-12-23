@@ -34,8 +34,8 @@ EN = {
     "Zertifikate und Weiterbildungen": "Certificates and training", "Veröffentlichungen": "Publications",
     "Konferenzen und Seminare": "Conferences and seminars", "Mitgliedschaften und Netzwerke": "Memberships and networks",
     "Weitere Sprache": "Other language", "Verknüpfung mit hornet": "Link to hornet",
-    "Eigenleistung (STAR)": "Own contribution (STAR)", "Projektreferenz": "Project reference",
-    "externes System hornet-ARC": "external system hornet-ARC",
+    "Eigenleistung (STAR)": "Own contribution (STAR)", "Projektreferenz (hornet)": "Project reference (hornet)",
+    "Zahl": "Number", "JJJJ-MM oder JJJJ": "YYYY-MM or YYYY",
     "gleiche Person (ownerId), höchstens 49 weitere Versionen": "same person (ownerId), at most 49 further versions",
     "je genau zwei:": "exactly two each:", "de und en": "de and en",
     "Text": "Text", "Text, mehrzeilig": "Text, multi-line", "Datum/Zeit": "Date/time", "JJJJ-MM": "YYYY-MM",
@@ -44,13 +44,13 @@ EN = {
     "Legende": "Legend", "genau eins": "exactly one", "null oder eins": "zero or one",
     "eins oder mehrere": "one or more", "null, eins oder mehrere": "zero, one or more",
     "Verweis über Kennung": "Reference by ID", "eigene MongoDB-Sammlung": "MongoDB collection",
-    "eingebettet im Profil": "embedded in the profile", "außerhalb von firefly": "outside firefly",
+    "eingebettet im Profil": "embedded in the profile",
     "Primärschlüssel": "primary key", "Verweis": "reference", "eindeutig; bei Versionen": "unique; for versions",
     "ownerId und nameKey zusammen": "ownerId and nameKey together",
 }
 
 TYPES = {
-    "Monat": "JJJJ-MM", "Mehrzeilig": "Text, mehrzeilig", "Laufend": "ja / nein", "Sprachniveau": "A1 bis C2",
+    "Monat": "JJJJ-MM", "MonatOderJahr": "JJJJ-MM oder JJJJ", "Mehrzeilig": "Text, mehrzeilig", "Laufend": "ja / nein", "Sprachniveau": "A1 bis C2",
     "Link": "URL", "ObjectId": "ObjectId", "Kennung": "Text", "Zeitpunkt": "Datum/Zeit",
 }
 
@@ -63,7 +63,6 @@ LINE = "#33485c"
 COLORS = {  # Kopf, Titel, Untertitel
     "collection": ("#041a42", "#ffffff", "#b9cdec"),
     "embedded": ("#dce8f8", "#111a2e", "#4d607c"),
-    "external": ("#fbe7c6", "#5a3b00", "#7d5a1a"),
 }
 
 # Kardinalitäten: (mindestens, höchstens)
@@ -79,6 +78,8 @@ def type_label(schema: dict) -> str:
         return TYPES.get(ref(schema), "eingebettet")
     if "enum" in schema:
         return "Auswahl"
+    if isinstance(schema["type"], list):
+        return "Zahl"
     if schema["type"] == "array":
         return "Liste" if "$ref" in schema["items"] else "Liste von Texten"
     return {"string": "Text", "boolean": "ja / nein", "object": "eingebettet"}[schema["type"]]
@@ -109,11 +110,10 @@ class Diagram:
     def draw_box(self, box: dict) -> None:
         x, y, h = box["x"], box["y"], box["h"]
         fill, ink, soft = COLORS[box["kind"]]
-        dash = ' stroke-dasharray="7 5"' if box["kind"] == "external" else ""
         self.svg += [
             f'<rect x="{x}" y="{y}" width="{WIDTH}" height="{h}" rx="6" fill="#fff"/>',
             f'<path d="M{x} {y + HEAD}V{y + 6}a6 6 0 0 1 6 -6H{x + WIDTH - 6}a6 6 0 0 1 6 6V{y + HEAD}Z" fill="{fill}"/>',
-            f'<rect x="{x}" y="{y}" width="{WIDTH}" height="{h}" rx="6" fill="none" stroke="{LINE}" stroke-width="1.5"{dash}/>',
+            f'<rect x="{x}" y="{y}" width="{WIDTH}" height="{h}" rx="6" fill="none" stroke="{LINE}" stroke-width="1.5"/>',
             f'<text x="{x + 12}" y="{y + 20}" font-size="15" font-weight="700" fill="{ink}">{self.t(box["title"])}</text>',
             f'<text x="{x + 12}" y="{y + 37}" font-size="12" fill="{soft}">{box["sub"]}</text>',
         ]
@@ -208,16 +208,15 @@ class Diagram:
         y = self.box("hornet", COL[3], y, "Verknüpfung mit hornet", "projects[ ].hornet", props("HornetVerknuepfung"),
                      keys={"id": "FK"}) + GAP
         self.box("star", COL[3], y, "Eigenleistung (STAR)", "projects[ ].star", props("Eigenleistung"))
-        self.box("reference", COL[4], hornet_y, "Projektreferenz", self.t("externes System hornet-ARC"),
-                 {"id": {"type": "string"}}, "external", {"id": "PK"})
+        self.box("reference", COL[4], hornet_y, "Projektreferenz (hornet)", f'{self.t("Sammlung")} project_references',
+                 props("Projektreferenz"), "collection", {"_id": "PK", "refnr": "UK"})
 
         section = lambda key: (key, MANY if is_list(key) else OPTIONAL)
         self.fan("cv", {key: section(key) for key in LEFT}, -1)
         self.fan("cv", {key: section(key) for key in RIGHT}, 1)
         self.fan("languages", {"other": ("language", MANY)}, 1)
         self.fan("projects", {"hornet": ("hornet", OPTIONAL), "star": ("star", OPTIONAL)}, 1)
-        y = self.row_y("hornet", "id")
-        self.relation([(COL[3] + WIDTH, y), (COL[4], y)], MANY, OPTIONAL, dashed=True)
+        self.relation([(COL[3] + WIDTH, self.row_y("hornet", "id")), (COL[4], self.row_y("reference", "_id"))], MANY, OPTIONAL, dashed=True)
 
         y = self.row_y("profile", "ownerId")
         self.relation([(COL[0] + WIDTH, y), (COL[2], y)], OPTIONAL, MANY, dashed=True)
@@ -231,7 +230,7 @@ class Diagram:
 
         for box in self.boxes.values():
             self.draw_box(box)
-        self.legend(COL[4], self.boxes["certificates"]["y"])
+        self.legend(COL[4], self.boxes["reference"]["y"] + self.boxes["reference"]["h"] + 60)
 
         width = COL[4] + WIDTH + 50
         title = self.t("Datenmodell firefly-ARC")
@@ -257,7 +256,7 @@ class Diagram:
             y += 30
         add(f'<path d="M{x} {y}H{x + 60}" class="line" stroke-dasharray="7 5"/>')
         label(y, "Verweis über Kennung")
-        for kind, text in (("collection", "eigene MongoDB-Sammlung"), ("embedded", "eingebettet im Profil"), ("external", "außerhalb von firefly")):
+        for kind, text in (("collection", "eigene MongoDB-Sammlung"), ("embedded", "eingebettet im Profil")):
             y += 30
             add(f'<rect x="{x}" y="{y - 9}" width="60" height="18" rx="4" fill="{COLORS[kind][0]}" stroke="{LINE}"/>')
             label(y, text)

@@ -2,7 +2,7 @@
 #
 # Aufbau: JSON Schema (Draft 2020-12), als YAML geschrieben.
 #   x-datenbank   Sammlungen, Indizes und Beziehungen
-#   $defs         Dokumente (Profil, Profilversion), Lebenslauf und seine Bausteine
+#   $defs         Dokumente (Profil, Profilversion, Projektreferenz), Lebenslauf und seine Bausteine
 #
 # Lesehilfe
 #   title         Beschriftung im Formular
@@ -22,10 +22,11 @@
 
 $schema: https://json-schema.org/draft/2020-12/schema
 title: Datenmodell firefly-ARC
-description: Ein Dokument aus einer der beiden Sammlungen.
+description: Ein Dokument aus einer der Sammlungen profiles, profile_versions oder project_references.
 anyOf:
   - $ref: "#/$defs/Profil"
   - $ref: "#/$defs/Profilversion"
+  - $ref: "#/$defs/Projektreferenz"
 
 x-datenbank:
   system: MongoDB Community 4.4
@@ -46,6 +47,16 @@ x-datenbank:
       indizes:
         - felder: { ownerId: 1, nameKey: 1 }
           eindeutig: true
+    project_references:
+      beschreibung: Projektreferenzen (hornet), gemeinsam gepflegt von allen Angemeldeten.
+      dokument: "#/$defs/Projektreferenz"
+      indizes:
+        - felder: { refnr: 1 }
+          eindeutig: true
+    counters:
+      beschreibung: >-
+        Nur intern. refnr merkt sich die zuletzt vergebene Referenznummer (last), takeover, wann und wie viele
+        Referenzen aus der früheren hornet-Anwendung übernommen wurden (at, count).
   beziehungen:
     - von: profile_versions.ownerId
       nach: profiles.ownerId
@@ -54,9 +65,11 @@ x-datenbank:
         Gleiche Kennung, von der Datenbank nicht erzwungen. Versionen kann es auch geben,
         wenn noch keine Standardversion gespeichert ist.
     - von: projects[].hornet.id
-      nach: Projektreferenz in hornet-ARC
+      nach: project_references._id
       art: n:1
-      hinweis: Externes System. Im Profil liegt eine Kopie der Angaben, die beim Laden aufgefrischt wird.
+      hinweis: >-
+        Von der Datenbank nicht erzwungen. Im Profil liegt eine Kopie der Angaben, die beim Laden aufgefrischt
+        wird und bleibt, wenn die Referenz gelöscht wird.
 
 $defs:
 
@@ -112,6 +125,47 @@ $defs:
         description: Was macht diese Version anders? Pflichtangabe.
       de: { $ref: "#/$defs/Lebenslauf", description: Deutsche Fassung }
       en: { $ref: "#/$defs/Lebenslauf", description: Englische Fassung }
+      createdAt: { $ref: "#/$defs/Zeitpunkt" }
+      updatedAt: { $ref: "#/$defs/Zeitpunkt" }
+
+  Projektreferenz:
+    title: Projektreferenz (Sammlung project_references)
+    description: Die API gibt _id als id aus. Leere Angaben sind leere Strings.
+    type: object
+    additionalProperties: false
+    required: [_id, refnr, name, kunde, von, bis, laufend, volumenPT, volumenEUR, klassifizierung, beschreibung,
+               situation, herausforderungen, loesung, sonstiges, abteilung, sharepoint, kritis, themen, createdAt, updatedAt]
+    anyOf:   # Volumen in PT oder EUR (oder beides)
+      - properties: { volumenPT: { type: number } }
+      - properties: { volumenEUR: { type: number } }
+    properties:
+      _id: { type: string, minLength: 1, description: "Zufällige Kennung, bei übernommenen Referenzen die aus dem früheren hornet." }
+      refnr: { type: string, description: "Lesbare Nummer. Wird nie wiederverwendet.", examples: [hornet-arc-0001] }
+      name: { title: Projektname, type: string, minLength: 1, maxLength: 200 }
+      kunde: { title: Auftraggeber, type: string, minLength: 1, maxLength: 200 }
+      von: { title: Von, $ref: "#/$defs/MonatOderJahr" }
+      bis: { title: Bis, $ref: "#/$defs/MonatOderJahr", description: Leer bei laufenden Projekten. }
+      laufend: { title: Projekt läuft noch, type: boolean }
+      volumenPT: { title: Volumen in Personentagen, type: [number, "null"], minimum: 0 }
+      volumenEUR: { title: Volumen in Euro, type: [number, "null"], minimum: 0 }
+      klassifizierung:
+        title: Informationsklassifizierung
+        enum: [Öffentlich, Intern, Vertraulich, Streng vertraulich]
+      beschreibung: { title: Kurze Projektbeschreibung, type: string, minLength: 1, maxLength: 1500 }
+      situation: { title: Ausgangssituation des Kunden, type: string, maxLength: 8000 }
+      herausforderungen: { title: Herausforderungen, type: string, maxLength: 8000 }
+      loesung: { title: Lösung, type: string, maxLength: 8000 }
+      sonstiges: { title: Sonstiges, type: string, maxLength: 8000 }
+      abteilung: { title: Informationsquelle, type: string, maxLength: 40, description: Abteilungskürzel. Im Formular Pflicht. }
+      sharepoint: { title: SharePoint-Link, $ref: "#/$defs/Link", maxLength: 2000, description: Im Formular Pflicht. }
+      kritis:
+        title: KRITIS-Sektor
+        enum: [Energie, Wasser, Ernährung, IT und TK, Gesundheit, Finanz- und Versicherungswesen, Transport und Verkehr,
+               Staat und Verwaltung, Medien und Kultur, Siedlungsabfallentsorgung, Kein KRITIS]
+      themen:
+        title: Themen
+        type: array
+        items: { type: string, enum: [Informationssicherheit, Softwareentwicklung, Trustworthy AI, Souveräne Cloud] }
       createdAt: { $ref: "#/$defs/Zeitpunkt" }
       updatedAt: { $ref: "#/$defs/Zeitpunkt" }
 
@@ -249,12 +303,12 @@ $defs:
 
   HornetVerknuepfung:
     title: Verknüpfung mit hornet
-    description: Kopie der Angaben aus hornet-ARC. Unbekannte Angaben sind leere Strings.
+    description: Kopie der Angaben aus der Projektreferenz. Unbekannte Angaben sind leere Strings.
     type: object
     additionalProperties: false
     required: [id]
     properties:
-      id: { type: string, minLength: 1, description: Kennung der Projektreferenz in hornet }
+      id: { type: string, minLength: 1, description: _id der Projektreferenz }
       refnr: { type: string, description: Lesbare Nummer, examples: [hornet-arc-0001] }
       classification:
         type: string
@@ -361,6 +415,12 @@ $defs:
     pattern: "^(\\d{4}-(0[1-9]|1[0-2]))?$"
     description: JJJJ-MM. Bei Projekten aus hornet auch leer.
     examples: ["2024-03"]
+
+  MonatOderJahr:
+    type: string
+    pattern: "^(\\d{4}(-(0[1-9]|1[0-2]))?)?$"
+    description: JJJJ-MM oder nur JJJJ.
+    examples: ["2024-03", "2024"]
 
   Laufend:
     type: boolean

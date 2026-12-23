@@ -13,26 +13,30 @@ let unauthorized = () => {};
 export const onUnauthorized = (fn) => { unauthorized = fn; };
 
 // Fehler tragen status und detail (Meldung des Service, falls es eine gibt)
-async function request(path, headers, opts) {
+async function send(path, headers, opts) {
   if (userId) headers['X-User-Id'] = userId;
   const res = await fetch(`api${path}`, { headers, ...opts });
+  if (res.ok) return res;
+  if (res.status === 401) unauthorized();
   const body = await res.json().catch(() => ({}));
-  if (res.ok) return body;
   const detail = typeof body.detail === 'string' ? body.detail : '';
   throw Object.assign(new Error(typeof body.detail === 'string' ? detail : `Fehler ${res.status}`), { status: res.status, detail });
 }
 
-export async function api(path, opts = {}) {
-  try {
-    return await request(path, { 'Content-Type': 'application/json' }, opts);
-  } catch (err) {
-    if (err.status === 401) unauthorized();
-    throw err;
-  }
-}
+const JSON_TYPE = { 'Content-Type': 'application/json' };
+const readJson = (res) => res.json().catch(() => ({}));
 
-export function upload(path, file) {
+export const api = async (path, opts = {}) => readJson(await send(path, { ...JSON_TYPE }, opts));
+
+export async function upload(path, file) {
   const form = new FormData();
   form.append('file', file);
-  return request(path, {}, { method: 'POST', body: form });
+  return readJson(await send(path, {}, { method: 'POST', body: form }));
+}
+
+/** Datei vom Service holen: { blob, filename }. */
+export async function download(path, opts = {}) {
+  const res = await send(path, { ...JSON_TYPE }, opts);
+  const name = /filename\*=UTF-8''([^;]+)/.exec(res.headers.get('Content-Disposition') || '');
+  return { blob: await res.blob(), filename: name ? decodeURIComponent(name[1]) : 'download' };
 }

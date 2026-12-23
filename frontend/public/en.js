@@ -194,6 +194,9 @@ export const EN = {
   'Nicht übersetzte Angaben': 'Entries not translated',
   'Vorschlag verwerfen': 'Discard draft',
   'Das Sprachmodell hat keine Übersetzung geliefert.': 'The language model did not return a translation.',
+  // Die beiden Fenster
+  'Bereiche': 'Sections',
+  'Projektreferenzen': 'Project references',
   // Projekte aus hornet und Eigenleistung (STAR)
   'Projekt in hornet suchen': 'Find a project in hornet',
   'Titel, Auftraggeber, Thema oder ID': 'Title, client, topic or ID',
@@ -204,8 +207,6 @@ export const EN = {
   'Treffer': 'result(s)',
   'Verknüpfen': 'Link',
   'Verknüpft ✓': 'Linked ✓',
-  'hornet ist zurzeit nicht erreichbar.': 'hornet is currently not reachable.',
-  'Die Anbindung an hornet ist nicht eingerichtet (HORNET_URL).': 'The connection to hornet is not set up (HORNET_URL).',
   'Mehr zum Projekt aus hornet': 'More about the project from hornet',
   'Ausgangssituation': 'Initial situation',
   'Herausforderungen': 'Challenges',

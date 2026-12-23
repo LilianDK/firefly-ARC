@@ -9,6 +9,20 @@ import { $, closeable, el } from './dom.js';
 
 const RELEASES = [
   {
+    version: '0.2.0',
+    date: '2026-12-23',
+    de: [
+      'hornet ist jetzt Teil von firefly: Projektreferenzen erfassen, filtern, merken und als Word-Steckbrief herunterladen, im eigenen Fenster „Projektreferenzen“',
+      'Projektsuche im Profil und Projektreferenzen nutzen denselben Datenbestand, Änderungen sind sofort im Profil zu sehen',
+      'Vorhandene Referenzen werden einmalig aus dem bisherigen hornet übernommen, Verknüpfungen bleiben erhalten',
+    ],
+    en: [
+      'hornet is now part of firefly: record, filter and bookmark project references and download them as Word fact sheets, in their own “Project references” window (in German)',
+      'The project search in your profile and the project references share the same data, changes show up in the profile right away',
+      'Existing references are copied once from the previous hornet application, links are kept',
+    ],
+  },
+  {
     version: '0.1.0',
     de: [
       'Eigenes Profil im Europass-Format auf Deutsch und Englisch pflegen, mit Live-Vorschau des Lebenslaufs',

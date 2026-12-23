@@ -17,6 +17,8 @@ class Database:
         )
         # Weitere Versionen des Profils: Name je Mitarbeiter eindeutig
         await self.versions.create_index([("ownerId", ASCENDING), ("nameKey", ASCENDING)], unique=True)
+        # Projektreferenzen (hornet): Nummer eindeutig
+        await self.references.create_index([("refnr", ASCENDING)], unique=True)
 
     async def close(self) -> None:
         if self.client is not None:
@@ -36,6 +38,15 @@ class Database:
     @property
     def versions(self) -> AsyncCollection:
         return self._collection("profile_versions")
+
+    @property
+    def references(self) -> AsyncCollection:
+        return self._collection("project_references")
+
+    @property
+    def counters(self) -> AsyncCollection:
+        """Letzte vergebene Referenznummer und der Vermerk über die Übernahme aus hornet."""
+        return self._collection("counters")
 
 
 database = Database()
