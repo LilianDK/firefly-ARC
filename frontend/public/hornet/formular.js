@@ -4,6 +4,7 @@ import { KEIN_KRITIS, KLASSIFIZIERUNGEN, KRITIS, STANDARD_KLASSIFIZIERUNG, STORA
 import { clearUploadMessage, initDokument } from "./dokument.js";
 import { $, $$ } from "./dom.js";
 import { esc } from "./format.js";
+import { initFormulierung, resetFormulierung } from "./formulierung.js";
 import { initKorrektur, llmCheck, resetKorrektur } from "./korrektur.js";
 import { SAVE_FAILED, toast } from "./meldungen.js";
 import { findErrors } from "./pruefung.js";
@@ -15,6 +16,7 @@ let onSaved = async () => {};
 
 const TEXT_FIELDS = ["name", "kunde", "von", "bis", "beschreibung", "situation", "herausforderungen", "loesung", "sonstiges", "abteilung", "sharepoint"];
 const KORREKTUR_FIELDS = ["name", "kunde", "beschreibung", "situation", "herausforderungen", "loesung", "sonstiges"];
+const FORMULIERUNG_FIELDS = ["name", "beschreibung", "situation", "herausforderungen", "loesung", "sonstiges"];
 const themaBoxes = () => $$('input[name="thema"]');
 const setThemen = list => themaBoxes().forEach(c => c.checked = list.includes(c.value));
 function setLaufend(on) { $("f_laufend").checked = on; $("f_bis").disabled = on; if (on) $("f_bis").value = ""; }
@@ -46,10 +48,11 @@ export function openForm(r) {
   $("scrim").hidden = false; $("panel").hidden = false;
   if (!r) $("f_abteilung").value = store.getText(STORAGE.quelle);  // zuletzt verwendete Informationsquelle
   resetKorrektur();
+  resetFormulierung();
   // Fokus: bei neuer Referenz ohne vorausgefüllte Quelle auf die Quelle, sonst auf den Projektnamen
   setTimeout(() => (!r && !$("f_abteilung").value ? $("f_abteilung") : $("f_name")).focus(), 30);
 }
-export function closeForm() { $("scrim").hidden = true; $("panel").hidden = true; editingId = null; }
+export function closeForm() { $("scrim").hidden = true; $("panel").hidden = true; editingId = null; resetFormulierung(); }
 
 function markErr(key, msg) {
   const f = document.querySelector(`.ref-field[data-f="${key}"]`);
@@ -111,6 +114,7 @@ function applyDocumentFields(f) {
   if (Array.isArray(f.themen) && f.themen.length) { setThemen(f.themen); n++; }
   setLaufend(!!f.laufend);
   updCounter();
+  resetFormulierung();
   return n;
 }
 
@@ -135,5 +139,6 @@ export function initFormular(callbacks) {
   $("f_laufend").addEventListener("change", e => setLaufend(e.target.checked));
   $("f_beschreibung").addEventListener("input", updCounter);
   initKorrektur(KORREKTUR_FIELDS.map(k => $("f_" + k)));
+  FORMULIERUNG_FIELDS.forEach(k => initFormulierung(k, $("f_" + k)));
   initDokument(applyDocumentFields);
 }

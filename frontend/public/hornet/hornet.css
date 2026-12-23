@@ -348,6 +348,22 @@
 }
 .hornet .llmhint code { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink) }
 
+/* Formulierungsvorschläge (formulierung.js) */
+.hornet .wording-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px }
+.hornet .wording-btn { border: 0; padding: 2px 0; background: none; color: var(--accent); font-size: var(--text-hint); font-weight: 600; cursor: pointer }
+.hornet .wording-btn:hover { text-decoration: underline }
+.hornet .wording-btn:disabled { color: var(--muted); font-weight: 400; cursor: not-allowed; text-decoration: none }
+.hornet .wording { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius-card); background: var(--panel) }
+.hornet .wording[hidden] { display: none }
+.hornet .wording p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; font-size: var(--fs-md) }
+.hornet .wording .wording-msg { font-size: var(--text-hint); color: var(--muted) }
+.hornet .wording .wording-msg.err, .hornet .wording .wording-warn { font-size: var(--text-hint); color: var(--danger) }
+.hornet .wording-item { display: grid; gap: 4px; padding: 8px 10px 10px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface) }
+.hornet .wording-item.active { border-color: var(--accent) }
+.hornet .wording-item-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--text-label) }
+.hornet .wording .btn { padding: var(--button-pad-small); font-size: var(--text-button-small) }
+.hornet .wording-foot { display: flex; flex-wrap: wrap; gap: 4px }
+
 /* ---------- Datenpflege: Tabelle der Abteilungskürzel ---------- */
 .hornet .pt { width: 100%; border-collapse: collapse; font-size: var(--fs-md) }
 .hornet .pt th { text-align: left; font-weight: 600; font-size: var(--fs-xs); color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line) }

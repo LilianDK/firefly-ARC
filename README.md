@@ -90,6 +90,7 @@ Lokal mit Portal: `python server/server.py` im Portal-Repo starten und in `.env`
 | GET | `/api/admin/profiles/{ownerId}` | Nur Admins: zuletzt gepflegte Version einer Person, nur lesend |
 | POST | `/api/me/import` | Lebenslauf hochladen (multipart, Feld `file`), Antwort: Profilentwurf `{de, en}`, speichert nichts |
 | POST | `/api/translate` | Texte eines Abschnitts übersetzen, Body `{lang, texts: {name: text}}` mit `lang` als Zielsprache, Antwort `{texts}`, speichert nichts |
+| POST | `/api/formulierungen` | Notizen für ein Feld einer Projektreferenz ausformulieren, Body `{feld, text}`, Antwort `{vorschlaege: [{fassung, text, neueZahlen}]}`, speichert nichts |
 | POST | `/api/proofread` | Eine Zeile prüfen, Body `{lang, text}`, Antwort `{corrections: [{start, end, original, replacement}]}`, speichert nichts |
 | GET | `/api/hornet/projects?q=…` | Projektreferenzen für das Profil suchen, Antwort `{projects, total}` (höchstens 20 Treffer) |
 | POST | `/api/hornet/projects/lookup` | Aktueller Stand verknüpfter Projekte, Body `{ids}`, Antwort `{projects, missing}` |
@@ -111,6 +112,7 @@ Lokal mit Portal: `python server/server.py` im Portal-Repo starten und in `.env`
 hornet war früher eine eigene Anwendung und ist jetzt das zweite Fenster von firefly: „Projektreferenzen“ in der Kopfzeile, direkt erreichbar über `#referenzen` (z. B. `/firefly/#referenzen`). Profile und Referenzen teilen sich Profil-Service, Datenbank, Anmeldung und KI-Verbindung.
 
 - **Referenzen pflegen:** anlegen, bearbeiten, löschen, nach Stichworten suchen, filtern, sortieren. Eine PDF- oder Word-Datei füllt das Formular vor, gespeichert wird erst nach Prüfung. Korrekturvorschläge gibt es wie im Profil. Die Oberfläche ist nur auf Deutsch.
+- **Besser formulieren:** Projektname, Beschreibung, Ausgangssituation, Herausforderungen, Lösung und Sonstiges lassen sich grob ausfüllen. „✦ Besser formulieren“ am Feld schlägt dann bis zu drei Fassungen vor (knapp, sachlich, professionell), passend zum Zweck des Feldes. Der Text ändert sich erst mit „Übernehmen“, der eigene Text lässt sich zurückholen. Zahlen, die nicht in den Notizen stehen, werden markiert. Was in welches Feld gehört, steht als Anweisung in `app/hornet/formulierung.py`.
 - **Weitergeben:** einzelne oder gemerkte Referenzen als Word-Steckbrief, alle als CSV oder JSON über die API.
 - **Datenpflege:** ein Abteilungskürzel in allen Referenzen umbenennen.
 - **Wer darf was?** Alle Angemeldeten sehen, ändern und löschen alle Referenzen, auch vertrauliche. Ohne App-Portal gibt es keine Anmeldung, dann gilt das für alle, die firefly erreichen.
@@ -366,7 +368,7 @@ services/profile-service/    Python-Microservice (FastAPI + PyMongo Async)
   app/auth.py                Anmeldung über das App-Portal, Rollen
   app/profiles.py            Prüfung, Ausgabe und Speichern eines Profils
   app/db.py                  MongoDB-Anbindung
-  app/hornet/                Projektreferenzen: Prüfung, Speichern, Word/CSV, Dokument auslesen, Übernahme
+  app/hornet/                Projektreferenzen: Prüfung, Speichern, Word/CSV, Dokument auslesen, Formulierungsvorschläge, Übernahme
   app/llm_settings.py        KI-Verbindung: Werte aus der Umgebung, Erreichbarkeit prüfen
   app/llm.py                 Gemeinsames für LLM-Anfragen, Textanfragen für Korrektur und Übersetzung
   app/cv_import.py           Lebenslauf-Import: Extraktor aufrufen, Ergebnis aufbereiten
