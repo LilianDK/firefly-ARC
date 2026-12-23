@@ -5,7 +5,6 @@ import { t } from './i18n.js';
 import { renderPhoto } from './photo.js';
 import { attachProofread } from './proofread.js';
 import { renderTags } from './tags.js';
-import { renderTranslate } from './translate.js';
 
 let uid = 0;
 const nextId = () => `f${++uid}`;
@@ -92,12 +91,7 @@ function renderField(f, obj, ctx, inputsByKey) {
     input._def = f;
     inputsByKey[f.key] = input;
   }
-  // Übersetzung wie die Korrekturvorschläge, aber nicht für Schlagwörter: dort steht der Text nicht im Eingabefeld
-  const translatable = f.type === 'textarea' || (f.proof && f.type !== 'tags');
-  const hint = [
-    translatable ? renderTranslate({ input, owner: obj, key: f.key }) : null,
-    f.hint ? el('small', { class: 'hint', text: t(f.hint) }) : null,
-  ];
+  const hint = f.hint ? el('small', { class: 'hint', text: t(f.hint) }) : null;
   if (f.type === 'textarea' || f.proof) {
     // Live-Korrekturvorschläge: Zustand neben der Beschriftung, Vorschläge unter dem Feld
     const state = el('span', { class: 'proof-state' });

@@ -6,7 +6,6 @@ import { $, el, fieldButton } from './dom.js';
 import { getLang, t } from './i18n.js';
 import { carryOver, inputSource, segments } from './proofread-text.js';
 import { store } from './storage.js';
-import { offersTranslation } from './translate.js';
 
 const TYPING_PAUSE = 1200;    // ms ohne Eingabe, bevor geprüft wird
 const ERROR_PAUSE = 60_000;   // ms Ruhe nach einem Fehler
@@ -122,8 +121,7 @@ function setStatus(message) {
 async function pump() {
   fields = fields.filter((f) => f.input.isConnected);
   if (!enabled || Date.now() < pausedUntil) return;
-  // Was zum Übersetzen angeboten wird, nicht als Text der falschen Sprache korrigieren
-  const queue = waiting().filter((s) => !offersTranslation(s.text, s.field.lang));
+  const queue = waiting();
   if (running) {
     if (queue.some((s) => s.key === running.key)) return;
     running.controller.abort();   // Text wurde inzwischen geändert

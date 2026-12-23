@@ -1,41 +1,46 @@
-"""Übersetzung eines Feldes, das LLM wird simuliert."""
+"""Übersetzung der Texte eines Abschnitts, das LLM wird simuliert."""
 
 import json
 
 import httpx
 import pytest
 
-from app import translate
+
+def answer(content):
+    return lambda _r: httpx.Response(200, json={"message": {"content": json.dumps(content)}})
 
 
-def answer(text):
-    return lambda _r: httpx.Response(200, json={"message": {"content": json.dumps({"translation": text})}})
+def post(llm, texts, lang="de"):
+    return llm["client"].post("/api/translate", json={"lang": lang, "texts": texts})
 
 
-@pytest.mark.parametrize("lang, direction", [("de", "von Englisch nach Deutsch"), ("en", "von Deutsch nach Englisch")])
-def test_zielsprache(llm, lang, direction):
-    llm["answer"] = answer("Zeile 1\nZeile 2")
-    r = llm["client"].post("/api/translate", json={"lang": lang, "text": "Line 1\nLine 2"})
+@pytest.mark.parametrize("lang, target", [("de", "nach Deutsch"), ("en", "nach Englisch")])
+def test_zielsprache_und_schluessel(llm, lang, target):
+    texts = {"position_1": "Entwickler", "description_2": "Zeile 1\nZeile 2"}
+    llm["answer"] = answer({"position_1": "Developer", "description_2": "Line 1\nLine 2", "erfunden": "x"})
+    r = post(llm, texts, lang)
     assert r.status_code == 200, r.text
-    assert r.json() == {"text": "Zeile 1\nZeile 2"}
+    assert r.json() == {"texts": {"position_1": "Developer", "description_2": "Line 1\nLine 2"}}
     payload = json.loads(llm["calls"][0].content)
-    assert direction in payload["messages"][0]["content"]
-    assert payload["format"] == translate.SCHEMA
+    assert target in payload["messages"][0]["content"]
+    assert json.loads(payload["messages"][1]["content"].removeprefix("<text>").removesuffix("</text>")) == texts
+    assert payload["format"]["required"] == list(texts)
 
 
-def test_markierung_wird_entfernt(llm):
-    llm["answer"] = answer("<text>Leitung des Teams</text>")
-    assert llm["client"].post("/api/translate", json={"lang": "de", "text": "Managed the team"}).json() == {"text": "Leitung des Teams"}
+def test_ausgelassenes_fehlt(llm):
+    llm["answer"] = answer({"a": "Leitung", "b": " ", "c": 1})
+    assert post(llm, {"a": "Lead", "b": "x", "c": "y", "d": "z"}).json() == {"texts": {"a": "Leitung"}}
 
 
-@pytest.mark.parametrize("text", ["", "  ", "Managed the team"])
-def test_keine_uebersetzung_geliefert(llm, text):
-    llm["answer"] = answer(text)
-    r = llm["client"].post("/api/translate", json={"lang": "de", "text": "Managed the team"})
-    assert r.status_code == 502 and "keine Übersetzung" in r.json()["detail"]
+@pytest.mark.parametrize("content", [{}, {"a": ""}, ["x"], "x"])
+def test_keine_uebersetzung_geliefert(llm, content):
+    llm["answer"] = answer(content)
+    assert post(llm, {"a": "Managed the team"}).status_code == 502
 
 
 def test_ungueltige_eingaben(llm):
-    for body in ({"lang": "fr", "text": "x"}, {"lang": "de", "text": " "}, {"lang": "de", "text": "x" * 6001}, ["de"]):
-        assert llm["client"].post("/api/translate", json=body).status_code == 400
+    assert post(llm, {"a": "x"}, "fr").status_code == 400
+    for texts in (None, {}, ["x"], {"a": " "}, {"a": 1}, {"a b": "x"}, {"a": "x" * 12001}, {f"a{i}": "x" for i in range(61)}):
+        assert post(llm, texts).status_code == 400
+    assert llm["client"].post("/api/translate", json=["de"]).status_code == 400
     assert llm["calls"] == []

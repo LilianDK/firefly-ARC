@@ -2,6 +2,7 @@
 // Diese Beschreibung steuert Formular und Vorschau gleichermaßen.
 // proof: true = Live-Korrekturvorschläge auch in diesem einzeiligen Feld oder Tag-Feld
 // (mehrzeilige Felder haben sie immer). Nicht für Namen, Firmen, Orte und Links.
+// properName: true = Eigenname, bleibt beim Übersetzen des Profils unverändert.
 
 export const CEFR = ['', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
@@ -62,7 +63,7 @@ export const SECTIONS = [
     summary: (it) => [it.position, it.employer].filter(Boolean).join(' – '),
     fields: [
       { key: 'position', label: 'Beruf oder Funktion', type: 'text', proof: true },
-      { key: 'employer', label: 'Arbeitgeber', type: 'text' },
+      { key: 'employer', label: 'Arbeitgeber', type: 'text', properName: true },
       ...place,
       ...period,
       { key: 'description', label: 'Wichtigste Tätigkeiten und Zuständigkeiten', type: 'textarea', rows: 4, hint: 'Jede Zeile wird in der Vorschau zu einem Aufzählungspunkt.' },
@@ -76,7 +77,7 @@ export const SECTIONS = [
     summary: (it) => [it.qualification, it.organisation].filter(Boolean).join(' – '),
     fields: [
       { key: 'qualification', label: 'Bezeichnung der erworbenen Qualifikation', type: 'text', proof: true, placeholder: 'z. B. Master of Science Informatik' },
-      { key: 'organisation', label: 'Bildungs- oder Ausbildungseinrichtung', type: 'text' },
+      { key: 'organisation', label: 'Bildungs- oder Ausbildungseinrichtung', type: 'text', properName: true },
       ...place,
       ...period,
       { key: 'fieldOfStudy', label: 'Studienfach / Fachrichtung', type: 'text', proof: true },
@@ -104,7 +105,7 @@ export const SECTIONS = [
           { key: 'spokenProduction', label: 'Zusammenhängendes Sprechen', short: 'Sprechen', type: 'cefr', fifth: true },
           { key: 'spokenInteraction', label: 'An Gesprächen teilnehmen', short: 'Gespräch', type: 'cefr', fifth: true },
           { key: 'writing', label: 'Schreiben', type: 'cefr', fifth: true },
-          { key: 'certificate', label: 'Zertifikat / Diplom', type: 'text', placeholder: 'z. B. TOEFL iBT 110, 2022' },
+          { key: 'certificate', label: 'Zertifikat / Diplom', type: 'text', properName: true, placeholder: 'z. B. TOEFL iBT 110, 2022' },
         ],
       },
     ],
@@ -140,7 +141,7 @@ export const SECTIONS = [
     summary: (it) => it.title,
     fields: [
       { key: 'title', label: 'Bezeichnung', type: 'text' },
-      { key: 'organisation', label: 'Ausstellende Stelle', type: 'text', half: true },
+      { key: 'organisation', label: 'Ausstellende Stelle', type: 'text', properName: true, half: true },
       { key: 'date', label: 'Datum', type: 'month', half: true },
       { key: 'validUntil', label: 'Gültig bis', type: 'month', half: true },
       { key: 'link', label: 'Link / Nachweis', type: 'url', half: true },
@@ -154,12 +155,12 @@ export const SECTIONS = [
     itemLabel: 'Veröffentlichung',
     summary: (it) => it.title,
     fields: [
-      { key: 'title', label: 'Titel', type: 'text' },
+      { key: 'title', label: 'Titel', type: 'text', properName: true },
       { key: 'type', label: 'Art', type: 'select', half: true, options: [['', '–'], ['Artikel', 'Artikel'], ['Buch', 'Buch'], ['Buchkapitel', 'Buchkapitel'], ['Konferenzbeitrag', 'Konferenzbeitrag'], ['Blogbeitrag', 'Blogbeitrag'], ['Sonstiges', 'Sonstiges']] },
       { key: 'date', label: 'Datum', type: 'month', half: true },
-      { key: 'publisher', label: 'Verlag / Medium', type: 'text', half: true },
+      { key: 'publisher', label: 'Verlag / Medium', type: 'text', properName: true, half: true },
       { key: 'link', label: 'Link', type: 'url', half: true },
-      { key: 'authors', label: 'Autor(en)', type: 'text' },
+      { key: 'authors', label: 'Autor(en)', type: 'text', properName: true },
       { key: 'description', label: 'Beschreibung', type: 'textarea', rows: 2 },
     ],
   },
@@ -184,7 +185,7 @@ export const SECTIONS = [
     itemLabel: 'Mitgliedschaft',
     summary: (it) => it.organisation,
     fields: [
-      { key: 'organisation', label: 'Organisation / Netzwerk', type: 'text', half: true },
+      { key: 'organisation', label: 'Organisation / Netzwerk', type: 'text', properName: true, half: true },
       { key: 'role', label: 'Funktion', type: 'text', proof: true, half: true },
       ...period,
       { key: 'description', label: 'Beschreibung', type: 'textarea', rows: 2 },
