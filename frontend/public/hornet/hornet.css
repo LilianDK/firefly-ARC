@@ -387,3 +387,11 @@
 @media (max-width: 560px) {
   .hornet .line > .ref-field, .hornet .zrrow > .ref-field { width: 100% !important }
 }
+
+/* Drucken: ganze Tabellenseite statt nur des sichtbaren Ausschnitts */
+@media print {
+  .hornet { height: auto; overflow: visible }
+  .hornet::before { display: none }
+  .hornet .ref-list { overflow: visible }
+  .hornet tr { break-inside: avoid }
+}

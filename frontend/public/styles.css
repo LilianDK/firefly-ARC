@@ -442,8 +442,6 @@ details.item[open] > summary { border-bottom: var(--border-width) solid var(--li
   @page { size: A4; margin: 14mm 14mm 16mm; } /* Seitenränder beim Drucken */
   body { background: #fff; }
   .topbar, .editor, .pane-tabs, .admin, .firefly, .release-notes, .data-model, .hornet > :not(.wrap), .hornet .ref-toolbar, .hornet .filters, .hornet .actions { display: none !important; }
-  .hornet { height: auto; overflow: visible; }
-  .hornet::before { display: none; }
   .layout { display: block; height: auto; }
   .preview-pane { display: block !important; background: none; border: 0; overflow: visible; }
   .preview-scroll { padding: 0; display: block; }
