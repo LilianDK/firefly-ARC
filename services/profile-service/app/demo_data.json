@@ -1,0 +1,4044 @@
+{
+ "profiles": [
+  {
+   "ownerId": "demo-miriam-falkenrath",
+   "de": {
+    "personal": {
+     "title": "Dr.",
+     "firstName": "Miriam",
+     "lastName": "Falkenrath",
+     "jobTitle": "Lead Consultant Informationssicherheit",
+     "nationality": [
+      "deutsch"
+     ],
+     "about": "Informationssicherheitsberaterin mit über zwölf Jahren Erfahrung in regulierten Branchen. Ich baue Managementsysteme auf, die im Audit bestehen und im Alltag funktionieren. Seit 2023 liegt mein Schwerpunkt auf der Absicherung von KI-Systemen in souveränen Cloud-Umgebungen."
+    },
+    "work": [
+     {
+      "position": "Lead Consultant Informationssicherheit",
+      "employer": "Musterberatung GmbH",
+      "city": "Berlin",
+      "country": "Deutschland",
+      "from": "2020-04",
+      "current": true,
+      "description": "Leitung eines Teams von acht Beraterinnen und Beratern für ISMS, NIS2 und KRITIS\nSicherheitskonzepte für KI-Anwendungen nach BSI IT-Grundschutz\nBewertung souveräner Cloud-Angebote anhand des BSI C5"
+     },
+     {
+      "position": "Informationssicherheitsbeauftragte",
+      "employer": "Beispielbank AG",
+      "city": "Frankfurt am Main",
+      "country": "Deutschland",
+      "from": "2014-02",
+      "to": "2020-03",
+      "description": "Aufbau des ISMS bis zur Erstzertifizierung nach ISO/IEC 27001\nSteuerung von Risikoanalysen und externen Audits"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Promotion (Dr. rer. nat.) Informatik",
+      "organisation": "Universität Beispielstadt",
+      "from": "2010-10",
+      "to": "2014-01",
+      "fieldOfStudy": "IT-Sicherheit",
+      "thesis": "Risikobasierte Zugriffskontrolle in verteilten Systemen"
+     },
+     {
+      "qualification": "Diplom Informatik",
+      "organisation": "Universität Beispielstadt",
+      "from": "2005-10",
+      "to": "2010-09",
+      "fieldOfStudy": "Informatik"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "Deutsch"
+     ],
+     "other": [
+      {
+       "language": "Englisch",
+       "listening": "C1",
+       "reading": "C1",
+       "spokenProduction": "C1",
+       "spokenInteraction": "C1",
+       "writing": "C1"
+      },
+      {
+       "language": "Französisch",
+       "listening": "B1",
+       "reading": "B1",
+       "spokenProduction": "B1",
+       "spokenInteraction": "B1",
+       "writing": "B1"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Informationssicherheit: ISO/IEC 27001, BSI IT-Grundschutz, NIS2, Threat Modeling\nProjektmanagement: PRINCE2, MS Project, Jira\nTrustworthy AI: EU AI Act, ISO/IEC 42001, OWASP Top 10 for LLM Applications\nProgrammierung: Python, Bash\nKI-Entwicklung: Red Teaming für LLM, RAG\nSouveräne Cloud: BSI C5, Confidential Computing, Bring Your Own Key"
+    },
+    "projects": [
+     {
+      "title": "Sicherheitskonzept für einen Behörden-Chatbot",
+      "from": "2024-03",
+      "to": "2025-02",
+      "current": false,
+      "hornet": {
+       "id": "demo-ref-01",
+       "refnr": "hornet-arc-demo-01",
+       "classification": "Intern",
+       "confidential": false,
+       "customer": "Landesamt Musterland",
+       "summary": "Sicherheitskonzept nach BSI IT-Grundschutz für einen Chatbot, der Bürgeranfragen mit einem lokal betriebenen Sprachmodell beantwortet."
+      },
+      "star": {
+       "situation": "Das Landesamt hatte noch keine Vorgaben für Sprachmodelle.",
+       "task": "Leitung des Teilprojekts Sicherheit bis zur Freigabe.",
+       "action": "Bedrohungsanalyse moderiert, Schutzbedarf festgestellt und Maßnahmen mit der Entwicklung abgestimmt.",
+       "result": "Freigabe ohne offene kritische Befunde."
+      }
+     },
+     {
+      "title": "NIS2-Programm",
+      "from": "2025-04",
+      "to": "",
+      "current": true,
+      "hornet": {
+       "id": "demo-ref-13",
+       "refnr": "hornet-arc-demo-13",
+       "classification": "Vertraulich",
+       "confidential": true,
+       "customer": "",
+       "summary": ""
+      },
+      "star": {
+       "situation": "Weitere Gesellschaften fallen unter NIS2.",
+       "task": "Projektleitung für vier Tochtergesellschaften.",
+       "action": "Gap-Analyse durchgeführt und einen gemeinsamen Maßnahmenplan erstellt.",
+       "result": "Meldeverfahren ist zentral eingerichtet."
+      }
+     }
+    ],
+    "certificates": [
+     {
+      "title": "Certified Information Systems Security Professional (CISSP)",
+      "organisation": "ISC2",
+      "date": "2018-06"
+     },
+     {
+      "title": "ISO/IEC 27001 Lead Auditor",
+      "organisation": "Muster-Akademie",
+      "date": "2016-11"
+     },
+     {
+      "title": "ISO/IEC 42001 Lead Implementer",
+      "organisation": "Muster-Akademie",
+      "date": "2024-09"
+     }
+    ],
+    "conferences": [
+     {
+      "title": "Beispieltage IT-Sicherheit",
+      "role": "Vortrag",
+      "date": "2025-05",
+      "city": "Bonn",
+      "country": "Deutschland",
+      "description": "Angriffe auf RAG-Systeme und wirksame Gegenmaßnahmen"
+     }
+    ],
+    "misc": {
+     "text": "Interesse an Projekten zu KI-Sicherheit in der öffentlichen Verwaltung\nDummy-Profil: Person, Arbeitgeber und Projekte sind frei erfunden"
+    }
+   },
+   "en": {
+    "personal": {
+     "title": "Dr.",
+     "firstName": "Miriam",
+     "lastName": "Falkenrath",
+     "jobTitle": "Lead Consultant Information Security",
+     "nationality": [
+      "German"
+     ],
+     "about": "Information security consultant with more than twelve years of experience in regulated industries. I build management systems that pass audits and work in day-to-day business. Since 2023 I have focused on securing AI systems in sovereign cloud environments."
+    },
+    "work": [
+     {
+      "position": "Lead Consultant Information Security",
+      "employer": "Musterberatung GmbH",
+      "city": "Berlin",
+      "country": "Germany",
+      "from": "2020-04",
+      "current": true,
+      "description": "Leading a team of eight consultants for ISMS, NIS2 and critical infrastructure\nSecurity concepts for AI applications based on BSI IT-Grundschutz\nAssessment of sovereign cloud offerings against BSI C5"
+     },
+     {
+      "position": "Information Security Officer",
+      "employer": "Beispielbank AG",
+      "city": "Frankfurt am Main",
+      "country": "Germany",
+      "from": "2014-02",
+      "to": "2020-03",
+      "description": "Built the ISMS up to initial ISO/IEC 27001 certification\nManaged risk analyses and external audits"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Doctorate (Dr. rer. nat.) in Computer Science",
+      "organisation": "Universität Beispielstadt",
+      "from": "2010-10",
+      "to": "2014-01",
+      "fieldOfStudy": "IT security",
+      "thesis": "Risk-based access control in distributed systems"
+     },
+     {
+      "qualification": "Diplom in Computer Science",
+      "organisation": "Universität Beispielstadt",
+      "from": "2005-10",
+      "to": "2010-09",
+      "fieldOfStudy": "Computer science"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "German"
+     ],
+     "other": [
+      {
+       "language": "English",
+       "listening": "C1",
+       "reading": "C1",
+       "spokenProduction": "C1",
+       "spokenInteraction": "C1",
+       "writing": "C1"
+      },
+      {
+       "language": "French",
+       "listening": "B1",
+       "reading": "B1",
+       "spokenProduction": "B1",
+       "spokenInteraction": "B1",
+       "writing": "B1"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Information security: ISO/IEC 27001, BSI IT-Grundschutz, NIS2, Threat Modeling\nProject management: PRINCE2, MS Project, Jira\nTrustworthy AI: EU AI Act, ISO/IEC 42001, OWASP Top 10 for LLM Applications\nProgramming: Python, Bash\nAI development: Red teaming for LLMs, RAG\nSovereign cloud: BSI C5, Confidential Computing, Bring Your Own Key"
+    },
+    "projects": [
+     {
+      "title": "Sicherheitskonzept für einen Behörden-Chatbot",
+      "from": "2024-03",
+      "to": "2025-02",
+      "current": false,
+      "hornet": {
+       "id": "demo-ref-01",
+       "refnr": "hornet-arc-demo-01",
+       "classification": "Intern",
+       "confidential": false,
+       "customer": "Landesamt Musterland",
+       "summary": "Sicherheitskonzept nach BSI IT-Grundschutz für einen Chatbot, der Bürgeranfragen mit einem lokal betriebenen Sprachmodell beantwortet."
+      },
+      "star": {
+       "situation": "The agency had no requirements for language models yet.",
+       "task": "Lead the security workstream through to approval.",
+       "action": "Facilitated the threat analysis, determined protection needs and agreed measures with the developers.",
+       "result": "Approval with no open critical findings."
+      },
+      "cvTitle": "Security concept for a public sector chatbot"
+     },
+     {
+      "title": "NIS2-Programm",
+      "from": "2025-04",
+      "to": "",
+      "current": true,
+      "hornet": {
+       "id": "demo-ref-13",
+       "refnr": "hornet-arc-demo-13",
+       "classification": "Vertraulich",
+       "confidential": true,
+       "customer": "",
+       "summary": ""
+      },
+      "star": {
+       "situation": "Additional subsidiaries fall under NIS2.",
+       "task": "Project management for four subsidiaries.",
+       "action": "Carried out the gap analysis and drew up a joint action plan.",
+       "result": "A central reporting procedure is in place."
+      },
+      "cvTitle": "NIS2 programme"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "Certified Information Systems Security Professional (CISSP)",
+      "organisation": "ISC2",
+      "date": "2018-06"
+     },
+     {
+      "title": "ISO/IEC 27001 Lead Auditor",
+      "organisation": "Muster-Akademie",
+      "date": "2016-11"
+     },
+     {
+      "title": "ISO/IEC 42001 Lead Implementer",
+      "organisation": "Muster-Akademie",
+      "date": "2024-09"
+     }
+    ],
+    "conferences": [
+     {
+      "title": "Beispieltage IT Security",
+      "role": "Vortrag",
+      "date": "2025-05",
+      "city": "Bonn",
+      "country": "Germany",
+      "description": "Attacks on RAG systems and effective countermeasures"
+     }
+    ],
+    "misc": {
+     "text": "Interested in projects on AI security in the public sector\nDummy profile: person, employers and projects are fictitious"
+    }
+   }
+  },
+  {
+   "ownerId": "demo-jonas-wederkind",
+   "de": {
+    "personal": {
+     "firstName": "Jonas",
+     "lastName": "Wederkind",
+     "jobTitle": "Cloud-Architekt Souveräne Cloud",
+     "nationality": [
+      "deutsch"
+     ],
+     "about": "Cloud-Architekt mit Schwerpunkt auf souveränen Plattformen für Verwaltung und Industrie. Ich plane Umgebungen, in denen Daten, Schlüssel und Betrieb unter der Kontrolle des Kunden bleiben, und begleite sie bis in den Regelbetrieb."
+    },
+    "work": [
+     {
+      "position": "Cloud-Architekt",
+      "employer": "Beispiel Cloud Services GmbH",
+      "city": "Hamburg",
+      "country": "Deutschland",
+      "from": "2019-07",
+      "current": true,
+      "description": "Referenzarchitektur für souveräne Clouds auf Basis von OpenStack und Kubernetes\nMandantentrennung, Schlüsselverwaltung und Exit-Strategien\nBereitstellung von GPU-Kapazität für KI-Modelle im eigenen Rechenzentrum"
+     },
+     {
+      "position": "Systemingenieur",
+      "employer": "Musterwerke AG",
+      "city": "Bremen",
+      "country": "Deutschland",
+      "from": "2013-09",
+      "to": "2019-06",
+      "description": "Betrieb der Virtualisierungsplattform mit rund 900 Servern\nAutomatisierung der Bereitstellung mit Ansible und Terraform"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Bachelor of Science Technische Informatik",
+      "organisation": "Hochschule Musterstadt",
+      "from": "2010-09",
+      "to": "2013-08",
+      "fieldOfStudy": "Technische Informatik",
+      "thesis": "Hochverfügbare Speicherlösungen mit Ceph"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "Deutsch"
+     ],
+     "other": [
+      {
+       "language": "Englisch",
+       "listening": "C1",
+       "reading": "C1",
+       "spokenProduction": "C1",
+       "spokenInteraction": "C1",
+       "writing": "C1"
+      },
+      {
+       "language": "Dänisch",
+       "listening": "B2",
+       "reading": "B2",
+       "spokenProduction": "B2",
+       "spokenInteraction": "B2",
+       "writing": "B2"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Informationssicherheit: BSI C5, IT-Grundschutz, Zero Trust\nProjektmanagement: Scrum, SAFe, Confluence\nTrustworthy AI: Protokollierung und Nachvollziehbarkeit von KI-Diensten\nProgrammierung: Go, Python, Terraform, Ansible\nKI-Entwicklung: vLLM, NVIDIA GPU Operator, KServe\nSouveräne Cloud: OpenStack, Sovereign Cloud Stack, Gaia-X, HashiCorp Vault"
+    },
+    "projects": [
+     {
+      "title": "Souveräne Verwaltungscloud",
+      "from": "2022-01",
+      "to": "2024-06",
+      "current": false,
+      "hornet": {
+       "id": "demo-ref-02",
+       "refnr": "hornet-arc-demo-02",
+       "classification": "Öffentlich",
+       "confidential": false,
+       "customer": "IT-Dienstleister Musterland",
+       "summary": "Aufbau einer souveränen Cloud für 60 Fachverfahren an zwei Standorten auf Basis von OpenStack und Kubernetes."
+      },
+      "star": {
+       "situation": "Fachverfahren liefen auf getrennten, veralteten Plattformen.",
+       "task": "Verantwortung für die Lösungsarchitektur an zwei Standorten.",
+       "action": "Referenzarchitektur mit OpenStack entworfen und die Schlüsselverwaltung aufgebaut.",
+       "result": "60 Fachverfahren laufen auf einer gemeinsamen Plattform."
+      }
+     },
+     {
+      "title": "KI-Plattform ohne Internetzugang",
+      "role": "Technischer Projektleiter",
+      "from": "2024-09",
+      "current": true,
+      "description": "Betrieb offener Sprachmodelle in einer abgeschotteten Umgebung"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "Certified Kubernetes Administrator (CKA)",
+      "organisation": "Cloud Native Computing Foundation",
+      "date": "2025-10"
+     },
+     {
+      "title": "TOGAF 9 Certified",
+      "organisation": "The Open Group",
+      "date": "2020-03"
+     }
+    ],
+    "memberships": [
+     {
+      "organisation": "Arbeitskreis Digitale Souveränität (Beispielverband)",
+      "role": "Mitglied",
+      "from": "2021-05",
+      "current": true
+     }
+    ],
+    "misc": {
+     "text": "Weiterbildungswunsch: Confidential Computing für KI-Workloads\nDummy-Profil: Person, Arbeitgeber und Projekte sind frei erfunden"
+    }
+   },
+   "en": {
+    "personal": {
+     "firstName": "Jonas",
+     "lastName": "Wederkind",
+     "jobTitle": "Sovereign Cloud Architect",
+     "nationality": [
+      "German"
+     ],
+     "about": "Cloud architect specialising in sovereign platforms for the public sector and industry. I design environments in which data, keys and operations stay under the customer's control, and support them through to regular operation."
+    },
+    "work": [
+     {
+      "position": "Cloud Architect",
+      "employer": "Beispiel Cloud Services GmbH",
+      "city": "Hamburg",
+      "country": "Germany",
+      "from": "2019-07",
+      "current": true,
+      "description": "Reference architecture for sovereign clouds based on OpenStack and Kubernetes\nTenant isolation, key management and exit strategies\nProvisioning GPU capacity for AI models in on-premises data centres"
+     },
+     {
+      "position": "Systems Engineer",
+      "employer": "Musterwerke AG",
+      "city": "Bremen",
+      "country": "Germany",
+      "from": "2013-09",
+      "to": "2019-06",
+      "description": "Operated the virtualisation platform with around 900 servers\nAutomated provisioning with Ansible and Terraform"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Bachelor of Science in Computer Engineering",
+      "organisation": "Hochschule Musterstadt",
+      "from": "2010-09",
+      "to": "2013-08",
+      "fieldOfStudy": "Computer engineering",
+      "thesis": "High-availability storage with Ceph"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "German"
+     ],
+     "other": [
+      {
+       "language": "English",
+       "listening": "C1",
+       "reading": "C1",
+       "spokenProduction": "C1",
+       "spokenInteraction": "C1",
+       "writing": "C1"
+      },
+      {
+       "language": "Danish",
+       "listening": "B2",
+       "reading": "B2",
+       "spokenProduction": "B2",
+       "spokenInteraction": "B2",
+       "writing": "B2"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Information security: BSI C5, IT-Grundschutz, Zero Trust\nProject management: Scrum, SAFe, Confluence\nTrustworthy AI: Logging and traceability of AI services\nProgramming: Go, Python, Terraform, Ansible\nAI development: vLLM, NVIDIA GPU Operator, KServe\nSovereign cloud: OpenStack, Sovereign Cloud Stack, Gaia-X, HashiCorp Vault"
+    },
+    "projects": [
+     {
+      "title": "Souveräne Verwaltungscloud",
+      "from": "2022-01",
+      "to": "2024-06",
+      "current": false,
+      "hornet": {
+       "id": "demo-ref-02",
+       "refnr": "hornet-arc-demo-02",
+       "classification": "Öffentlich",
+       "confidential": false,
+       "customer": "IT-Dienstleister Musterland",
+       "summary": "Aufbau einer souveränen Cloud für 60 Fachverfahren an zwei Standorten auf Basis von OpenStack und Kubernetes."
+      },
+      "star": {
+       "situation": "Specialist applications ran on separate, outdated platforms.",
+       "task": "Responsible for the solution architecture across two sites.",
+       "action": "Designed the OpenStack reference architecture and set up key management.",
+       "result": "60 specialist applications run on a shared platform."
+      },
+      "cvTitle": "Sovereign government cloud"
+     },
+     {
+      "title": "Air-gapped AI platform",
+      "role": "Technical project manager",
+      "from": "2024-09",
+      "current": true,
+      "description": "Operating open language models in an isolated environment"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "Certified Kubernetes Administrator (CKA)",
+      "organisation": "Cloud Native Computing Foundation",
+      "date": "2025-10"
+     },
+     {
+      "title": "TOGAF 9 Certified",
+      "organisation": "The Open Group",
+      "date": "2020-03"
+     }
+    ],
+    "memberships": [
+     {
+      "organisation": "Arbeitskreis Digitale Souveränität (Beispielverband)",
+      "role": "Member",
+      "from": "2021-05",
+      "current": true
+     }
+    ],
+    "misc": {
+     "text": "Training request: confidential computing for AI workloads\nDummy profile: person, employers and projects are fictitious"
+    }
+   }
+  },
+  {
+   "ownerId": "demo-aylin-demirsoy",
+   "de": {
+    "personal": {
+     "title": "Dr.",
+     "firstName": "Aylin",
+     "lastName": "Demirsoy",
+     "jobTitle": "Lead Trustworthy AI",
+     "nationality": [
+      "deutsch",
+      "türkisch"
+     ],
+     "about": "Ich sorge dafür, dass KI-Systeme erklärbar, fair und prüfbar sind. Mein Hintergrund verbindet Forschung zu erklärbarer KI mit praktischer Modellentwicklung und der Beratung zu regulatorischen Anforderungen."
+    },
+    "work": [
+     {
+      "position": "Lead Trustworthy AI",
+      "employer": "Musterberatung GmbH",
+      "city": "München",
+      "country": "Deutschland",
+      "from": "2022-03",
+      "current": true,
+      "description": "Aufbau eines Prüfkatalogs für KI-Systeme entlang des EU AI Act\nFairness- und Robustheitstests für Modelle in Personalwesen und Kreditvergabe\nSchulung von über 300 Mitarbeitenden zu vertrauenswürdiger KI"
+     },
+     {
+      "position": "Wissenschaftliche Mitarbeiterin",
+      "employer": "Institut für Beispielforschung",
+      "city": "Karlsruhe",
+      "country": "Deutschland",
+      "from": "2016-10",
+      "to": "2022-02",
+      "description": "Forschung zu Erklärverfahren für tiefe neuronale Netze\nEntwicklung einer Python-Bibliothek zur Modellprüfung"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Promotion (Dr.-Ing.) Informatik",
+      "organisation": "Universität Beispielstadt",
+      "from": "2017-01",
+      "to": "2021-12",
+      "fieldOfStudy": "Maschinelles Lernen",
+      "thesis": "Belastbare Erklärungen für Klassifikationsmodelle"
+     },
+     {
+      "qualification": "Master of Science Informatik",
+      "organisation": "Universität Beispielstadt",
+      "from": "2014-10",
+      "to": "2016-09",
+      "fieldOfStudy": "Informatik"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "Deutsch",
+      "Türkisch"
+     ],
+     "other": [
+      {
+       "language": "Englisch",
+       "listening": "C2",
+       "reading": "C2",
+       "spokenProduction": "C2",
+       "spokenInteraction": "C2",
+       "writing": "C2"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Informationssicherheit: Schutz von Trainingsdaten, Adversarial Testing\nProjektmanagement: Design Thinking, Kanban\nTrustworthy AI: EU AI Act, ISO/IEC 42001, SHAP, LIME, Fairlearn\nProgrammierung: Python, R, SQL\nKI-Entwicklung: PyTorch, scikit-learn, Hugging Face Transformers\nSouveräne Cloud: Auswahl von Betriebsmodellen für sensible Daten"
+    },
+    "projects": [
+     {
+      "title": "KI-Risikobewertung nach EU AI Act",
+      "from": "2023-05",
+      "to": "2024-04",
+      "current": false,
+      "hornet": {
+       "id": "demo-ref-03",
+       "refnr": "hornet-arc-demo-03",
+       "classification": "Intern",
+       "confidential": false,
+       "customer": "Beispiel Versicherung AG",
+       "summary": "Erfassung und Einstufung von 42 KI-Anwendungen sowie Einführung eines Freigabeprozesses mit Modellkarten."
+      },
+      "star": {
+       "situation": "Es gab keine Übersicht über die eingesetzten KI-Anwendungen.",
+       "task": "Fachliche Leitung der Risikobewertung.",
+       "action": "Prüfkatalog entwickelt, Interviews geführt und Tests auf Fairness durchgeführt.",
+       "result": "42 Anwendungen eingestuft, Modellkarten sind Standard."
+      }
+     },
+     {
+      "title": "Prüfstand für Sprachmodelle",
+      "role": "Projektleiterin",
+      "from": "2024-10",
+      "current": true,
+      "description": "Automatisierte Tests auf Verzerrung, Halluzination und Datenabfluss"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "ISO/IEC 42001 Lead Auditor",
+      "organisation": "Muster-Akademie",
+      "date": "2024-11"
+     },
+     {
+      "title": "Professional Scrum Product Owner I",
+      "organisation": "Scrum.org",
+      "date": "2022-08"
+     }
+    ],
+    "publications": [
+     {
+      "title": "Erklärbarkeit in der Praxis: ein Leitfaden (Beispieltitel)",
+      "type": "Artikel",
+      "date": "2023-09",
+      "publisher": "Beispielverlag",
+      "authors": "Aylin Demirsoy"
+     }
+    ],
+    "conferences": [
+     {
+      "title": "Beispielkonferenz Vertrauenswürdige KI",
+      "role": "Moderation",
+      "date": "2025-10",
+      "city": "Köln",
+      "country": "Deutschland",
+      "description": "Podium zur Prüfung von Hochrisiko-Systemen"
+     }
+    ],
+    "misc": {
+     "text": "Mentorin für Berufseinsteigerinnen in der KI\nDummy-Profil: Person, Arbeitgeber und Projekte sind frei erfunden"
+    }
+   },
+   "en": {
+    "personal": {
+     "title": "Dr.",
+     "firstName": "Aylin",
+     "lastName": "Demirsoy",
+     "jobTitle": "Trustworthy AI Lead",
+     "nationality": [
+      "German",
+      "Turkish"
+     ],
+     "about": "I make sure AI systems are explainable, fair and auditable. My background combines research on explainable AI with hands-on model development and advice on regulatory requirements."
+    },
+    "work": [
+     {
+      "position": "Trustworthy AI Lead",
+      "employer": "Musterberatung GmbH",
+      "city": "München",
+      "country": "Germany",
+      "from": "2022-03",
+      "current": true,
+      "description": "Developed an assessment catalogue for AI systems along the EU AI Act\nFairness and robustness tests for models in HR and lending\nTrained more than 300 employees in trustworthy AI"
+     },
+     {
+      "position": "Research Associate",
+      "employer": "Institut für Beispielforschung",
+      "city": "Karlsruhe",
+      "country": "Germany",
+      "from": "2016-10",
+      "to": "2022-02",
+      "description": "Research on explanation methods for deep neural networks\nDeveloped a Python library for model testing"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Doctorate (Dr.-Ing.) in Computer Science",
+      "organisation": "Universität Beispielstadt",
+      "from": "2017-01",
+      "to": "2021-12",
+      "fieldOfStudy": "Machine learning",
+      "thesis": "Robust explanations for classification models"
+     },
+     {
+      "qualification": "Master of Science in Computer Science",
+      "organisation": "Universität Beispielstadt",
+      "from": "2014-10",
+      "to": "2016-09",
+      "fieldOfStudy": "Computer science"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "German",
+      "Turkish"
+     ],
+     "other": [
+      {
+       "language": "English",
+       "listening": "C2",
+       "reading": "C2",
+       "spokenProduction": "C2",
+       "spokenInteraction": "C2",
+       "writing": "C2"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Information security: Training data protection, adversarial testing\nProject management: Design Thinking, Kanban\nTrustworthy AI: EU AI Act, ISO/IEC 42001, SHAP, LIME, Fairlearn\nProgramming: Python, R, SQL\nAI development: PyTorch, scikit-learn, Hugging Face Transformers\nSovereign cloud: Choosing operating models for sensitive data"
+    },
+    "projects": [
+     {
+      "title": "KI-Risikobewertung nach EU AI Act",
+      "from": "2023-05",
+      "to": "2024-04",
+      "current": false,
+      "hornet": {
+       "id": "demo-ref-03",
+       "refnr": "hornet-arc-demo-03",
+       "classification": "Intern",
+       "confidential": false,
+       "customer": "Beispiel Versicherung AG",
+       "summary": "Erfassung und Einstufung von 42 KI-Anwendungen sowie Einführung eines Freigabeprozesses mit Modellkarten."
+      },
+      "star": {
+       "situation": "There was no overview of the AI applications in use.",
+       "task": "Subject matter lead for the risk assessment.",
+       "action": "Developed the assessment catalogue, conducted interviews and ran fairness tests.",
+       "result": "42 applications classified, model cards are now standard."
+      },
+      "cvTitle": "AI risk assessment under the EU AI Act"
+     },
+     {
+      "title": "Test bench for language models",
+      "role": "Project manager",
+      "from": "2024-10",
+      "current": true,
+      "description": "Automated tests for bias, hallucination and data leakage"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "ISO/IEC 42001 Lead Auditor",
+      "organisation": "Muster-Akademie",
+      "date": "2024-11"
+     },
+     {
+      "title": "Professional Scrum Product Owner I",
+      "organisation": "Scrum.org",
+      "date": "2022-08"
+     }
+    ],
+    "publications": [
+     {
+      "title": "Erklärbarkeit in der Praxis: ein Leitfaden (Beispieltitel)",
+      "type": "Artikel",
+      "date": "2023-09",
+      "publisher": "Beispielverlag",
+      "authors": "Aylin Demirsoy"
+     }
+    ],
+    "conferences": [
+     {
+      "title": "Beispielkonferenz Trustworthy AI",
+      "role": "Moderation",
+      "date": "2025-10",
+      "city": "Köln",
+      "country": "Germany",
+      "description": "Panel on auditing high-risk systems"
+     }
+    ],
+    "misc": {
+     "text": "Mentor for women starting their careers in AI\nDummy profile: person, employers and projects are fictitious"
+    }
+   }
+  },
+  {
+   "ownerId": "demo-tobias-krenzler",
+   "de": {
+    "personal": {
+     "firstName": "Tobias",
+     "lastName": "Krenzler",
+     "jobTitle": "Senior Softwareentwickler",
+     "nationality": [
+      "deutsch"
+     ],
+     "about": "Softwareentwickler mit Leidenschaft für saubere Architekturen und kurze Lieferzyklen. Ich entwickle Backend-Systeme in Java und Python und binde KI-Dienste so ein, dass sie sicher, testbar und austauschbar bleiben."
+    },
+    "work": [
+     {
+      "position": "Senior Softwareentwickler",
+      "employer": "Beispiel Software AG",
+      "city": "Stuttgart",
+      "country": "Deutschland",
+      "from": "2018-01",
+      "current": true,
+      "description": "Technische Leitung für eine Plattform mit 25 Microservices\nEinführung von Code-Reviews, Testautomatisierung und Trunk-based Development\nIntegration lokaler Sprachmodelle in die Sachbearbeitung"
+     },
+     {
+      "position": "Softwareentwickler",
+      "employer": "Musterhandel GmbH",
+      "city": "Ulm",
+      "country": "Deutschland",
+      "from": "2012-08",
+      "to": "2017-12",
+      "description": "Entwicklung eines Bestellsystems mit Java und Spring\nMigration von Oracle auf PostgreSQL"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Ausbildung zum Fachinformatiker für Anwendungsentwicklung",
+      "organisation": "Musterhandel GmbH",
+      "from": "2009-09",
+      "to": "2012-07",
+      "fieldOfStudy": "Anwendungsentwicklung"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "Deutsch"
+     ],
+     "other": [
+      {
+       "language": "Englisch",
+       "listening": "B2",
+       "reading": "B2",
+       "spokenProduction": "B2",
+       "spokenInteraction": "B2",
+       "writing": "B2"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Informationssicherheit: Secure Coding, OWASP ASVS, OAuth 2.0, OpenID Connect\nProjektmanagement: Scrum, Jira, GitLab\nTrustworthy AI: Testfälle und Protokollierung für KI-Funktionen\nProgrammierung: Java, Spring Boot, Python, FastAPI, TypeScript, PostgreSQL\nKI-Entwicklung: LangChain, Ollama, Vektordatenbanken\nSouveräne Cloud: Docker, Kubernetes, Helm, Open Source"
+    },
+    "projects": [
+     {
+      "title": "Assistenz für die Antragsbearbeitung",
+      "from": "2024-02",
+      "to": "2025-06",
+      "current": false,
+      "hornet": {
+       "id": "demo-ref-04",
+       "refnr": "hornet-arc-demo-04",
+       "classification": "Intern",
+       "confidential": false,
+       "customer": "Förderbank Musterland",
+       "summary": "RAG-Lösung, die Sachbearbeitende mit Zusammenfassungen und Quellenangaben unterstützt."
+      },
+      "star": {
+       "situation": "Anträge wurden von Hand gegen lange Richtlinien geprüft.",
+       "task": "Technische Leitung von Entwicklung und Integration.",
+       "action": "RAG-Dienst in Python gebaut und an das Fachverfahren angebunden.",
+       "result": "30 Prozent kürzere Bearbeitungszeit im Pilotbetrieb."
+      }
+     },
+     {
+      "title": "Ablösung eines Monolithen",
+      "role": "Architekt und Entwickler",
+      "from": "2020-05",
+      "to": "2022-11",
+      "description": "Schrittweise Aufteilung in Microservices ohne Betriebsunterbrechung"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "iSAQB Certified Professional for Software Architecture – Foundation Level",
+      "organisation": "iSAQB",
+      "date": "2019-04"
+     },
+     {
+      "title": "Professional Scrum Developer I",
+      "organisation": "Scrum.org",
+      "date": "2018-10"
+     }
+    ],
+    "misc": {
+     "text": "Beiträge zu Open-Source-Projekten rund um Python-Werkzeuge\nDummy-Profil: Person, Arbeitgeber und Projekte sind frei erfunden"
+    }
+   },
+   "en": {
+    "personal": {
+     "firstName": "Tobias",
+     "lastName": "Krenzler",
+     "jobTitle": "Senior Software Developer",
+     "nationality": [
+      "German"
+     ],
+     "about": "Software developer with a passion for clean architecture and short delivery cycles. I build backend systems in Java and Python and integrate AI services so that they remain secure, testable and replaceable."
+    },
+    "work": [
+     {
+      "position": "Senior Software Developer",
+      "employer": "Beispiel Software AG",
+      "city": "Stuttgart",
+      "country": "Germany",
+      "from": "2018-01",
+      "current": true,
+      "description": "Technical lead for a platform with 25 microservices\nIntroduced code reviews, test automation and trunk-based development\nIntegrated local language models into case processing"
+     },
+     {
+      "position": "Software Developer",
+      "employer": "Musterhandel GmbH",
+      "city": "Ulm",
+      "country": "Germany",
+      "from": "2012-08",
+      "to": "2017-12",
+      "description": "Developed an ordering system with Java and Spring\nMigrated from Oracle to PostgreSQL"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Vocational training as IT specialist for application development",
+      "organisation": "Musterhandel GmbH",
+      "from": "2009-09",
+      "to": "2012-07",
+      "fieldOfStudy": "Application development"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "German"
+     ],
+     "other": [
+      {
+       "language": "English",
+       "listening": "B2",
+       "reading": "B2",
+       "spokenProduction": "B2",
+       "spokenInteraction": "B2",
+       "writing": "B2"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Information security: Secure Coding, OWASP ASVS, OAuth 2.0, OpenID Connect\nProject management: Scrum, Jira, GitLab\nTrustworthy AI: Test cases and logging for AI features\nProgramming: Java, Spring Boot, Python, FastAPI, TypeScript, PostgreSQL\nAI development: LangChain, Ollama, vector databases\nSovereign cloud: Docker, Kubernetes, Helm, Open Source"
+    },
+    "projects": [
+     {
+      "title": "Assistenz für die Antragsbearbeitung",
+      "from": "2024-02",
+      "to": "2025-06",
+      "current": false,
+      "hornet": {
+       "id": "demo-ref-04",
+       "refnr": "hornet-arc-demo-04",
+       "classification": "Intern",
+       "confidential": false,
+       "customer": "Förderbank Musterland",
+       "summary": "RAG-Lösung, die Sachbearbeitende mit Zusammenfassungen und Quellenangaben unterstützt."
+      },
+      "star": {
+       "situation": "Applications were checked manually against lengthy guidelines.",
+       "task": "Technical lead for development and integration.",
+       "action": "Built the RAG service in Python and connected it to the specialist application.",
+       "result": "30 percent shorter processing time during the pilot."
+      },
+      "cvTitle": "Assistant for application processing"
+     },
+     {
+      "title": "Replacing a monolith",
+      "role": "Architect and developer",
+      "from": "2020-05",
+      "to": "2022-11",
+      "description": "Gradual split into microservices without service interruption"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "iSAQB Certified Professional for Software Architecture – Foundation Level",
+      "organisation": "iSAQB",
+      "date": "2019-04"
+     },
+     {
+      "title": "Professional Scrum Developer I",
+      "organisation": "Scrum.org",
+      "date": "2018-10"
+     }
+    ],
+    "misc": {
+     "text": "Contributions to open source projects around Python tooling\nDummy profile: person, employers and projects are fictitious"
+    }
+   }
+  },
+  {
+   "ownerId": "demo-katharina-lindqvist",
+   "de": {
+    "personal": {
+     "firstName": "Katharina",
+     "lastName": "Lindqvist",
+     "jobTitle": "Senior Projektleiterin KI und Digitalisierung",
+     "nationality": [
+      "deutsch",
+      "schwedisch"
+     ],
+     "about": "Projektleiterin für komplexe IT- und KI-Vorhaben mit bis zu 40 Beteiligten. Ich übersetze zwischen Fachbereich, Entwicklung und Informationssicherheit und halte Termine, Budget und Risiken im Blick."
+    },
+    "work": [
+     {
+      "position": "Senior Projektleiterin",
+      "employer": "Musterberatung GmbH",
+      "city": "Düsseldorf",
+      "country": "Deutschland",
+      "from": "2017-05",
+      "current": true,
+      "description": "Leitung von KI-Einführungsprojekten mit Budgets bis 4 Mio. Euro\nHybrides Vorgehen aus klassischer Planung und Scrum\nBerichterstattung an Lenkungsausschüsse"
+     },
+     {
+      "position": "IT-Projektmanagerin",
+      "employer": "Beispiel Versicherung AG",
+      "city": "Köln",
+      "country": "Deutschland",
+      "from": "2010-03",
+      "to": "2017-04",
+      "description": "Einführung eines Dokumentenmanagements für 2.500 Nutzende\nSteuerung externer Dienstleister"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Diplom-Wirtschaftsinformatikerin (FH)",
+      "organisation": "Hochschule Musterstadt",
+      "from": "2005-09",
+      "to": "2010-02",
+      "fieldOfStudy": "Wirtschaftsinformatik"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "Deutsch",
+      "Schwedisch"
+     ],
+     "other": [
+      {
+       "language": "Englisch",
+       "listening": "C1",
+       "reading": "C1",
+       "spokenProduction": "C1",
+       "spokenInteraction": "C1",
+       "writing": "C1"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Informationssicherheit: ISO/IEC 27001 im Projekt, Schutzbedarfsfeststellung\nProjektmanagement: PMP, PRINCE2, Scrum, MS Project, Jira, Earned Value\nTrustworthy AI: KI-Folgenabschätzung, EU AI Act\nProgrammierung: SQL, Python (Grundlagen)\nKI-Entwicklung: Anforderungen und Abnahme für LLM-Anwendungen\nSouveräne Cloud: Ausschreibung souveräner Cloud-Dienste, EVB-IT Cloud"
+    },
+    "projects": [
+     {
+      "title": "KI-Assistent für die Landesverwaltung",
+      "from": "2023-09",
+      "to": "2025-03",
+      "current": false,
+      "hornet": {
+       "id": "demo-ref-05",
+       "refnr": "hornet-arc-demo-05",
+       "classification": "Öffentlich",
+       "confidential": false,
+       "customer": "Staatskanzlei Musterland",
+       "summary": "Einführung eines KI-Assistenten an 1.800 Arbeitsplätzen auf einer souveränen Cloud."
+      },
+      "star": {
+       "situation": "Öffentliche KI-Dienste waren nicht zugelassen, der Bedarf war groß.",
+       "task": "Gesamtprojektleitung mit Budget- und Terminverantwortung.",
+       "action": "Rollout in Stufen geplant und Personalrat, Datenschutz und Sicherheit früh eingebunden.",
+       "result": "1.800 Arbeitsplätze im Zeitplan ausgestattet."
+      }
+     },
+     {
+      "title": "Cloud-Migration einer Versicherung",
+      "role": "Projektleiterin",
+      "from": "2020-02",
+      "to": "2022-01",
+      "description": "Verlagerung von 120 Anwendungen im geplanten Budget"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "Project Management Professional (PMP)",
+      "organisation": "Project Management Institute",
+      "date": "2015-05"
+     },
+     {
+      "title": "PRINCE2 Practitioner",
+      "organisation": "PeopleCert",
+      "date": "2021-02"
+     },
+     {
+      "title": "Professional Scrum Master II",
+      "organisation": "Scrum.org",
+      "date": "2019-09"
+     }
+    ],
+    "memberships": [
+     {
+      "organisation": "Beispielverband Projektmanagement",
+      "role": "Regionalgruppenleiterin",
+      "from": "2018-01",
+      "current": true
+     }
+    ],
+    "misc": {
+     "text": "Interesse an Großprojekten der öffentlichen Hand\nDummy-Profil: Person, Arbeitgeber und Projekte sind frei erfunden"
+    }
+   },
+   "en": {
+    "personal": {
+     "firstName": "Katharina",
+     "lastName": "Lindqvist",
+     "jobTitle": "Senior Project Manager AI and Digitalisation",
+     "nationality": [
+      "German",
+      "Swedish"
+     ],
+     "about": "Project manager for complex IT and AI initiatives with up to 40 participants. I translate between business units, development and information security and keep an eye on schedule, budget and risks."
+    },
+    "work": [
+     {
+      "position": "Senior Project Manager",
+      "employer": "Musterberatung GmbH",
+      "city": "Düsseldorf",
+      "country": "Germany",
+      "from": "2017-05",
+      "current": true,
+      "description": "Leading AI adoption projects with budgets of up to 4 million euros\nHybrid approach combining traditional planning and Scrum\nReporting to steering committees"
+     },
+     {
+      "position": "IT Project Manager",
+      "employer": "Beispiel Versicherung AG",
+      "city": "Köln",
+      "country": "Germany",
+      "from": "2010-03",
+      "to": "2017-04",
+      "description": "Rolled out document management for 2,500 users\nManaged external service providers"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Diplom (FH) in Business Informatics",
+      "organisation": "Hochschule Musterstadt",
+      "from": "2005-09",
+      "to": "2010-02",
+      "fieldOfStudy": "Business informatics"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "German",
+      "Swedish"
+     ],
+     "other": [
+      {
+       "language": "English",
+       "listening": "C1",
+       "reading": "C1",
+       "spokenProduction": "C1",
+       "spokenInteraction": "C1",
+       "writing": "C1"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Information security: ISO/IEC 27001 in projects, protection needs assessment\nProject management: PMP, PRINCE2, Scrum, MS Project, Jira, Earned Value\nTrustworthy AI: AI impact assessment, EU AI Act\nProgramming: SQL, Python (basics)\nAI development: Requirements and acceptance for LLM applications\nSovereign cloud: Tendering sovereign cloud services, EVB-IT Cloud"
+    },
+    "projects": [
+     {
+      "title": "KI-Assistent für die Landesverwaltung",
+      "from": "2023-09",
+      "to": "2025-03",
+      "current": false,
+      "hornet": {
+       "id": "demo-ref-05",
+       "refnr": "hornet-arc-demo-05",
+       "classification": "Öffentlich",
+       "confidential": false,
+       "customer": "Staatskanzlei Musterland",
+       "summary": "Einführung eines KI-Assistenten an 1.800 Arbeitsplätzen auf einer souveränen Cloud."
+      },
+      "star": {
+       "situation": "Public AI services were not permitted, but demand was high.",
+       "task": "Overall project management with responsibility for budget and schedule.",
+       "action": "Planned a phased rollout and involved the staff council, data protection and security early.",
+       "result": "1,800 workplaces equipped on schedule."
+      },
+      "cvTitle": "AI assistant for the state administration"
+     },
+     {
+      "title": "Cloud migration for an insurer",
+      "role": "Project manager",
+      "from": "2020-02",
+      "to": "2022-01",
+      "description": "Moved 120 applications within the planned budget"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "Project Management Professional (PMP)",
+      "organisation": "Project Management Institute",
+      "date": "2015-05"
+     },
+     {
+      "title": "PRINCE2 Practitioner",
+      "organisation": "PeopleCert",
+      "date": "2021-02"
+     },
+     {
+      "title": "Professional Scrum Master II",
+      "organisation": "Scrum.org",
+      "date": "2019-09"
+     }
+    ],
+    "memberships": [
+     {
+      "organisation": "Beispielverband Projektmanagement",
+      "role": "Regional group lead",
+      "from": "2018-01",
+      "current": true
+     }
+    ],
+    "misc": {
+     "text": "Interested in large public sector projects\nDummy profile: person, employers and projects are fictitious"
+    }
+   }
+  },
+  {
+   "ownerId": "demo-rafael-monteiro-brandt",
+   "de": {
+    "personal": {
+     "firstName": "Rafael",
+     "lastName": "Monteiro Brandt",
+     "jobTitle": "Machine Learning Engineer",
+     "nationality": [
+      "deutsch",
+      "portugiesisch"
+     ],
+     "about": "Machine Learning Engineer mit Fokus auf den Weg vom Notebook in den stabilen Betrieb. Ich baue Trainings- und Auslieferungsstrecken, überwache Modelle im Betrieb und dokumentiere sie prüfbar."
+    },
+    "work": [
+     {
+      "position": "Machine Learning Engineer",
+      "employer": "Beispiel Analytics GmbH",
+      "city": "Leipzig",
+      "country": "Deutschland",
+      "from": "2020-10",
+      "current": true,
+      "description": "MLOps-Plattform für 30 Modelle in Produktion und Logistik\nFeinabstimmung offener Sprachmodelle für deutsche Fachtexte\nÜberwachung von Datendrift und Modellqualität"
+     },
+     {
+      "position": "Data Engineer",
+      "employer": "Musterlogistik SE",
+      "city": "Leipzig",
+      "country": "Deutschland",
+      "from": "2017-08",
+      "to": "2020-09",
+      "description": "Datenstrecken mit Apache Spark und Airflow\nPrognosemodell für Lagerbestände"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Master of Science Data Science",
+      "organisation": "Universität Beispielstadt",
+      "from": "2015-10",
+      "to": "2017-07",
+      "fieldOfStudy": "Data Science",
+      "thesis": "Zeitreihenprognose mit rekurrenten Netzen"
+     },
+     {
+      "qualification": "Bachelor of Science Mathematik",
+      "organisation": "Universität Beispielstadt",
+      "from": "2012-10",
+      "to": "2015-09",
+      "fieldOfStudy": "Mathematik"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "Deutsch",
+      "Portugiesisch"
+     ],
+     "other": [
+      {
+       "language": "Englisch",
+       "listening": "C1",
+       "reading": "C1",
+       "spokenProduction": "C1",
+       "spokenInteraction": "C1",
+       "writing": "C1"
+      },
+      {
+       "language": "Spanisch",
+       "listening": "B2",
+       "reading": "B2",
+       "spokenProduction": "B2",
+       "spokenInteraction": "B2",
+       "writing": "B2"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Informationssicherheit: Geheimnisverwaltung, Absicherung von ML-Pipelines\nProjektmanagement: Kanban, CRISP-DM\nTrustworthy AI: Modellkarten, Drift-Überwachung, Evidently\nProgrammierung: Python, SQL, Scala, Git\nKI-Entwicklung: PyTorch, MLflow, Kubeflow, LoRA, vLLM\nSouveräne Cloud: Kubernetes im eigenen Rechenzentrum, MinIO"
+    },
+    "projects": [
+     {
+      "title": "Sprachmodell für technische Dokumentation",
+      "from": "2024-01",
+      "to": "2025-04",
+      "current": false,
+      "hornet": {
+       "id": "demo-ref-06",
+       "refnr": "hornet-arc-demo-06",
+       "classification": "Intern",
+       "confidential": false,
+       "customer": "Musterwerke AG",
+       "summary": "Feinabstimmung eines offenen Sprachmodells auf deutsche Fachtexte im eigenen Rechenzentrum des Kunden."
+      },
+      "star": {
+       "situation": "Allgemeine Modelle verstanden die Fachsprache nur unzureichend.",
+       "task": "Training und Bewertung eines angepassten Modells.",
+       "action": "Daten aufbereitet, LoRA-Training umgesetzt und einen Fachtest aufgebaut.",
+       "result": "Trefferquote von 61 auf 84 Prozent gesteigert."
+      }
+     },
+     {
+      "title": "Vorausschauende Wartung",
+      "role": "Teilprojektleiter Modelle",
+      "from": "2021-03",
+      "to": "2022-12",
+      "description": "Ausfallprognose für 140 Anlagen"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "Certified Kubernetes Application Developer (CKAD)",
+      "organisation": "Cloud Native Computing Foundation",
+      "date": "2025-06"
+     },
+     {
+      "title": "MLOps in der Praxis",
+      "organisation": "Muster-Akademie",
+      "date": "2022-05"
+     }
+    ],
+    "misc": {
+     "text": "Weiterbildungswunsch: effiziente Inferenz auf kleiner Hardware\nDummy-Profil: Person, Arbeitgeber und Projekte sind frei erfunden"
+    }
+   },
+   "en": {
+    "personal": {
+     "firstName": "Rafael",
+     "lastName": "Monteiro Brandt",
+     "jobTitle": "Machine Learning Engineer",
+     "nationality": [
+      "German",
+      "Portuguese"
+     ],
+     "about": "Machine learning engineer focused on getting from notebook to stable operation. I build training and deployment pipelines, monitor models in production and document them in an auditable way."
+    },
+    "work": [
+     {
+      "position": "Machine Learning Engineer",
+      "employer": "Beispiel Analytics GmbH",
+      "city": "Leipzig",
+      "country": "Germany",
+      "from": "2020-10",
+      "current": true,
+      "description": "MLOps platform for 30 models in manufacturing and logistics\nFine-tuning open language models for German specialist texts\nMonitoring data drift and model quality"
+     },
+     {
+      "position": "Data Engineer",
+      "employer": "Musterlogistik SE",
+      "city": "Leipzig",
+      "country": "Germany",
+      "from": "2017-08",
+      "to": "2020-09",
+      "description": "Data pipelines with Apache Spark and Airflow\nForecasting model for stock levels"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Master of Science in Data Science",
+      "organisation": "Universität Beispielstadt",
+      "from": "2015-10",
+      "to": "2017-07",
+      "fieldOfStudy": "Data science",
+      "thesis": "Time series forecasting with recurrent networks"
+     },
+     {
+      "qualification": "Bachelor of Science in Mathematics",
+      "organisation": "Universität Beispielstadt",
+      "from": "2012-10",
+      "to": "2015-09",
+      "fieldOfStudy": "Mathematics"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "German",
+      "Portuguese"
+     ],
+     "other": [
+      {
+       "language": "English",
+       "listening": "C1",
+       "reading": "C1",
+       "spokenProduction": "C1",
+       "spokenInteraction": "C1",
+       "writing": "C1"
+      },
+      {
+       "language": "Spanish",
+       "listening": "B2",
+       "reading": "B2",
+       "spokenProduction": "B2",
+       "spokenInteraction": "B2",
+       "writing": "B2"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Information security: Secrets management, securing ML pipelines\nProject management: Kanban, CRISP-DM\nTrustworthy AI: Model cards, drift monitoring, Evidently\nProgramming: Python, SQL, Scala, Git\nAI development: PyTorch, MLflow, Kubeflow, LoRA, vLLM\nSovereign cloud: On-premises Kubernetes, MinIO"
+    },
+    "projects": [
+     {
+      "title": "Sprachmodell für technische Dokumentation",
+      "from": "2024-01",
+      "to": "2025-04",
+      "current": false,
+      "hornet": {
+       "id": "demo-ref-06",
+       "refnr": "hornet-arc-demo-06",
+       "classification": "Intern",
+       "confidential": false,
+       "customer": "Musterwerke AG",
+       "summary": "Feinabstimmung eines offenen Sprachmodells auf deutsche Fachtexte im eigenen Rechenzentrum des Kunden."
+      },
+      "star": {
+       "situation": "General models had a poor grasp of the specialist language.",
+       "task": "Train and evaluate an adapted model.",
+       "action": "Prepared the data, implemented LoRA training and built a domain test.",
+       "result": "Accuracy increased from 61 to 84 percent."
+      },
+      "cvTitle": "Language model for technical documentation"
+     },
+     {
+      "title": "Predictive maintenance",
+      "role": "Model workstream lead",
+      "from": "2021-03",
+      "to": "2022-12",
+      "description": "Failure prediction for 140 machines"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "Certified Kubernetes Application Developer (CKAD)",
+      "organisation": "Cloud Native Computing Foundation",
+      "date": "2025-06"
+     },
+     {
+      "title": "MLOps in der Praxis",
+      "organisation": "Muster-Akademie",
+      "date": "2022-05"
+     }
+    ],
+    "misc": {
+     "text": "Training request: efficient inference on small hardware\nDummy profile: person, employers and projects are fictitious"
+    }
+   }
+  },
+  {
+   "ownerId": "demo-svenja-harmsdorf",
+   "de": {
+    "personal": {
+     "firstName": "Svenja",
+     "lastName": "Harmsdorf",
+     "jobTitle": "Consultant Informationssicherheit",
+     "nationality": [
+      "deutsch"
+     ],
+     "about": "Beraterin für Informationssicherheit mit Erfahrung im Gesundheitswesen. Ich mache Anforderungen verständlich, begleite Audits und schaffe Sicherheitsbewusstsein, auch beim Einsatz generativer KI."
+    },
+    "work": [
+     {
+      "position": "Consultant Informationssicherheit",
+      "employer": "Beispiel Security GmbH",
+      "city": "Hannover",
+      "country": "Deutschland",
+      "from": "2021-09",
+      "current": true,
+      "description": "Einführung von ISMS in fünf Kliniken nach B3S\nRichtlinien für den Einsatz generativer KI\nSchulungen und Phishing-Simulationen"
+     },
+     {
+      "position": "IT-Koordinatorin",
+      "employer": "Klinikum Musterstadt",
+      "city": "Hannover",
+      "country": "Deutschland",
+      "from": "2018-04",
+      "to": "2021-08",
+      "description": "Koordination von IT-Projekten zwischen Medizin und Technik\nPflege des Notfallhandbuchs"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Bachelor of Arts Medizinisches Informationsmanagement",
+      "organisation": "Hochschule Musterstadt",
+      "from": "2014-09",
+      "to": "2018-03",
+      "fieldOfStudy": "Informationsmanagement",
+      "thesis": "Zugriffsrechte in Krankenhausinformationssystemen"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "Deutsch"
+     ],
+     "other": [
+      {
+       "language": "Englisch",
+       "listening": "B2",
+       "reading": "B2",
+       "spokenProduction": "B2",
+       "spokenInteraction": "B2",
+       "writing": "B2"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Informationssicherheit: ISO/IEC 27001, B3S, BSI IT-Grundschutz, Business Continuity\nProjektmanagement: IPMA Level D, MS Planner\nTrustworthy AI: KI-Richtlinien, EU AI Act (Grundlagen)\nProgrammierung: Python (Grundlagen), PowerShell\nKI-Entwicklung: Prompt Engineering, Microsoft Presidio\nSouveräne Cloud: BSI C5 Berichte auswerten"
+    },
+    "projects": [
+     {
+      "title": "KI-Richtlinie für einen Klinikverbund",
+      "from": "2024-05",
+      "to": "2024-12",
+      "current": false,
+      "hornet": {
+       "id": "demo-ref-14",
+       "refnr": "hornet-arc-demo-14",
+       "classification": "Öffentlich",
+       "confidential": false,
+       "customer": "Klinikverbund Musterstadt",
+       "summary": "Regeln und Freigabeprozess für den Einsatz von KI-Werkzeugen an sechs Standorten."
+      },
+      "star": {
+       "situation": "KI-Werkzeuge wurden ohne Vorgaben genutzt.",
+       "task": "Erarbeitung einer verständlichen Richtlinie.",
+       "action": "Workshops mit Pflege, Medizin und IT geführt und den Freigabeprozess entworfen.",
+       "result": "Richtlinie gilt an allen sechs Standorten."
+      }
+     },
+     {
+      "title": "ISMS-Einführung nach B3S",
+      "role": "Teilprojektleiterin",
+      "from": "2022-02",
+      "to": "2023-10",
+      "description": "Nachweis nach § 8a BSIG ohne schwerwiegende Mängel"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "BSI IT-Grundschutz-Praktiker",
+      "organisation": "Muster-Akademie",
+      "date": "2022-03"
+     },
+     {
+      "title": "ISO/IEC 27001 Foundation",
+      "organisation": "Muster-Akademie",
+      "date": "2021-11"
+     }
+    ],
+    "misc": {
+     "text": "Ehrenamtliche Workshops zu Cybersicherheit an Schulen\nDummy-Profil: Person, Arbeitgeber und Projekte sind frei erfunden"
+    }
+   },
+   "en": {
+    "personal": {
+     "firstName": "Svenja",
+     "lastName": "Harmsdorf",
+     "jobTitle": "Information Security Consultant",
+     "nationality": [
+      "German"
+     ],
+     "about": "Information security consultant with experience in healthcare. I make requirements understandable, support audits and raise security awareness, including for the use of generative AI."
+    },
+    "work": [
+     {
+      "position": "Information Security Consultant",
+      "employer": "Beispiel Security GmbH",
+      "city": "Hannover",
+      "country": "Germany",
+      "from": "2021-09",
+      "current": true,
+      "description": "Introduced ISMS in five hospitals based on the B3S standard\nPolicies for the use of generative AI\nTraining and phishing simulations"
+     },
+     {
+      "position": "IT Coordinator",
+      "employer": "Klinikum Musterstadt",
+      "city": "Hannover",
+      "country": "Germany",
+      "from": "2018-04",
+      "to": "2021-08",
+      "description": "Coordinated IT projects between medical and technical staff\nMaintained the emergency manual"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Bachelor of Arts in Medical Information Management",
+      "organisation": "Hochschule Musterstadt",
+      "from": "2014-09",
+      "to": "2018-03",
+      "fieldOfStudy": "Information management",
+      "thesis": "Access rights in hospital information systems"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "German"
+     ],
+     "other": [
+      {
+       "language": "English",
+       "listening": "B2",
+       "reading": "B2",
+       "spokenProduction": "B2",
+       "spokenInteraction": "B2",
+       "writing": "B2"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Information security: ISO/IEC 27001, B3S, BSI IT-Grundschutz, Business Continuity\nProject management: IPMA Level D, MS Planner\nTrustworthy AI: AI policies, EU AI Act (basics)\nProgramming: Python (basics), PowerShell\nAI development: Prompt Engineering, Microsoft Presidio\nSovereign cloud: Reviewing BSI C5 reports"
+    },
+    "projects": [
+     {
+      "title": "KI-Richtlinie für einen Klinikverbund",
+      "from": "2024-05",
+      "to": "2024-12",
+      "current": false,
+      "hornet": {
+       "id": "demo-ref-14",
+       "refnr": "hornet-arc-demo-14",
+       "classification": "Öffentlich",
+       "confidential": false,
+       "customer": "Klinikverbund Musterstadt",
+       "summary": "Regeln und Freigabeprozess für den Einsatz von KI-Werkzeugen an sechs Standorten."
+      },
+      "star": {
+       "situation": "AI tools were used without any rules.",
+       "task": "Draft an easy-to-understand policy.",
+       "action": "Ran workshops with nursing, medical and IT staff and designed the approval process.",
+       "result": "The policy applies at all six sites."
+      },
+      "cvTitle": "AI policy for a hospital group"
+     },
+     {
+      "title": "ISMS implementation based on B3S",
+      "role": "Workstream lead",
+      "from": "2022-02",
+      "to": "2023-10",
+      "description": "Evidence under Section 8a BSIG without serious deficiencies"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "BSI IT-Grundschutz-Praktiker",
+      "organisation": "Muster-Akademie",
+      "date": "2022-03"
+     },
+     {
+      "title": "ISO/IEC 27001 Foundation",
+      "organisation": "Muster-Akademie",
+      "date": "2021-11"
+     }
+    ],
+    "misc": {
+     "text": "Volunteer workshops on cyber security in schools\nDummy profile: person, employers and projects are fictitious"
+    }
+   }
+  },
+  {
+   "ownerId": "demo-piotr-zawadowski",
+   "de": {
+    "personal": {
+     "title": "Dr.-Ing.",
+     "firstName": "Piotr",
+     "lastName": "Zawadowski",
+     "jobTitle": "Principal KI-Architekt",
+     "nationality": [
+      "polnisch"
+     ],
+     "about": "KI-Architekt mit fünfzehn Jahren Erfahrung in Forschung und Industrie. Ich entwerfe Sprachmodell-Anwendungen und Agentensysteme, die auf eigener Infrastruktur laufen und deren Verhalten messbar bleibt."
+    },
+    "work": [
+     {
+      "position": "Principal KI-Architekt",
+      "employer": "Beispiel Software AG",
+      "city": "Berlin",
+      "country": "Deutschland",
+      "from": "2019-02",
+      "current": true,
+      "description": "Architekturverantwortung für alle KI-Produkte\nAgentensysteme mit nachvollziehbaren Entscheidungen und menschlicher Freigabe\nFachliche Führung von zwölf Entwicklerinnen und Entwicklern"
+     },
+     {
+      "position": "Senior Research Engineer",
+      "employer": "Institut für Beispielforschung",
+      "city": "Dresden",
+      "country": "Deutschland",
+      "from": "2011-04",
+      "to": "2019-01",
+      "description": "Forschung zu maschineller Übersetzung und Spracherkennung\nTransferprojekte mit Industriepartnern"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Promotion (Dr.-Ing.) Computerlinguistik",
+      "organisation": "Universität Beispielstadt",
+      "from": "2011-10",
+      "to": "2016-03",
+      "fieldOfStudy": "Sprachverarbeitung",
+      "thesis": "Maschinelle Übersetzung bei geringer Datenlage"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "Polnisch"
+     ],
+     "other": [
+      {
+       "language": "Deutsch",
+       "listening": "C2",
+       "reading": "C2",
+       "spokenProduction": "C2",
+       "spokenInteraction": "C2",
+       "writing": "C2"
+      },
+      {
+       "language": "Englisch",
+       "listening": "C1",
+       "reading": "C1",
+       "spokenProduction": "C1",
+       "spokenInteraction": "C1",
+       "writing": "C1"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Informationssicherheit: Threat Modeling für KI-Agenten, Sandboxing\nProjektmanagement: SAFe, Architecture Decision Records\nTrustworthy AI: Evaluierung von LLM, Guardrails, Langfuse\nProgrammierung: Python, Rust, C++, TypeScript\nKI-Entwicklung: Transformer, RAG, Agenten, MCP, vLLM, PyTorch\nSouveräne Cloud: GPU-Cluster im Eigenbetrieb, offene Modelle"
+    },
+    "projects": [
+     {
+      "title": "Wissensassistent im Maschinenbau",
+      "from": "2023-06",
+      "to": "2024-12",
+      "current": false,
+      "hornet": {
+       "id": "demo-ref-07",
+       "refnr": "hornet-arc-demo-07",
+       "classification": "Intern",
+       "confidential": false,
+       "customer": "Beispiel Maschinenbau GmbH",
+       "summary": "Assistent, der Fragen des Kundendienstes auf Basis von 400.000 Dokumenten beantwortet."
+      },
+      "star": {
+       "situation": "Wissen war auf viele Ablagen und einzelne Fachleute verteilt.",
+       "task": "Architekturverantwortung für das Gesamtsystem.",
+       "action": "RAG-Architektur mit Rechteprüfung und automatischer Qualitätsmessung entworfen.",
+       "result": "400.000 Dokumente sind für den Kundendienst durchsuchbar."
+      }
+     },
+     {
+      "title": "Mehrsprachige Spracherkennung",
+      "role": "Projektleiter",
+      "from": "2016-05",
+      "to": "2018-11",
+      "description": "Erkennung für vier Sprachen ohne Cloud-Anbindung"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "TOGAF 9 Certified",
+      "organisation": "The Open Group",
+      "date": "2020-11"
+     },
+     {
+      "title": "Leading SAFe",
+      "organisation": "Scaled Agile",
+      "date": "2021-06"
+     }
+    ],
+    "publications": [
+     {
+      "title": "Agentensysteme kontrolliert betreiben (Beispieltitel)",
+      "type": "Konferenzbeitrag",
+      "date": "2025-03",
+      "publisher": "Beispielkonferenz KI",
+      "authors": "Piotr Zawadowski"
+     }
+    ],
+    "misc": {
+     "text": "Fachliches Interesse an kleinen, energieeffizienten Sprachmodellen\nDummy-Profil: Person, Arbeitgeber und Projekte sind frei erfunden"
+    }
+   },
+   "en": {
+    "personal": {
+     "title": "Dr.-Ing.",
+     "firstName": "Piotr",
+     "lastName": "Zawadowski",
+     "jobTitle": "Principal AI Architect",
+     "nationality": [
+      "Polish"
+     ],
+     "about": "AI architect with fifteen years of experience in research and industry. I design language model applications and agent systems that run on the customer's own infrastructure and whose behaviour remains measurable."
+    },
+    "work": [
+     {
+      "position": "Principal AI Architect",
+      "employer": "Beispiel Software AG",
+      "city": "Berlin",
+      "country": "Germany",
+      "from": "2019-02",
+      "current": true,
+      "description": "Responsible for the architecture of all AI products\nAgent systems with traceable decisions and human approval\nTechnical leadership of twelve developers"
+     },
+     {
+      "position": "Senior Research Engineer",
+      "employer": "Institut für Beispielforschung",
+      "city": "Dresden",
+      "country": "Germany",
+      "from": "2011-04",
+      "to": "2019-01",
+      "description": "Research on machine translation and speech recognition\nTransfer projects with industry partners"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Doctorate (Dr.-Ing.) in Computational Linguistics",
+      "organisation": "Universität Beispielstadt",
+      "from": "2011-10",
+      "to": "2016-03",
+      "fieldOfStudy": "Language processing",
+      "thesis": "Machine translation with limited data"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "Polish"
+     ],
+     "other": [
+      {
+       "language": "German",
+       "listening": "C2",
+       "reading": "C2",
+       "spokenProduction": "C2",
+       "spokenInteraction": "C2",
+       "writing": "C2"
+      },
+      {
+       "language": "English",
+       "listening": "C1",
+       "reading": "C1",
+       "spokenProduction": "C1",
+       "spokenInteraction": "C1",
+       "writing": "C1"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Information security: Threat modeling for AI agents, sandboxing\nProject management: SAFe, Architecture Decision Records\nTrustworthy AI: LLM evaluation, guardrails, Langfuse\nProgramming: Python, Rust, C++, TypeScript\nAI development: Transformers, RAG, agents, MCP, vLLM, PyTorch\nSovereign cloud: Self-operated GPU clusters, open models"
+    },
+    "projects": [
+     {
+      "title": "Wissensassistent im Maschinenbau",
+      "from": "2023-06",
+      "to": "2024-12",
+      "current": false,
+      "hornet": {
+       "id": "demo-ref-07",
+       "refnr": "hornet-arc-demo-07",
+       "classification": "Intern",
+       "confidential": false,
+       "customer": "Beispiel Maschinenbau GmbH",
+       "summary": "Assistent, der Fragen des Kundendienstes auf Basis von 400.000 Dokumenten beantwortet."
+      },
+      "star": {
+       "situation": "Knowledge was spread across many repositories and individual experts.",
+       "task": "Responsible for the overall system architecture.",
+       "action": "Designed a RAG architecture with permission checks and automated quality measurement.",
+       "result": "400,000 documents are searchable for customer service."
+      },
+      "cvTitle": "Knowledge assistant in mechanical engineering"
+     },
+     {
+      "title": "Multilingual speech recognition",
+      "role": "Project manager",
+      "from": "2016-05",
+      "to": "2018-11",
+      "description": "Recognition for four languages without a cloud connection"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "TOGAF 9 Certified",
+      "organisation": "The Open Group",
+      "date": "2020-11"
+     },
+     {
+      "title": "Leading SAFe",
+      "organisation": "Scaled Agile",
+      "date": "2021-06"
+     }
+    ],
+    "publications": [
+     {
+      "title": "Agentensysteme kontrolliert betreiben (Beispieltitel)",
+      "type": "Konferenzbeitrag",
+      "date": "2025-03",
+      "publisher": "Beispielkonferenz KI",
+      "authors": "Piotr Zawadowski"
+     }
+    ],
+    "misc": {
+     "text": "Professional interest in small, energy-efficient language models\nDummy profile: person, employers and projects are fictitious"
+    }
+   }
+  },
+  {
+   "ownerId": "demo-leonie-achterberg",
+   "de": {
+    "personal": {
+     "firstName": "Leonie",
+     "lastName": "Achterberg",
+     "jobTitle": "DevSecOps Engineer",
+     "nationality": [
+      "deutsch",
+      "niederländisch"
+     ],
+     "about": "DevSecOps Engineer, die Sicherheit dort verankert, wo Software entsteht. Ich automatisiere Prüfungen in der Lieferkette, härte Container-Plattformen und unterstütze Teams beim sicheren Betrieb von KI-Diensten."
+    },
+    "work": [
+     {
+      "position": "DevSecOps Engineer",
+      "employer": "Beispiel Security GmbH",
+      "city": "Köln",
+      "country": "Deutschland",
+      "from": "2021-01",
+      "current": true,
+      "description": "Sicherheitsprüfungen in über 80 CI/CD-Pipelines\nSBOM, Signaturen und Schwachstellenmanagement\nHärtung von Kubernetes in souveränen Cloud-Umgebungen"
+     },
+     {
+      "position": "Softwareentwicklerin",
+      "employer": "Musterhandel GmbH",
+      "city": "Aachen",
+      "country": "Deutschland",
+      "from": "2017-10",
+      "to": "2020-12",
+      "description": "Webanwendungen mit TypeScript und Go\nAufbau der Testautomatisierung"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Bachelor of Science Informatik",
+      "organisation": "Hochschule Musterstadt",
+      "from": "2014-10",
+      "to": "2017-09",
+      "fieldOfStudy": "Informatik",
+      "thesis": "Statische Analyse von Container-Images"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "Deutsch",
+      "Niederländisch"
+     ],
+     "other": [
+      {
+       "language": "Englisch",
+       "listening": "C1",
+       "reading": "C1",
+       "spokenProduction": "C1",
+       "spokenInteraction": "C1",
+       "writing": "C1"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Informationssicherheit: OWASP SAMM, Trivy, Sigstore, SAST/DAST\nProjektmanagement: Scrum, GitHub Projects\nTrustworthy AI: Herkunftsnachweis für Modelle, ML-SBOM\nProgrammierung: Go, TypeScript, Python, Bash\nKI-Entwicklung: Absicherung von LLM-Schnittstellen, KI-gestützte Code-Reviews\nSouveräne Cloud: Kubernetes, Argo CD, Kyverno, Harbor"
+    },
+    "projects": [
+     {
+      "title": "Sichere Software-Lieferkette",
+      "from": "2023-02",
+      "to": "2024-08",
+      "current": false,
+      "hornet": {
+       "id": "demo-ref-08",
+       "refnr": "hornet-arc-demo-08",
+       "classification": "Intern",
+       "confidential": false,
+       "customer": "Bundesamt für Beispielwesen",
+       "summary": "Absicherung der Lieferkette für 45 Softwarekomponenten mit signierten Artefakten und SBOM."
+      },
+      "star": {
+       "situation": "Die Herkunft vieler Bibliotheken war nicht belegt.",
+       "task": "Aufbau einer abgesicherten Lieferkette.",
+       "action": "Signaturen, SBOM und Prüfungen in die Pipelines integriert.",
+       "result": "45 Komponenten werden nur noch signiert ausgeliefert."
+      }
+     },
+     {
+      "title": "Plattform für interne KI-Dienste",
+      "role": "Teilprojektleiterin Sicherheit",
+      "from": "2025-01",
+      "current": true,
+      "description": "Netzsegmentierung und Richtlinien für Modell-Deployments"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "Certified Kubernetes Security Specialist (CKS)",
+      "organisation": "Cloud Native Computing Foundation",
+      "date": "2025-09"
+     },
+     {
+      "title": "Certified Secure Software Lifecycle Professional (CSSLP)",
+      "organisation": "ISC2",
+      "date": "2023-04"
+     }
+    ],
+    "misc": {
+     "text": "Organisiert interne Capture-the-Flag-Abende\nDummy-Profil: Person, Arbeitgeber und Projekte sind frei erfunden"
+    }
+   },
+   "en": {
+    "personal": {
+     "firstName": "Leonie",
+     "lastName": "Achterberg",
+     "jobTitle": "DevSecOps Engineer",
+     "nationality": [
+      "German",
+      "Dutch"
+     ],
+     "about": "DevSecOps engineer who builds security in where software is created. I automate supply chain checks, harden container platforms and support teams in running AI services securely."
+    },
+    "work": [
+     {
+      "position": "DevSecOps Engineer",
+      "employer": "Beispiel Security GmbH",
+      "city": "Köln",
+      "country": "Germany",
+      "from": "2021-01",
+      "current": true,
+      "description": "Security checks in more than 80 CI/CD pipelines\nSBOM, signatures and vulnerability management\nHardening Kubernetes in sovereign cloud environments"
+     },
+     {
+      "position": "Software Developer",
+      "employer": "Musterhandel GmbH",
+      "city": "Aachen",
+      "country": "Germany",
+      "from": "2017-10",
+      "to": "2020-12",
+      "description": "Web applications with TypeScript and Go\nSet up test automation"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Bachelor of Science in Computer Science",
+      "organisation": "Hochschule Musterstadt",
+      "from": "2014-10",
+      "to": "2017-09",
+      "fieldOfStudy": "Computer science",
+      "thesis": "Static analysis of container images"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "German",
+      "Dutch"
+     ],
+     "other": [
+      {
+       "language": "English",
+       "listening": "C1",
+       "reading": "C1",
+       "spokenProduction": "C1",
+       "spokenInteraction": "C1",
+       "writing": "C1"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Information security: OWASP SAMM, Trivy, Sigstore, SAST/DAST\nProject management: Scrum, GitHub Projects\nTrustworthy AI: Model provenance, ML-SBOM\nProgramming: Go, TypeScript, Python, Bash\nAI development: Securing LLM interfaces, AI-assisted code reviews\nSovereign cloud: Kubernetes, Argo CD, Kyverno, Harbor"
+    },
+    "projects": [
+     {
+      "title": "Sichere Software-Lieferkette",
+      "from": "2023-02",
+      "to": "2024-08",
+      "current": false,
+      "hornet": {
+       "id": "demo-ref-08",
+       "refnr": "hornet-arc-demo-08",
+       "classification": "Intern",
+       "confidential": false,
+       "customer": "Bundesamt für Beispielwesen",
+       "summary": "Absicherung der Lieferkette für 45 Softwarekomponenten mit signierten Artefakten und SBOM."
+      },
+      "star": {
+       "situation": "The origin of many libraries was undocumented.",
+       "task": "Set up a secured supply chain.",
+       "action": "Integrated signatures, SBOMs and checks into the pipelines.",
+       "result": "45 components are now delivered with signatures only."
+      },
+      "cvTitle": "Secure software supply chain"
+     },
+     {
+      "title": "Platform for internal AI services",
+      "role": "Security workstream lead",
+      "from": "2025-01",
+      "current": true,
+      "description": "Network segmentation and policies for model deployments"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "Certified Kubernetes Security Specialist (CKS)",
+      "organisation": "Cloud Native Computing Foundation",
+      "date": "2025-09"
+     },
+     {
+      "title": "Certified Secure Software Lifecycle Professional (CSSLP)",
+      "organisation": "ISC2",
+      "date": "2023-04"
+     }
+    ],
+    "misc": {
+     "text": "Organises internal capture the flag evenings\nDummy profile: person, employers and projects are fictitious"
+    }
+   }
+  },
+  {
+   "ownerId": "demo-farid-rahmanzai",
+   "de": {
+    "personal": {
+     "firstName": "Farid",
+     "lastName": "Rahmanzai",
+     "jobTitle": "Penetrationstester und KI-Sicherheitsexperte",
+     "nationality": [
+      "deutsch"
+     ],
+     "about": "Penetrationstester mit Schwerpunkt auf Webanwendungen, Cloud und KI-Systemen. Ich finde Schwachstellen, erkläre sie verständlich und helfe Teams, sie dauerhaft zu beheben."
+    },
+    "work": [
+     {
+      "position": "Senior Penetrationstester",
+      "employer": "Beispiel Security GmbH",
+      "city": "Bochum",
+      "country": "Deutschland",
+      "from": "2019-11",
+      "current": true,
+      "description": "Leitung von jährlich rund 30 Sicherheitsprüfungen\nRed Teaming für Sprachmodelle und KI-Agenten\nPrüfung der Mandantentrennung in Cloud-Plattformen"
+     },
+     {
+      "position": "SOC-Analyst",
+      "employer": "Musternetz AG",
+      "city": "Dortmund",
+      "country": "Deutschland",
+      "from": "2016-03",
+      "to": "2019-10",
+      "description": "Analyse und Behandlung von Sicherheitsvorfällen\nEntwicklung von Erkennungsregeln"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Master of Science IT-Sicherheit",
+      "organisation": "Universität Beispielstadt",
+      "from": "2013-10",
+      "to": "2016-02",
+      "fieldOfStudy": "IT-Sicherheit",
+      "thesis": "Seitenkanäle in virtualisierten Umgebungen"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "Deutsch",
+      "Dari"
+     ],
+     "other": [
+      {
+       "language": "Englisch",
+       "listening": "C1",
+       "reading": "C1",
+       "spokenProduction": "C1",
+       "spokenInteraction": "C1",
+       "writing": "C1"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Informationssicherheit: Burp Suite, Metasploit, OWASP WSTG, MITRE ATT&CK\nProjektmanagement: Planung und Steuerung von Prüfprojekten, Jira\nTrustworthy AI: MITRE ATLAS, Prompt Injection Tests, Robustheit\nProgrammierung: Python, Bash, JavaScript, C\nKI-Entwicklung: garak, PyRIT, lokale Sprachmodelle\nSouveräne Cloud: Cloud-Penetrationstests, OpenStack, Kubernetes"
+    },
+    "projects": [
+     {
+      "title": "Red Teaming eines KI-Agenten",
+      "from": "2025-02",
+      "to": "2025-07",
+      "current": false,
+      "hornet": {
+       "id": "demo-ref-09",
+       "refnr": "hornet-arc-demo-09",
+       "classification": "Vertraulich",
+       "confidential": true,
+       "customer": "",
+       "summary": ""
+      },
+      "star": {
+       "situation": "Ein KI-Agent sollte vor der Freigabe geprüft werden.",
+       "task": "Leitung der Prüfung von der Planung bis zur Nachprüfung.",
+       "action": "Angriffsszenarien entwickelt, durchgeführt und Gegenmaßnahmen beraten.",
+       "result": "14 Befunde, alle behoben und nachgeprüft."
+      }
+     },
+     {
+      "title": "Sicherheitsprüfung einer souveränen Cloud",
+      "role": "Technischer Leiter",
+      "from": "2023-08",
+      "to": "2024-01",
+      "description": "Prüfung von Verwaltungsebene, Netz und Schlüsselverwaltung"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "Offensive Security Certified Professional (OSCP)",
+      "organisation": "OffSec",
+      "date": "2019-05"
+     },
+     {
+      "title": "Certified Ethical Hacker (CEH)",
+      "organisation": "EC-Council",
+      "date": "2017-09"
+     }
+    ],
+    "conferences": [
+     {
+      "title": "Beispieltage IT-Sicherheit",
+      "role": "Workshop-Leitung",
+      "date": "2024-05",
+      "city": "Bonn",
+      "country": "Deutschland",
+      "description": "Praxisworkshop Red Teaming für Sprachmodelle"
+     }
+    ],
+    "misc": {
+     "text": "Interesse an Forschung zu Angriffen auf KI-Agenten\nDummy-Profil: Person, Arbeitgeber und Projekte sind frei erfunden"
+    }
+   },
+   "en": {
+    "personal": {
+     "firstName": "Farid",
+     "lastName": "Rahmanzai",
+     "jobTitle": "Penetration Tester and AI Security Expert",
+     "nationality": [
+      "German"
+     ],
+     "about": "Penetration tester focused on web applications, cloud and AI systems. I find vulnerabilities, explain them clearly and help teams fix them for good."
+    },
+    "work": [
+     {
+      "position": "Senior Penetration Tester",
+      "employer": "Beispiel Security GmbH",
+      "city": "Bochum",
+      "country": "Germany",
+      "from": "2019-11",
+      "current": true,
+      "description": "Leading around 30 security assessments per year\nRed teaming for language models and AI agents\nTesting tenant isolation in cloud platforms"
+     },
+     {
+      "position": "SOC Analyst",
+      "employer": "Musternetz AG",
+      "city": "Dortmund",
+      "country": "Germany",
+      "from": "2016-03",
+      "to": "2019-10",
+      "description": "Analysed and handled security incidents\nDeveloped detection rules"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Master of Science in IT Security",
+      "organisation": "Universität Beispielstadt",
+      "from": "2013-10",
+      "to": "2016-02",
+      "fieldOfStudy": "IT security",
+      "thesis": "Side channels in virtualised environments"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "German",
+      "Dari"
+     ],
+     "other": [
+      {
+       "language": "English",
+       "listening": "C1",
+       "reading": "C1",
+       "spokenProduction": "C1",
+       "spokenInteraction": "C1",
+       "writing": "C1"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Information security: Burp Suite, Metasploit, OWASP WSTG, MITRE ATT&CK\nProject management: Planning and managing assessment projects, Jira\nTrustworthy AI: MITRE ATLAS, prompt injection tests, robustness\nProgramming: Python, Bash, JavaScript, C\nAI development: garak, PyRIT, local language models\nSovereign cloud: Cloud penetration testing, OpenStack, Kubernetes"
+    },
+    "projects": [
+     {
+      "title": "Red Teaming eines KI-Agenten",
+      "from": "2025-02",
+      "to": "2025-07",
+      "current": false,
+      "hornet": {
+       "id": "demo-ref-09",
+       "refnr": "hornet-arc-demo-09",
+       "classification": "Vertraulich",
+       "confidential": true,
+       "customer": "",
+       "summary": ""
+      },
+      "star": {
+       "situation": "An AI agent had to be tested before release.",
+       "task": "Lead the assessment from planning to retesting.",
+       "action": "Developed and executed attack scenarios and advised on countermeasures.",
+       "result": "14 findings, all fixed and retested."
+      },
+      "cvTitle": "Red teaming an AI agent"
+     },
+     {
+      "title": "Security assessment of a sovereign cloud",
+      "role": "Technical lead",
+      "from": "2023-08",
+      "to": "2024-01",
+      "description": "Assessment of management plane, network and key management"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "Offensive Security Certified Professional (OSCP)",
+      "organisation": "OffSec",
+      "date": "2019-05"
+     },
+     {
+      "title": "Certified Ethical Hacker (CEH)",
+      "organisation": "EC-Council",
+      "date": "2017-09"
+     }
+    ],
+    "conferences": [
+     {
+      "title": "Beispieltage IT Security",
+      "role": "Workshop-Leitung",
+      "date": "2024-05",
+      "city": "Bonn",
+      "country": "Germany",
+      "description": "Hands-on workshop on red teaming language models"
+     }
+    ],
+    "misc": {
+     "text": "Interested in research on attacks against AI agents\nDummy profile: person, employers and projects are fictitious"
+    }
+   }
+  },
+  {
+   "ownerId": "demo-hannah-vossbeck",
+   "de": {
+    "personal": {
+     "firstName": "Hannah",
+     "lastName": "Vossbeck",
+     "jobTitle": "Product Owner KI-Produkte",
+     "nationality": [
+      "deutsch"
+     ],
+     "about": "Product Owner mit Blick für Nutzen und Machbarkeit. Ich führe KI-Produkte von der Idee bis zum Einsatz, priorisiere nach Wirkung und beziehe Nutzende, Datenschutz und Sicherheit früh ein."
+    },
+    "work": [
+     {
+      "position": "Product Owner KI-Produkte",
+      "employer": "Beispiel Analytics GmbH",
+      "city": "Nürnberg",
+      "country": "Deutschland",
+      "from": "2021-06",
+      "current": true,
+      "description": "Verantwortung für zwei KI-Produkte mit 3.000 Nutzenden\nKriterien für Qualität, Fairness und Transparenz in der Definition of Done\nInterviews und Tests mit Nutzenden"
+     },
+     {
+      "position": "Scrum Masterin",
+      "employer": "Beispiel Software AG",
+      "city": "Erlangen",
+      "country": "Deutschland",
+      "from": "2017-02",
+      "to": "2021-05",
+      "description": "Begleitung von drei Entwicklungsteams\nEinführung agiler Arbeitsweisen"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Master of Arts Digitale Medien",
+      "organisation": "Universität Beispielstadt",
+      "from": "2014-10",
+      "to": "2016-12",
+      "fieldOfStudy": "Mensch-Technik-Interaktion",
+      "thesis": "Vertrauen in Sprachassistenten"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "Deutsch"
+     ],
+     "other": [
+      {
+       "language": "Englisch",
+       "listening": "C1",
+       "reading": "C1",
+       "spokenProduction": "C1",
+       "spokenInteraction": "C1",
+       "writing": "C1"
+      },
+      {
+       "language": "Italienisch",
+       "listening": "B1",
+       "reading": "B1",
+       "spokenProduction": "B1",
+       "spokenInteraction": "B1",
+       "writing": "B1"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Informationssicherheit: Security User Stories, Datenschutz-Folgenabschätzung\nProjektmanagement: Scrum, Kanban, OKR, Jira, Roadmapping\nTrustworthy AI: Transparenz- und Feedbackkonzepte, EU AI Act\nProgrammierung: SQL, HTML, CSS, Python (Grundlagen)\nKI-Entwicklung: Prompt Engineering, Prototypen mit LLM\nSouveräne Cloud: Anforderungen an Datenhaltung und Betrieb in der EU"
+    },
+    "projects": [
+     {
+      "title": "Suchassistent für interne Regelwerke",
+      "from": "2024-04",
+      "to": "",
+      "current": true,
+      "hornet": {
+       "id": "demo-ref-15",
+       "refnr": "hornet-arc-demo-15",
+       "classification": "Intern",
+       "confidential": false,
+       "customer": "Beispiel Verkehrsbetriebe",
+       "summary": "KI-gestützte Suche in Dienstanweisungen und Regelwerken, betrieben in einer souveränen Cloud."
+      },
+      "star": {
+       "situation": "Geltende Regelungen waren schwer zu finden.",
+       "task": "Produktverantwortung vom Prototyp bis zum Betrieb.",
+       "action": "Nutzende befragt, Anforderungen priorisiert und Qualitätskriterien festgelegt.",
+       "result": "Nach sieben Monaten im Produktivbetrieb."
+      }
+     },
+     {
+      "title": "Automatische Eingangspost",
+      "role": "Product Owner",
+      "from": "2021-09",
+      "to": "2023-03",
+      "description": "78 Prozent der Schreiben werden ohne manuellen Eingriff zugeordnet"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "Professional Scrum Product Owner II",
+      "organisation": "Scrum.org",
+      "date": "2022-10"
+     },
+     {
+      "title": "Professional Scrum Master I",
+      "organisation": "Scrum.org",
+      "date": "2017-04"
+     }
+    ],
+    "misc": {
+     "text": "Möchte gern Projekte im Bildungsbereich übernehmen\nDummy-Profil: Person, Arbeitgeber und Projekte sind frei erfunden"
+    }
+   },
+   "en": {
+    "personal": {
+     "firstName": "Hannah",
+     "lastName": "Vossbeck",
+     "jobTitle": "Product Owner AI Products",
+     "nationality": [
+      "German"
+     ],
+     "about": "Product owner with an eye for value and feasibility. I take AI products from idea to deployment, prioritise by impact and involve users, data protection and security early on."
+    },
+    "work": [
+     {
+      "position": "Product Owner AI Products",
+      "employer": "Beispiel Analytics GmbH",
+      "city": "Nürnberg",
+      "country": "Germany",
+      "from": "2021-06",
+      "current": true,
+      "description": "Responsible for two AI products with 3,000 users\nCriteria for quality, fairness and transparency in the definition of done\nUser interviews and tests"
+     },
+     {
+      "position": "Scrum Master",
+      "employer": "Beispiel Software AG",
+      "city": "Erlangen",
+      "country": "Germany",
+      "from": "2017-02",
+      "to": "2021-05",
+      "description": "Supported three development teams\nIntroduced agile ways of working"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Master of Arts in Digital Media",
+      "organisation": "Universität Beispielstadt",
+      "from": "2014-10",
+      "to": "2016-12",
+      "fieldOfStudy": "Human-technology interaction",
+      "thesis": "Trust in voice assistants"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "German"
+     ],
+     "other": [
+      {
+       "language": "English",
+       "listening": "C1",
+       "reading": "C1",
+       "spokenProduction": "C1",
+       "spokenInteraction": "C1",
+       "writing": "C1"
+      },
+      {
+       "language": "Italian",
+       "listening": "B1",
+       "reading": "B1",
+       "spokenProduction": "B1",
+       "spokenInteraction": "B1",
+       "writing": "B1"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Information security: Security user stories, data protection impact assessment\nProject management: Scrum, Kanban, OKR, Jira, Roadmapping\nTrustworthy AI: Transparency and feedback concepts, EU AI Act\nProgramming: SQL, HTML, CSS, Python (basics)\nAI development: Prompt engineering, prototyping with LLMs\nSovereign cloud: Requirements for EU data storage and operation"
+    },
+    "projects": [
+     {
+      "title": "Suchassistent für interne Regelwerke",
+      "from": "2024-04",
+      "to": "",
+      "current": true,
+      "hornet": {
+       "id": "demo-ref-15",
+       "refnr": "hornet-arc-demo-15",
+       "classification": "Intern",
+       "confidential": false,
+       "customer": "Beispiel Verkehrsbetriebe",
+       "summary": "KI-gestützte Suche in Dienstanweisungen und Regelwerken, betrieben in einer souveränen Cloud."
+      },
+      "star": {
+       "situation": "Applicable regulations were hard to find.",
+       "task": "Product ownership from prototype to operation.",
+       "action": "Interviewed users, prioritised requirements and defined quality criteria.",
+       "result": "In production after seven months."
+      },
+      "cvTitle": "Search assistant for internal regulations"
+     },
+     {
+      "title": "Automated incoming mail",
+      "role": "Product owner",
+      "from": "2021-09",
+      "to": "2023-03",
+      "description": "78 percent of letters are assigned without manual intervention"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "Professional Scrum Product Owner II",
+      "organisation": "Scrum.org",
+      "date": "2022-10"
+     },
+     {
+      "title": "Professional Scrum Master I",
+      "organisation": "Scrum.org",
+      "date": "2017-04"
+     }
+    ],
+    "misc": {
+     "text": "Would like to take on projects in education\nDummy profile: person, employers and projects are fictitious"
+    }
+   }
+  },
+  {
+   "ownerId": "demo-matteo-bellandini",
+   "de": {
+    "personal": {
+     "firstName": "Matteo",
+     "lastName": "Bellandini",
+     "jobTitle": "Senior Platform Engineer",
+     "nationality": [
+      "italienisch"
+     ],
+     "about": "Platform Engineer für Kubernetes und souveräne Cloud-Infrastruktur. Ich baue Plattformen, auf denen Teams Anwendungen und KI-Modelle selbstständig, sicher und ohne Anbieterbindung betreiben."
+    },
+    "work": [
+     {
+      "position": "Senior Platform Engineer",
+      "employer": "Beispiel Cloud Services GmbH",
+      "city": "München",
+      "country": "Deutschland",
+      "from": "2020-08",
+      "current": true,
+      "description": "Entwicklungsplattform für 35 Teams mit GitOps\nBetrieb von GPU-Knoten für Training und Inferenz\nUmstieg von Public-Cloud-Diensten auf offene Alternativen"
+     },
+     {
+      "position": "Linux-Administrator",
+      "employer": "Musternetz AG",
+      "city": "Augsburg",
+      "country": "Deutschland",
+      "from": "2015-05",
+      "to": "2020-07",
+      "description": "Betrieb von 400 Linux-Servern\nMonitoring mit Prometheus und Grafana"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Bachelor Informatik (Laurea Triennale)",
+      "organisation": "Università di Esempio",
+      "from": "2011-09",
+      "to": "2015-03",
+      "fieldOfStudy": "Informatik"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "Italienisch"
+     ],
+     "other": [
+      {
+       "language": "Deutsch",
+       "listening": "C1",
+       "reading": "C1",
+       "spokenProduction": "C1",
+       "spokenInteraction": "C1",
+       "writing": "C1"
+      },
+      {
+       "language": "Englisch",
+       "listening": "C1",
+       "reading": "C1",
+       "spokenProduction": "C1",
+       "spokenInteraction": "C1",
+       "writing": "C1"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Informationssicherheit: CIS Benchmarks, Falco, Netzwerkrichtlinien\nProjektmanagement: Kanban, Teilprojektleitung\nTrustworthy AI: Nachvollziehbare Modellversionen, Audit-Logs\nProgrammierung: Go, Python, Bash, Helm, Terraform\nKI-Entwicklung: KServe, Ollama, NVIDIA GPU Operator, Kubeflow\nSouveräne Cloud: Kubernetes, OpenStack, Argo CD, Cilium, Ceph, Keycloak"
+    },
+    "projects": [
+     {
+      "title": "Souveräne Entwicklungsplattform",
+      "from": "2022-10",
+      "to": "2024-09",
+      "current": false,
+      "hornet": {
+       "id": "demo-ref-10",
+       "refnr": "hornet-arc-demo-10",
+       "classification": "Intern",
+       "confidential": false,
+       "customer": "Beispiel Automotive GmbH",
+       "summary": "Interne Entwicklungsplattform auf Kubernetes mit GitOps, betrieben im Rechenzentrum des Kunden."
+      },
+      "star": {
+       "situation": "Teams nutzten Cloud-Dienste ohne gemeinsame Standards.",
+       "task": "Technische Leitung für Aufbau und Einführung.",
+       "action": "Kubernetes-Plattform mit GitOps und Vorlagen aufgebaut, Teams beim Umzug begleitet.",
+       "result": "Neue Umgebungen in 20 Minuten statt zwei Wochen."
+      }
+     },
+     {
+      "title": "GPU-Plattform für Forschungsteams",
+      "role": "Teilprojektleiter",
+      "from": "2025-03",
+      "current": true,
+      "description": "Faire Aufteilung von 64 GPUs auf mehrere Mandanten"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "Certified Kubernetes Administrator (CKA)",
+      "organisation": "Cloud Native Computing Foundation",
+      "date": "2025-04"
+     },
+     {
+      "title": "Red Hat Certified Engineer (RHCE)",
+      "organisation": "Red Hat",
+      "date": "2024-07"
+     }
+    ],
+    "memberships": [
+     {
+      "organisation": "Beispielverein Freie Software",
+      "role": "Mitglied",
+      "from": "2016-01",
+      "current": true
+     }
+    ],
+    "misc": {
+     "text": "Betreibt privat einen kleinen Kubernetes-Cluster\nDummy-Profil: Person, Arbeitgeber und Projekte sind frei erfunden"
+    }
+   },
+   "en": {
+    "personal": {
+     "firstName": "Matteo",
+     "lastName": "Bellandini",
+     "jobTitle": "Senior Platform Engineer",
+     "nationality": [
+      "Italian"
+     ],
+     "about": "Platform engineer for Kubernetes and sovereign cloud infrastructure. I build platforms on which teams can run applications and AI models independently, securely and without vendor lock-in."
+    },
+    "work": [
+     {
+      "position": "Senior Platform Engineer",
+      "employer": "Beispiel Cloud Services GmbH",
+      "city": "München",
+      "country": "Germany",
+      "from": "2020-08",
+      "current": true,
+      "description": "Development platform for 35 teams using GitOps\nOperating GPU nodes for training and inference\nMoving from public cloud services to open alternatives"
+     },
+     {
+      "position": "Linux Administrator",
+      "employer": "Musternetz AG",
+      "city": "Augsburg",
+      "country": "Germany",
+      "from": "2015-05",
+      "to": "2020-07",
+      "description": "Operated 400 Linux servers\nMonitoring with Prometheus and Grafana"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Bachelor's degree in Computer Science (Laurea Triennale)",
+      "organisation": "Università di Esempio",
+      "from": "2011-09",
+      "to": "2015-03",
+      "fieldOfStudy": "Computer science"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "Italian"
+     ],
+     "other": [
+      {
+       "language": "German",
+       "listening": "C1",
+       "reading": "C1",
+       "spokenProduction": "C1",
+       "spokenInteraction": "C1",
+       "writing": "C1"
+      },
+      {
+       "language": "English",
+       "listening": "C1",
+       "reading": "C1",
+       "spokenProduction": "C1",
+       "spokenInteraction": "C1",
+       "writing": "C1"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Information security: CIS Benchmarks, Falco, network policies\nProject management: Kanban, workstream management\nTrustworthy AI: Traceable model versions, audit logs\nProgramming: Go, Python, Bash, Helm, Terraform\nAI development: KServe, Ollama, NVIDIA GPU Operator, Kubeflow\nSovereign cloud: Kubernetes, OpenStack, Argo CD, Cilium, Ceph, Keycloak"
+    },
+    "projects": [
+     {
+      "title": "Souveräne Entwicklungsplattform",
+      "from": "2022-10",
+      "to": "2024-09",
+      "current": false,
+      "hornet": {
+       "id": "demo-ref-10",
+       "refnr": "hornet-arc-demo-10",
+       "classification": "Intern",
+       "confidential": false,
+       "customer": "Beispiel Automotive GmbH",
+       "summary": "Interne Entwicklungsplattform auf Kubernetes mit GitOps, betrieben im Rechenzentrum des Kunden."
+      },
+      "star": {
+       "situation": "Teams used cloud services without shared standards.",
+       "task": "Technical lead for setup and rollout.",
+       "action": "Built a Kubernetes platform with GitOps and templates and supported teams during migration.",
+       "result": "New environments in 20 minutes instead of two weeks."
+      },
+      "cvTitle": "Sovereign development platform"
+     },
+     {
+      "title": "GPU platform for research teams",
+      "role": "Workstream lead",
+      "from": "2025-03",
+      "current": true,
+      "description": "Fair sharing of 64 GPUs between multiple tenants"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "Certified Kubernetes Administrator (CKA)",
+      "organisation": "Cloud Native Computing Foundation",
+      "date": "2025-04"
+     },
+     {
+      "title": "Red Hat Certified Engineer (RHCE)",
+      "organisation": "Red Hat",
+      "date": "2024-07"
+     }
+    ],
+    "memberships": [
+     {
+      "organisation": "Beispielverein Freie Software",
+      "role": "Member",
+      "from": "2016-01",
+      "current": true
+     }
+    ],
+    "misc": {
+     "text": "Runs a small Kubernetes cluster at home\nDummy profile: person, employers and projects are fictitious"
+    }
+   }
+  },
+  {
+   "ownerId": "demo-nhi-tranberg",
+   "de": {
+    "personal": {
+     "firstName": "Nhi",
+     "lastName": "Tranberg",
+     "jobTitle": "Junior Data Scientist",
+     "nationality": [
+      "deutsch"
+     ],
+     "about": "Data Scientist am Beginn der Laufbahn mit solidem Fundament in Statistik und Programmierung. Mich interessiert, wie man KI-Modelle verständlich macht und mit wenigen, gut geschützten Daten auskommt."
+    },
+    "work": [
+     {
+      "position": "Junior Data Scientist",
+      "employer": "Beispiel Analytics GmbH",
+      "city": "Leipzig",
+      "country": "Deutschland",
+      "from": "2025-02",
+      "current": true,
+      "description": "Entwicklung und Auswertung von Klassifikationsmodellen\nAufbau von Testdatensätzen für Sprachmodelle"
+     },
+     {
+      "position": "Werkstudentin Softwareentwicklung",
+      "employer": "Musterlogistik SE",
+      "city": "Leipzig",
+      "country": "Deutschland",
+      "from": "2023-04",
+      "to": "2025-01",
+      "description": "Auswertungen und Dashboards mit Python\nMitarbeit an einer internen Schnittstelle"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Master of Science Data Science",
+      "organisation": "Universität Beispielstadt",
+      "from": "2022-10",
+      "to": "2025-01",
+      "fieldOfStudy": "Data Science",
+      "thesis": "Synthetische Daten für den datenschutzgerechten Modelltest"
+     },
+     {
+      "qualification": "Bachelor of Science Statistik",
+      "organisation": "Universität Beispielstadt",
+      "from": "2019-10",
+      "to": "2022-09",
+      "fieldOfStudy": "Statistik"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "Deutsch",
+      "Vietnamesisch"
+     ],
+     "other": [
+      {
+       "language": "Englisch",
+       "listening": "C1",
+       "reading": "C1",
+       "spokenProduction": "C1",
+       "spokenInteraction": "C1",
+       "writing": "C1"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Informationssicherheit: Pseudonymisierung, Differential Privacy (Grundlagen)\nProjektmanagement: Scrum, Jira (Grundlagen)\nTrustworthy AI: SHAP, Fairlearn, Datenblätter für Datensätze\nProgrammierung: Python, R, SQL, Git\nKI-Entwicklung: scikit-learn, PyTorch, Hugging Face Transformers\nSouveräne Cloud: JupyterHub auf interner Kubernetes-Plattform"
+    },
+    "projects": [
+     {
+      "title": "Synthetische Testdaten für Verwaltungsverfahren",
+      "from": "2025-04",
+      "to": "",
+      "current": true,
+      "hornet": {
+       "id": "demo-ref-16",
+       "refnr": "hornet-arc-demo-16",
+       "classification": "Öffentlich",
+       "confidential": false,
+       "customer": "Statistikamt Musterland",
+       "summary": "Erzeugung realistischer Testdaten ohne Personenbezug für die Prüfung von Fachverfahren."
+      },
+      "star": {
+       "situation": "Tests mit echten Daten waren nicht erlaubt.",
+       "task": "Entwicklung und Bewertung des Datengenerators.",
+       "action": "Verfahren verglichen und Prüfberichte zur Datenqualität umgesetzt.",
+       "result": "Erste Fachverfahren testen mit synthetischen Daten."
+      }
+     },
+     {
+      "title": "Stimmungsanalyse von Kundenfeedback",
+      "role": "Organisation und Entwicklung im Studienprojekt",
+      "from": "2023-10",
+      "to": "2024-03",
+      "description": "Koordination eines fünfköpfigen Teams"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "Professional Scrum Master I",
+      "organisation": "Scrum.org",
+      "date": "2025-08"
+     },
+     {
+      "title": "Grundlagen der Informationssicherheit",
+      "organisation": "Muster-Akademie",
+      "date": "2025-05"
+     }
+    ],
+    "misc": {
+     "text": "Weiterbildungswunsch: Prüfung von KI-Systemen nach EU AI Act\nDummy-Profil: Person, Arbeitgeber und Projekte sind frei erfunden"
+    }
+   },
+   "en": {
+    "personal": {
+     "firstName": "Nhi",
+     "lastName": "Tranberg",
+     "jobTitle": "Junior Data Scientist",
+     "nationality": [
+      "German"
+     ],
+     "about": "Early-career data scientist with a solid foundation in statistics and programming. I am interested in making AI models understandable and in working with small, well-protected data sets."
+    },
+    "work": [
+     {
+      "position": "Junior Data Scientist",
+      "employer": "Beispiel Analytics GmbH",
+      "city": "Leipzig",
+      "country": "Germany",
+      "from": "2025-02",
+      "current": true,
+      "description": "Developing and evaluating classification models\nBuilding test data sets for language models"
+     },
+     {
+      "position": "Working Student Software Development",
+      "employer": "Musterlogistik SE",
+      "city": "Leipzig",
+      "country": "Germany",
+      "from": "2023-04",
+      "to": "2025-01",
+      "description": "Analyses and dashboards with Python\nContributed to an internal API"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Master of Science in Data Science",
+      "organisation": "Universität Beispielstadt",
+      "from": "2022-10",
+      "to": "2025-01",
+      "fieldOfStudy": "Data science",
+      "thesis": "Synthetic data for privacy-preserving model testing"
+     },
+     {
+      "qualification": "Bachelor of Science in Statistics",
+      "organisation": "Universität Beispielstadt",
+      "from": "2019-10",
+      "to": "2022-09",
+      "fieldOfStudy": "Statistics"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "German",
+      "Vietnamese"
+     ],
+     "other": [
+      {
+       "language": "English",
+       "listening": "C1",
+       "reading": "C1",
+       "spokenProduction": "C1",
+       "spokenInteraction": "C1",
+       "writing": "C1"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Information security: Pseudonymisation, differential privacy (basics)\nProject management: Scrum, Jira (basics)\nTrustworthy AI: SHAP, Fairlearn, datasheets for datasets\nProgramming: Python, R, SQL, Git\nAI development: scikit-learn, PyTorch, Hugging Face Transformers\nSovereign cloud: JupyterHub on an internal Kubernetes platform"
+    },
+    "projects": [
+     {
+      "title": "Synthetische Testdaten für Verwaltungsverfahren",
+      "from": "2025-04",
+      "to": "",
+      "current": true,
+      "hornet": {
+       "id": "demo-ref-16",
+       "refnr": "hornet-arc-demo-16",
+       "classification": "Öffentlich",
+       "confidential": false,
+       "customer": "Statistikamt Musterland",
+       "summary": "Erzeugung realistischer Testdaten ohne Personenbezug für die Prüfung von Fachverfahren."
+      },
+      "star": {
+       "situation": "Testing with real data was not permitted.",
+       "task": "Develop and evaluate the data generator.",
+       "action": "Compared methods and implemented data quality reports.",
+       "result": "The first specialist applications are tested with synthetic data."
+      },
+      "cvTitle": "Synthetic test data for administrative processes"
+     },
+     {
+      "title": "Sentiment analysis of customer feedback",
+      "role": "Coordination and development in a student project",
+      "from": "2023-10",
+      "to": "2024-03",
+      "description": "Coordinated a team of five"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "Professional Scrum Master I",
+      "organisation": "Scrum.org",
+      "date": "2025-08"
+     },
+     {
+      "title": "Grundlagen der Informationssicherheit",
+      "organisation": "Muster-Akademie",
+      "date": "2025-05"
+     }
+    ],
+    "misc": {
+     "text": "Training request: auditing AI systems under the EU AI Act\nDummy profile: person, employers and projects are fictitious"
+    }
+   }
+  },
+  {
+   "ownerId": "demo-ulrich-pfennigsdorf",
+   "de": {
+    "personal": {
+     "title": "Dipl.-Ing.",
+     "firstName": "Ulrich",
+     "lastName": "Pfennigsdorf",
+     "jobTitle": "Programmleiter Digitale Souveränität",
+     "nationality": [
+      "deutsch"
+     ],
+     "about": "Programmleiter mit mehr als 25 Jahren Erfahrung in IT-Großprojekten für Verwaltung und kritische Infrastrukturen. Ich bringe Strategie, Vergabe, Technik und Betrieb zusammen und führe Programme verlässlich ans Ziel."
+    },
+    "work": [
+     {
+      "position": "Programmleiter",
+      "employer": "Musterberatung GmbH",
+      "city": "Bonn",
+      "country": "Deutschland",
+      "from": "2012-01",
+      "current": true,
+      "description": "Verantwortung für Programme bis 25 Mio. Euro und 120 Beteiligte\nStrategien für souveräne Cloud- und KI-Nutzung\nBeratung von Leitungsebenen und Gremien"
+     },
+     {
+      "position": "Projektleiter Netze und Rechenzentren",
+      "employer": "Musternetz AG",
+      "city": "Bonn",
+      "country": "Deutschland",
+      "from": "1999-10",
+      "to": "2011-12",
+      "description": "Konsolidierung von sieben auf zwei Rechenzentren\nAufbau des Notfallmanagements"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Diplom-Ingenieur Nachrichtentechnik",
+      "organisation": "Universität Beispielstadt",
+      "from": "1993-10",
+      "to": "1999-09",
+      "fieldOfStudy": "Nachrichtentechnik"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "Deutsch"
+     ],
+     "other": [
+      {
+       "language": "Englisch",
+       "listening": "C1",
+       "reading": "C1",
+       "spokenProduction": "C1",
+       "spokenInteraction": "C1",
+       "writing": "C1"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Informationssicherheit: BSI IT-Grundschutz, KRITIS, Notfallmanagement\nProjektmanagement: IPMA Level A, MSP, V-Modell XT, MS Project\nTrustworthy AI: KI-Governance, EU AI Act\nProgrammierung: C, SQL, Shell (Grundkenntnisse)\nKI-Entwicklung: Bewertung von KI-Anwendungsfällen, Wirtschaftlichkeit\nSouveräne Cloud: Gaia-X, Multi-Cloud-Strategie, Exit-Planung, Vergaberecht"
+    },
+    "projects": [
+     {
+      "title": "Programm Digitale Souveränität",
+      "from": "2022-04",
+      "to": "",
+      "current": true,
+      "hornet": {
+       "id": "demo-ref-11",
+       "refnr": "hornet-arc-demo-11",
+       "classification": "Intern",
+       "confidential": false,
+       "customer": "Bundesamt für Beispielwesen",
+       "summary": "Steuerung von elf Projekten, darunter Cloud, digitaler Arbeitsplatz und KI-Plattform."
+      },
+      "star": {
+       "situation": "Die Behörde war stark von einzelnen Anbietern abhängig.",
+       "task": "Programmleitung für elf Projekte.",
+       "action": "Programmbüro aufgebaut, Roadmap abgestimmt und Risiken gesteuert.",
+       "result": "Exit-Pläne sind fester Teil jeder Beschaffung."
+      }
+     },
+     {
+      "title": "Leitstellen-Modernisierung",
+      "role": "Gesamtprojektleiter",
+      "from": "2017-03",
+      "to": "2021-10",
+      "description": "Umstellung von neun Leitstellen im laufenden Betrieb"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "IPMA Level A – Certified Projects Director",
+      "organisation": "IPMA",
+      "date": "2016-06"
+     },
+     {
+      "title": "Managing Successful Programmes (MSP) Practitioner",
+      "organisation": "PeopleCert",
+      "date": "2014-02"
+     }
+    ],
+    "memberships": [
+     {
+      "organisation": "Beispielverband Projektmanagement",
+      "role": "Beirat",
+      "from": "2015-06",
+      "current": true
+     }
+    ],
+    "misc": {
+     "text": "Gibt Wissen als Mentor für angehende Projektleitungen weiter\nDummy-Profil: Person, Arbeitgeber und Projekte sind frei erfunden"
+    }
+   },
+   "en": {
+    "personal": {
+     "title": "Dipl.-Ing.",
+     "firstName": "Ulrich",
+     "lastName": "Pfennigsdorf",
+     "jobTitle": "Programme Manager Digital Sovereignty",
+     "nationality": [
+      "German"
+     ],
+     "about": "Programme manager with more than 25 years of experience in large IT projects for the public sector and critical infrastructure. I bring together strategy, procurement, technology and operations and reliably deliver programmes."
+    },
+    "work": [
+     {
+      "position": "Programme Manager",
+      "employer": "Musterberatung GmbH",
+      "city": "Bonn",
+      "country": "Germany",
+      "from": "2012-01",
+      "current": true,
+      "description": "Responsible for programmes of up to 25 million euros and 120 participants\nStrategies for sovereign use of cloud and AI\nAdvising executives and committees"
+     },
+     {
+      "position": "Project Manager Networks and Data Centres",
+      "employer": "Musternetz AG",
+      "city": "Bonn",
+      "country": "Germany",
+      "from": "1999-10",
+      "to": "2011-12",
+      "description": "Consolidated seven data centres into two\nEstablished emergency management"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Diplom in Communications Engineering",
+      "organisation": "Universität Beispielstadt",
+      "from": "1993-10",
+      "to": "1999-09",
+      "fieldOfStudy": "Communications engineering"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "German"
+     ],
+     "other": [
+      {
+       "language": "English",
+       "listening": "C1",
+       "reading": "C1",
+       "spokenProduction": "C1",
+       "spokenInteraction": "C1",
+       "writing": "C1"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Information security: BSI IT-Grundschutz, critical infrastructure, emergency management\nProject management: IPMA Level A, MSP, V-Modell XT, MS Project\nTrustworthy AI: AI governance, EU AI Act\nProgramming: C, SQL, shell (basics)\nAI development: Assessing AI use cases and business cases\nSovereign cloud: Gaia-X, multi-cloud strategy, exit planning, procurement law"
+    },
+    "projects": [
+     {
+      "title": "Programm Digitale Souveränität",
+      "from": "2022-04",
+      "to": "",
+      "current": true,
+      "hornet": {
+       "id": "demo-ref-11",
+       "refnr": "hornet-arc-demo-11",
+       "classification": "Intern",
+       "confidential": false,
+       "customer": "Bundesamt für Beispielwesen",
+       "summary": "Steuerung von elf Projekten, darunter Cloud, digitaler Arbeitsplatz und KI-Plattform."
+      },
+      "star": {
+       "situation": "The agency depended heavily on individual vendors.",
+       "task": "Programme management for eleven projects.",
+       "action": "Set up the programme office, agreed the roadmap and managed risks.",
+       "result": "Exit plans are a fixed part of every procurement."
+      },
+      "cvTitle": "Digital sovereignty programme"
+     },
+     {
+      "title": "Control centre modernisation",
+      "role": "Overall project manager",
+      "from": "2017-03",
+      "to": "2021-10",
+      "description": "Migrated nine control centres during live operation"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "IPMA Level A – Certified Projects Director",
+      "organisation": "IPMA",
+      "date": "2016-06"
+     },
+     {
+      "title": "Managing Successful Programmes (MSP) Practitioner",
+      "organisation": "PeopleCert",
+      "date": "2014-02"
+     }
+    ],
+    "memberships": [
+     {
+      "organisation": "Beispielverband Projektmanagement",
+      "role": "Advisory board member",
+      "from": "2015-06",
+      "current": true
+     }
+    ],
+    "misc": {
+     "text": "Shares knowledge as a mentor for future project managers\nDummy profile: person, employers and projects are fictitious"
+    }
+   }
+  },
+  {
+   "ownerId": "demo-greta-oyelaran",
+   "de": {
+    "personal": {
+     "title": "Dipl.-Inf.",
+     "firstName": "Greta",
+     "lastName": "Oyelaran",
+     "jobTitle": "Senior Consultant KI-Governance",
+     "nationality": [
+      "deutsch",
+      "nigerianisch"
+     ],
+     "about": "Beraterin an der Schnittstelle von KI-Governance, Informationssicherheit und Entwicklung. Ich helfe Unternehmen, Regeln für KI so zu gestalten, dass sie eingehalten werden und Innovation möglich bleibt."
+    },
+    "work": [
+     {
+      "position": "Senior Consultant KI-Governance",
+      "employer": "Musterberatung GmbH",
+      "city": "Hamburg",
+      "country": "Deutschland",
+      "from": "2021-10",
+      "current": true,
+      "description": "Aufbau von KI-Managementsystemen nach ISO/IEC 42001\nVerzahnung mit ISMS und Datenschutz\nKI-Register und Risikoklassifizierung"
+     },
+     {
+      "position": "Softwarearchitektin",
+      "employer": "Beispielbank AG",
+      "city": "Hamburg",
+      "country": "Deutschland",
+      "from": "2009-04",
+      "to": "2021-09",
+      "description": "Architektur für Zahlungsverkehr und Betrugserkennung\nEinführung des ersten Machine-Learning-Modells im Regelbetrieb"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Diplom-Informatikerin",
+      "organisation": "Universität Beispielstadt",
+      "from": "2003-10",
+      "to": "2009-03",
+      "fieldOfStudy": "Informatik",
+      "thesis": "Regelbasierte Erkennung auffälliger Transaktionen"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "Deutsch",
+      "Englisch"
+     ],
+     "other": [
+      {
+       "language": "Französisch",
+       "listening": "B2",
+       "reading": "B2",
+       "spokenProduction": "B2",
+       "spokenInteraction": "B2",
+       "writing": "B2"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Informationssicherheit: ISO/IEC 27001, DORA, Risikomanagement\nProjektmanagement: PRINCE2 Agile, Stakeholdermanagement\nTrustworthy AI: ISO/IEC 42001, EU AI Act, NIST AI RMF, KI-Register\nProgrammierung: Java, Python, SQL, UML\nKI-Entwicklung: Betrugserkennung, Modellvalidierung, LLM-Evaluierung\nSouveräne Cloud: Auslagerungsprüfung, C5-Testate, Datenresidenz"
+    },
+    "projects": [
+     {
+      "title": "KI-Managementsystem nach ISO/IEC 42001",
+      "from": "2024-02",
+      "to": "2025-09",
+      "current": false,
+      "hornet": {
+       "id": "demo-ref-12",
+       "refnr": "hornet-arc-demo-12",
+       "classification": "Vertraulich",
+       "confidential": true,
+       "customer": "",
+       "summary": ""
+      },
+      "star": {
+       "situation": "Für KI-Anwendungen fehlten einheitliche Regeln.",
+       "task": "Projektleitung für Aufbau und Einführung.",
+       "action": "KI-Register und Rollenmodell entwickelt und mit dem ISMS verzahnt.",
+       "result": "65 Anwendungen erfasst, Zuständigkeiten geklärt."
+      }
+     },
+     {
+      "title": "Cloud-Strategie mit souveränen Anteilen",
+      "role": "Beraterin",
+      "from": "2022-05",
+      "to": "2023-02",
+      "description": "Kriterien für die Wahl zwischen Public Cloud und souveräner Cloud"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "ISO/IEC 42001 Lead Implementer",
+      "organisation": "Muster-Akademie",
+      "date": "2024-06"
+     },
+     {
+      "title": "Certified Information Security Manager (CISM)",
+      "organisation": "ISACA",
+      "date": "2020-01"
+     },
+     {
+      "title": "PRINCE2 Agile Practitioner",
+      "organisation": "PeopleCert",
+      "date": "2022-03"
+     }
+    ],
+    "publications": [
+     {
+      "title": "KI-Register aufbauen in fünf Schritten (Beispieltitel)",
+      "type": "Blogbeitrag",
+      "date": "2025-01",
+      "publisher": "Musterblog",
+      "authors": "Greta Oyelaran"
+     }
+    ],
+    "misc": {
+     "text": "Interesse an Standardisierung und Normungsarbeit zu KI\nDummy-Profil: Person, Arbeitgeber und Projekte sind frei erfunden"
+    }
+   },
+   "en": {
+    "personal": {
+     "title": "Dipl.-Inf.",
+     "firstName": "Greta",
+     "lastName": "Oyelaran",
+     "jobTitle": "Senior Consultant AI Governance",
+     "nationality": [
+      "German",
+      "Nigerian"
+     ],
+     "about": "Consultant at the interface of AI governance, information security and development. I help companies design AI rules that people follow and that still leave room for innovation."
+    },
+    "work": [
+     {
+      "position": "Senior Consultant AI Governance",
+      "employer": "Musterberatung GmbH",
+      "city": "Hamburg",
+      "country": "Germany",
+      "from": "2021-10",
+      "current": true,
+      "description": "Building AI management systems based on ISO/IEC 42001\nIntegration with ISMS and data protection\nAI inventories and risk classification"
+     },
+     {
+      "position": "Software Architect",
+      "employer": "Beispielbank AG",
+      "city": "Hamburg",
+      "country": "Germany",
+      "from": "2009-04",
+      "to": "2021-09",
+      "description": "Architecture for payments and fraud detection\nPut the first machine learning model into regular operation"
+     }
+    ],
+    "education": [
+     {
+      "qualification": "Diplom in Computer Science",
+      "organisation": "Universität Beispielstadt",
+      "from": "2003-10",
+      "to": "2009-03",
+      "fieldOfStudy": "Computer science",
+      "thesis": "Rule-based detection of suspicious transactions"
+     }
+    ],
+    "languages": {
+     "motherTongues": [
+      "German",
+      "English"
+     ],
+     "other": [
+      {
+       "language": "French",
+       "listening": "B2",
+       "reading": "B2",
+       "spokenProduction": "B2",
+       "spokenInteraction": "B2",
+       "writing": "B2"
+      }
+     ]
+    },
+    "digitalSkills": {
+     "text": "Information security: ISO/IEC 27001, DORA, risk management\nProject management: PRINCE2 Agile, stakeholder management\nTrustworthy AI: ISO/IEC 42001, EU AI Act, NIST AI RMF, AI inventory\nProgramming: Java, Python, SQL, UML\nAI development: Fraud detection, model validation, LLM evaluation\nSovereign cloud: Outsourcing assessment, C5 attestations, data residency"
+    },
+    "projects": [
+     {
+      "title": "KI-Managementsystem nach ISO/IEC 42001",
+      "from": "2024-02",
+      "to": "2025-09",
+      "current": false,
+      "hornet": {
+       "id": "demo-ref-12",
+       "refnr": "hornet-arc-demo-12",
+       "classification": "Vertraulich",
+       "confidential": true,
+       "customer": "",
+       "summary": ""
+      },
+      "star": {
+       "situation": "There were no consistent rules for AI applications.",
+       "task": "Project management for setup and rollout.",
+       "action": "Developed an AI inventory and role model and linked them to the ISMS.",
+       "result": "65 applications recorded, responsibilities clarified."
+      },
+      "cvTitle": "AI management system based on ISO/IEC 42001"
+     },
+     {
+      "title": "Cloud strategy with sovereign components",
+      "role": "Consultant",
+      "from": "2022-05",
+      "to": "2023-02",
+      "description": "Criteria for choosing between public cloud and sovereign cloud"
+     }
+    ],
+    "certificates": [
+     {
+      "title": "ISO/IEC 42001 Lead Implementer",
+      "organisation": "Muster-Akademie",
+      "date": "2024-06"
+     },
+     {
+      "title": "Certified Information Security Manager (CISM)",
+      "organisation": "ISACA",
+      "date": "2020-01"
+     },
+     {
+      "title": "PRINCE2 Agile Practitioner",
+      "organisation": "PeopleCert",
+      "date": "2022-03"
+     }
+    ],
+    "publications": [
+     {
+      "title": "KI-Register aufbauen in fünf Schritten (Beispieltitel)",
+      "type": "Blogbeitrag",
+      "date": "2025-01",
+      "publisher": "Musterblog",
+      "authors": "Greta Oyelaran"
+     }
+    ],
+    "misc": {
+     "text": "Interested in standardisation work on AI\nDummy profile: person, employers and projects are fictitious"
+    }
+   }
+  }
+ ],
+ "references": [
+  {
+   "_id": "demo-ref-01",
+   "refnr": "hornet-arc-demo-01",
+   "name": "Sicherheitskonzept für einen Behörden-Chatbot",
+   "kunde": "Landesamt Musterland",
+   "von": "2024-03",
+   "bis": "2025-02",
+   "laufend": false,
+   "volumenPT": 320,
+   "volumenEUR": 384000,
+   "klassifizierung": "Intern",
+   "beschreibung": "Sicherheitskonzept nach BSI IT-Grundschutz für einen Chatbot, der Bürgeranfragen mit einem lokal betriebenen Sprachmodell beantwortet.",
+   "situation": "Das Landesamt wollte häufige Anfragen automatisiert beantworten. Für den Einsatz von Sprachmodellen fehlten Vorgaben und Erfahrungen.",
+   "herausforderungen": "Hoher Schutzbedarf der Eingaben, neue Angriffsarten wie Prompt Injection und ein enger Zeitplan bis zum Pilotstart.",
+   "loesung": "Bedrohungsanalyse, Schutzbedarfsfeststellung und Maßnahmenkatalog. Eingaben und Ausgaben werden gefiltert, das Modell läuft ohne Verbindung ins Internet.",
+   "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
+   "abteilung": "ISEC",
+   "sharepoint": "https://sharepoint.example/referenzen/demo-01",
+   "kritis": "Staat und Verwaltung",
+   "themen": [
+    "Informationssicherheit",
+    "Trustworthy AI"
+   ]
+  },
+  {
+   "_id": "demo-ref-02",
+   "refnr": "hornet-arc-demo-02",
+   "name": "Souveräne Verwaltungscloud",
+   "kunde": "IT-Dienstleister Musterland",
+   "von": "2022-01",
+   "bis": "2024-06",
+   "laufend": false,
+   "volumenPT": 1450,
+   "volumenEUR": 1885000,
+   "klassifizierung": "Öffentlich",
+   "beschreibung": "Aufbau einer souveränen Cloud für 60 Fachverfahren an zwei Standorten auf Basis von OpenStack und Kubernetes.",
+   "situation": "Fachverfahren liefen auf getrennten, teils veralteten Plattformen. Neue Umgebungen bereitzustellen dauerte mehrere Wochen.",
+   "herausforderungen": "Trennung der Mandanten, Betrieb an zwei Standorten und Unabhängigkeit von einzelnen Herstellern.",
+   "loesung": "Referenzarchitektur mit offenen Schnittstellen, eigener Schlüsselverwaltung und automatisierter Bereitstellung. Betriebsteams wurden während des Projekts geschult.",
+   "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
+   "abteilung": "CLOUD",
+   "sharepoint": "https://sharepoint.example/referenzen/demo-02",
+   "kritis": "Staat und Verwaltung",
+   "themen": [
+    "Souveräne Cloud",
+    "Informationssicherheit"
+   ]
+  },
+  {
+   "_id": "demo-ref-03",
+   "refnr": "hornet-arc-demo-03",
+   "name": "KI-Risikobewertung nach EU AI Act",
+   "kunde": "Beispiel Versicherung AG",
+   "von": "2023-05",
+   "bis": "2024-04",
+   "laufend": false,
+   "volumenPT": 210,
+   "volumenEUR": 273000,
+   "klassifizierung": "Intern",
+   "beschreibung": "Erfassung und Einstufung von 42 KI-Anwendungen sowie Einführung eines Freigabeprozesses mit Modellkarten.",
+   "situation": "KI-Anwendungen waren in den Fachbereichen verteilt entstanden, eine Gesamtübersicht gab es nicht.",
+   "herausforderungen": "Uneinheitliche Dokumentation und unklare Zuständigkeiten, dazu eine sich noch entwickelnde Rechtslage.",
+   "loesung": "KI-Register, Prüfkatalog und Modellkarten. Kritische Anwendungen durchlaufen Tests auf Fairness und Robustheit.",
+   "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
+   "abteilung": "AIML",
+   "sharepoint": "https://sharepoint.example/referenzen/demo-03",
+   "kritis": "Finanz- und Versicherungswesen",
+   "themen": [
+    "Trustworthy AI"
+   ]
+  },
+  {
+   "_id": "demo-ref-04",
+   "refnr": "hornet-arc-demo-04",
+   "name": "Assistenz für die Antragsbearbeitung",
+   "kunde": "Förderbank Musterland",
+   "von": "2024-02",
+   "bis": "2025-06",
+   "laufend": false,
+   "volumenPT": 680,
+   "volumenEUR": 816000,
+   "klassifizierung": "Intern",
+   "beschreibung": "RAG-Lösung, die Sachbearbeitende mit Zusammenfassungen und Quellenangaben unterstützt.",
+   "situation": "Förderanträge mussten von Hand gegen umfangreiche Richtlinien geprüft werden.",
+   "herausforderungen": "Nachvollziehbare Antworten, Einbindung in das bestehende Fachverfahren und Betrieb ohne externe KI-Dienste.",
+   "loesung": "Lokales Sprachmodell mit Vektordatenbank und Quellenanzeige. Im Pilotbetrieb sank die Bearbeitungszeit je Antrag um 30 Prozent.",
+   "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
+   "abteilung": "SWE",
+   "sharepoint": "https://sharepoint.example/referenzen/demo-04",
+   "kritis": "Finanz- und Versicherungswesen",
+   "themen": [
+    "Softwareentwicklung",
+    "Trustworthy AI"
+   ]
+  },
+  {
+   "_id": "demo-ref-05",
+   "refnr": "hornet-arc-demo-05",
+   "name": "KI-Assistent für die Landesverwaltung",
+   "kunde": "Staatskanzlei Musterland",
+   "von": "2023-09",
+   "bis": "2025-03",
+   "laufend": false,
+   "volumenPT": 920,
+   "volumenEUR": 1150000,
+   "klassifizierung": "Öffentlich",
+   "beschreibung": "Einführung eines KI-Assistenten an 1.800 Arbeitsplätzen auf einer souveränen Cloud.",
+   "situation": "Beschäftigte wünschten sich Unterstützung beim Schreiben und Zusammenfassen, öffentliche KI-Dienste waren nicht zugelassen.",
+   "herausforderungen": "Abstimmung mit Datenschutz, Personalrat und Informationssicherheit sowie sehr unterschiedliche Vorkenntnisse.",
+   "loesung": "Stufenweiser Rollout mit Schulungen, klaren Nutzungsregeln und Ansprechpersonen in jedem Ressort.",
+   "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
+   "abteilung": "PMO",
+   "sharepoint": "https://sharepoint.example/referenzen/demo-05",
+   "kritis": "Staat und Verwaltung",
+   "themen": [
+    "Trustworthy AI",
+    "Souveräne Cloud"
+   ]
+  },
+  {
+   "_id": "demo-ref-06",
+   "refnr": "hornet-arc-demo-06",
+   "name": "Sprachmodell für technische Dokumentation",
+   "kunde": "Musterwerke AG",
+   "von": "2024-01",
+   "bis": "2025-04",
+   "laufend": false,
+   "volumenPT": 410,
+   "volumenEUR": 533000,
+   "klassifizierung": "Intern",
+   "beschreibung": "Feinabstimmung eines offenen Sprachmodells auf deutsche Fachtexte im eigenen Rechenzentrum des Kunden.",
+   "situation": "Allgemeine Sprachmodelle verstanden Fachbegriffe und Abkürzungen des Unternehmens nur unzureichend.",
+   "herausforderungen": "Vertrauliche Konstruktionsdaten durften das Haus nicht verlassen, Trainingsdaten lagen in vielen Formaten vor.",
+   "loesung": "Aufbereitung der Daten und LoRA-Training auf eigener GPU-Infrastruktur. Die Trefferquote im Fachtest stieg von 61 auf 84 Prozent.",
+   "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
+   "abteilung": "AIML",
+   "sharepoint": "https://sharepoint.example/referenzen/demo-06",
+   "kritis": "Kein KRITIS",
+   "themen": [
+    "Softwareentwicklung",
+    "Trustworthy AI"
+   ]
+  },
+  {
+   "_id": "demo-ref-07",
+   "refnr": "hornet-arc-demo-07",
+   "name": "Wissensassistent im Maschinenbau",
+   "kunde": "Beispiel Maschinenbau GmbH",
+   "von": "2023-06",
+   "bis": "2024-12",
+   "laufend": false,
+   "volumenPT": 590,
+   "volumenEUR": 767000,
+   "klassifizierung": "Intern",
+   "beschreibung": "Assistent, der Fragen des Kundendienstes auf Basis von 400.000 Dokumenten beantwortet.",
+   "situation": "Wissen war auf Dateiablagen, Handbücher und einzelne Fachleute verteilt.",
+   "herausforderungen": "Unterschiedliche Zugriffsrechte, schwankende Dokumentqualität und Betrieb auf eigener Infrastruktur.",
+   "loesung": "RAG-Architektur mit Rechteprüfung bei jeder Anfrage und automatischer Qualitätsmessung bei jeder Änderung.",
+   "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
+   "abteilung": "AIML",
+   "sharepoint": "https://sharepoint.example/referenzen/demo-07",
+   "kritis": "Kein KRITIS",
+   "themen": [
+    "Softwareentwicklung"
+   ]
+  },
+  {
+   "_id": "demo-ref-08",
+   "refnr": "hornet-arc-demo-08",
+   "name": "Sichere Software-Lieferkette",
+   "kunde": "Bundesamt für Beispielwesen",
+   "von": "2023-02",
+   "bis": "2024-08",
+   "laufend": false,
+   "volumenPT": 360,
+   "volumenEUR": 450000,
+   "klassifizierung": "Intern",
+   "beschreibung": "Absicherung der Lieferkette für 45 Softwarekomponenten mit signierten Artefakten und SBOM.",
+   "situation": "Herkunft und Stand eingesetzter Bibliotheken waren nicht durchgängig bekannt.",
+   "herausforderungen": "Viele beteiligte Dienstleister mit verschiedenen Werkzeugen und kurzen Lieferzyklen.",
+   "loesung": "Einheitliche Pipeline mit Signaturen, SBOM und automatischen Schwachstellenprüfungen. Nicht signierte Artefakte werden abgewiesen.",
+   "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
+   "abteilung": "ISEC",
+   "sharepoint": "https://sharepoint.example/referenzen/demo-08",
+   "kritis": "Staat und Verwaltung",
+   "themen": [
+    "Informationssicherheit",
+    "Softwareentwicklung"
+   ]
+  },
+  {
+   "_id": "demo-ref-09",
+   "refnr": "hornet-arc-demo-09",
+   "name": "Red Teaming eines KI-Agenten",
+   "kunde": "Beispielbank AG",
+   "von": "2025-02",
+   "bis": "2025-07",
+   "laufend": false,
+   "volumenPT": 95,
+   "volumenEUR": 142500,
+   "klassifizierung": "Vertraulich",
+   "beschreibung": "Sicherheitsprüfung eines KI-Agenten für den Kundenservice vor der Freigabe.",
+   "situation": "Der Agent sollte Kundendaten lesen und einfache Aufträge auslösen dürfen.",
+   "herausforderungen": "Kaum etablierte Prüfverfahren für Agenten, Prüfung in einer produktionsnahen Umgebung.",
+   "loesung": "Angriffsszenarien zu Prompt Injection und Rechteausweitung. Alle 14 Befunde wurden behoben und erneut geprüft.",
+   "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
+   "abteilung": "ISEC",
+   "sharepoint": "https://sharepoint.example/referenzen/demo-09",
+   "kritis": "Finanz- und Versicherungswesen",
+   "themen": [
+    "Informationssicherheit",
+    "Trustworthy AI"
+   ]
+  },
+  {
+   "_id": "demo-ref-10",
+   "refnr": "hornet-arc-demo-10",
+   "name": "Souveräne Entwicklungsplattform",
+   "kunde": "Beispiel Automotive GmbH",
+   "von": "2022-10",
+   "bis": "2024-09",
+   "laufend": false,
+   "volumenPT": 780,
+   "volumenEUR": 975000,
+   "klassifizierung": "Intern",
+   "beschreibung": "Interne Entwicklungsplattform auf Kubernetes mit GitOps, betrieben im Rechenzentrum des Kunden.",
+   "situation": "Teams nutzten verschiedene Public-Cloud-Dienste ohne gemeinsame Standards.",
+   "herausforderungen": "Umzug laufender Projekte, Vorgaben der Automobilhersteller und Akzeptanz bei den Teams.",
+   "loesung": "Plattform mit Selbstbedienung und Vorlagen. Neue Umgebungen stehen in 20 Minuten statt zwei Wochen bereit.",
+   "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
+   "abteilung": "CLOUD",
+   "sharepoint": "https://sharepoint.example/referenzen/demo-10",
+   "kritis": "Kein KRITIS",
+   "themen": [
+    "Souveräne Cloud",
+    "Softwareentwicklung"
+   ]
+  },
+  {
+   "_id": "demo-ref-11",
+   "refnr": "hornet-arc-demo-11",
+   "name": "Programm Digitale Souveränität",
+   "kunde": "Bundesamt für Beispielwesen",
+   "von": "2022-04",
+   "bis": "",
+   "laufend": true,
+   "volumenPT": 2600,
+   "volumenEUR": 3510000,
+   "klassifizierung": "Intern",
+   "beschreibung": "Steuerung von elf Projekten, darunter Cloud, digitaler Arbeitsplatz und KI-Plattform.",
+   "situation": "Die Behörde war in mehreren Bereichen stark von einzelnen Anbietern abhängig.",
+   "herausforderungen": "Viele Abhängigkeiten zwischen den Projekten, Vergabefristen und begrenzte Personalressourcen.",
+   "loesung": "Gemeinsame Roadmap, Programmbüro und einheitliches Risikomanagement. Exit-Pläne sind Teil jeder Beschaffung.",
+   "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
+   "abteilung": "PMO",
+   "sharepoint": "https://sharepoint.example/referenzen/demo-11",
+   "kritis": "Staat und Verwaltung",
+   "themen": [
+    "Souveräne Cloud",
+    "Informationssicherheit"
+   ]
+  },
+  {
+   "_id": "demo-ref-12",
+   "refnr": "hornet-arc-demo-12",
+   "name": "KI-Managementsystem nach ISO/IEC 42001",
+   "kunde": "Musterbank Gruppe",
+   "von": "2024-02",
+   "bis": "2025-09",
+   "laufend": false,
+   "volumenPT": 340,
+   "volumenEUR": 459000,
+   "klassifizierung": "Vertraulich",
+   "beschreibung": "Aufbau eines KI-Managementsystems und Verzahnung mit dem vorhandenen ISMS.",
+   "situation": "65 KI-Anwendungen in mehreren Gesellschaften, aber keine einheitlichen Regeln.",
+   "herausforderungen": "Unterschiedliche Reifegrade der Gesellschaften und Überschneidungen mit bestehenden Kontrollen.",
+   "loesung": "KI-Register, Rollenmodell und gemeinsame Kontrollen für ISO/IEC 27001 und ISO/IEC 42001.",
+   "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
+   "abteilung": "AIML",
+   "sharepoint": "https://sharepoint.example/referenzen/demo-12",
+   "kritis": "Finanz- und Versicherungswesen",
+   "themen": [
+    "Trustworthy AI",
+    "Informationssicherheit"
+   ]
+  },
+  {
+   "_id": "demo-ref-13",
+   "refnr": "hornet-arc-demo-13",
+   "name": "NIS2-Programm",
+   "kunde": "Stadtwerke Beispielstadt",
+   "von": "2025-04",
+   "bis": "",
+   "laufend": true,
+   "volumenPT": 280,
+   "volumenEUR": 364000,
+   "klassifizierung": "Vertraulich",
+   "beschreibung": "Gap-Analyse und Umsetzung der Maßnahmen für vier Tochtergesellschaften.",
+   "situation": "Durch NIS2 fallen zusätzliche Gesellschaften unter gesetzliche Sicherheitspflichten.",
+   "herausforderungen": "Enge Fristen, unterschiedliche IT-Landschaften und wenig eigenes Fachpersonal.",
+   "loesung": "Gemeinsamer Maßnahmenplan, zentrales Meldeverfahren und Schulung der Geschäftsleitungen.",
+   "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
+   "abteilung": "ISEC",
+   "sharepoint": "https://sharepoint.example/referenzen/demo-13",
+   "kritis": "Energie",
+   "themen": [
+    "Informationssicherheit"
+   ]
+  },
+  {
+   "_id": "demo-ref-14",
+   "refnr": "hornet-arc-demo-14",
+   "name": "KI-Richtlinie für einen Klinikverbund",
+   "kunde": "Klinikverbund Musterstadt",
+   "von": "2024-05",
+   "bis": "2024-12",
+   "laufend": false,
+   "volumenPT": 70,
+   "volumenEUR": 84000,
+   "klassifizierung": "Öffentlich",
+   "beschreibung": "Regeln und Freigabeprozess für den Einsatz von KI-Werkzeugen an sechs Standorten.",
+   "situation": "Beschäftigte nutzten KI-Werkzeuge ohne einheitliche Vorgaben.",
+   "herausforderungen": "Schutz von Patientendaten und verständliche Regeln für sehr verschiedene Berufsgruppen.",
+   "loesung": "Kompakte Richtlinie, Liste freigegebener Werkzeuge und Kurzschulungen.",
+   "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
+   "abteilung": "ISEC",
+   "sharepoint": "https://sharepoint.example/referenzen/demo-14",
+   "kritis": "Gesundheit",
+   "themen": [
+    "Informationssicherheit",
+    "Trustworthy AI"
+   ]
+  },
+  {
+   "_id": "demo-ref-15",
+   "refnr": "hornet-arc-demo-15",
+   "name": "Suchassistent für interne Regelwerke",
+   "kunde": "Beispiel Verkehrsbetriebe",
+   "von": "2024-04",
+   "bis": "",
+   "laufend": true,
+   "volumenPT": 460,
+   "volumenEUR": 575000,
+   "klassifizierung": "Intern",
+   "beschreibung": "KI-gestützte Suche in Dienstanweisungen und Regelwerken, betrieben in einer souveränen Cloud.",
+   "situation": "Beschäftigte fanden geltende Regelungen oft nur mit Unterstützung der Fachabteilung.",
+   "herausforderungen": "Mehrere gültige Fassungen je Dokument und Nutzung auf mobilen Geräten im Schichtbetrieb.",
+   "loesung": "Suchassistent mit Quellenangabe und Gültigkeitsprüfung, nach sieben Monaten im Produktivbetrieb.",
+   "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
+   "abteilung": "AIML",
+   "sharepoint": "https://sharepoint.example/referenzen/demo-15",
+   "kritis": "Transport und Verkehr",
+   "themen": [
+    "Softwareentwicklung",
+    "Souveräne Cloud"
+   ]
+  },
+  {
+   "_id": "demo-ref-16",
+   "refnr": "hornet-arc-demo-16",
+   "name": "Synthetische Testdaten für Verwaltungsverfahren",
+   "kunde": "Statistikamt Musterland",
+   "von": "2025-04",
+   "bis": "",
+   "laufend": true,
+   "volumenPT": 150,
+   "volumenEUR": 180000,
+   "klassifizierung": "Öffentlich",
+   "beschreibung": "Erzeugung realistischer Testdaten ohne Personenbezug für die Prüfung von Fachverfahren.",
+   "situation": "Tests mit echten Daten waren aus Datenschutzgründen nicht möglich.",
+   "herausforderungen": "Statistische Eigenschaften erhalten, ohne Rückschlüsse auf Personen zu erlauben.",
+   "loesung": "Generator mit Prüfberichten zu Datenqualität und Restrisiko, bereitgestellt als Python-Bibliothek.",
+   "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
+   "abteilung": "AIML",
+   "sharepoint": "https://sharepoint.example/referenzen/demo-16",
+   "kritis": "Staat und Verwaltung",
+   "themen": [
+    "Trustworthy AI",
+    "Softwareentwicklung"
+   ]
+  },
+  {
+   "_id": "demo-ref-17",
+   "refnr": "hornet-arc-demo-17",
+   "name": "Absicherung der Leittechnik",
+   "kunde": "Wasserverband Beispieltal",
+   "von": "2023-01",
+   "bis": "2023-11",
+   "laufend": false,
+   "volumenPT": 130,
+   "volumenEUR": 169000,
+   "klassifizierung": "Streng vertraulich",
+   "beschreibung": "Sicherheitsanalyse und Segmentierung der Netze für Leittechnik und Büro-IT.",
+   "situation": "Leittechnik und Büro-IT waren historisch eng miteinander verbunden.",
+   "herausforderungen": "Eingriffe nur in kurzen Wartungsfenstern, alte Steuerungen ohne Updates.",
+   "loesung": "Zonenkonzept, überwachte Übergänge und Notfallübungen mit dem Betriebspersonal.",
+   "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
+   "abteilung": "ISEC",
+   "sharepoint": "https://sharepoint.example/referenzen/demo-17",
+   "kritis": "Wasser",
+   "themen": [
+    "Informationssicherheit"
+   ]
+  },
+  {
+   "_id": "demo-ref-18",
+   "refnr": "hornet-arc-demo-18",
+   "name": "Bürgerportal mit barrierefreier Antragstellung",
+   "kunde": "Stadt Musterstadt",
+   "von": "2021-03",
+   "bis": "2022-10",
+   "laufend": false,
+   "volumenPT": 870,
+   "volumenEUR": 1044000,
+   "klassifizierung": "Öffentlich",
+   "beschreibung": "Neuentwicklung eines Portals mit 35 Online-Anträgen auf Basis quelloffener Komponenten.",
+   "situation": "Anträge waren überwiegend nur als PDF verfügbar und mussten ausgedruckt werden.",
+   "herausforderungen": "Barrierefreiheit, Anbindung mehrerer Fachverfahren und hohe Lastspitzen.",
+   "loesung": "Modulares Portal mit Formularbaukasten, automatisierten Tests zur Barrierefreiheit und wiederverwendbaren Schnittstellen.",
+   "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
+   "abteilung": "SWE",
+   "sharepoint": "https://sharepoint.example/referenzen/demo-18",
+   "kritis": "Staat und Verwaltung",
+   "themen": [
+    "Softwareentwicklung"
+   ]
+  },
+  {
+   "_id": "demo-ref-19",
+   "refnr": "hornet-arc-demo-19",
+   "name": "Automatische Verschlagwortung im Medienarchiv",
+   "kunde": "Beispielsender",
+   "von": "2022-05",
+   "bis": "2023-08",
+   "laufend": false,
+   "volumenPT": null,
+   "volumenEUR": 398000,
+   "klassifizierung": "Intern",
+   "beschreibung": "Transkription und Verschlagwortung von 90.000 Stunden Audio- und Videomaterial.",
+   "situation": "Ältere Beiträge waren kaum auffindbar, die manuelle Erfassung zu aufwendig.",
+   "herausforderungen": "Dialekte, schlechte Tonqualität und Persönlichkeitsrechte in alten Aufnahmen.",
+   "loesung": "Spracherkennung und Themenvorschläge mit redaktioneller Freigabe, betrieben im eigenen Haus.",
+   "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
+   "abteilung": "AIML",
+   "sharepoint": "https://sharepoint.example/referenzen/demo-19",
+   "kritis": "Medien und Kultur",
+   "themen": [
+    "Softwareentwicklung",
+    "Trustworthy AI"
+   ]
+  },
+  {
+   "_id": "demo-ref-20",
+   "refnr": "hornet-arc-demo-20",
+   "name": "Cloud-Migration mit Exit-Strategie",
+   "kunde": "Entsorgungsbetriebe Beispielkreis",
+   "von": "2023-04",
+   "bis": "2024-05",
+   "laufend": false,
+   "volumenPT": 240,
+   "volumenEUR": null,
+   "klassifizierung": "Intern",
+   "beschreibung": "Umzug von 28 Anwendungen in eine souveräne Cloud einschließlich geprüfter Exit-Strategie.",
+   "situation": "Das eigene Rechenzentrum stand vor einer teuren Erneuerung.",
+   "herausforderungen": "Kleines IT-Team, Tourenplanung ohne Ausfallzeiten und schwer ersetzbare Altanwendungen.",
+   "loesung": "Schrittweise Migration mit Rückfallplan. Der Wechsel zu einem anderen Anbieter wurde einmal praktisch erprobt.",
+   "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
+   "abteilung": "CLOUD",
+   "sharepoint": "https://sharepoint.example/referenzen/demo-20",
+   "kritis": "Siedlungsabfallentsorgung",
+   "themen": [
+    "Souveräne Cloud",
+    "Informationssicherheit"
+   ]
+  }
+ ]
+}
