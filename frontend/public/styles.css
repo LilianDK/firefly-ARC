@@ -56,11 +56,13 @@ button.add { align-self: flex-start; border-style: dashed; color: var(--accent);
 .logo { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, var(--accent) 0 30%, var(--highlight) 32%); box-shadow: 0 0 0 2px var(--logo-ring); }
 .brand .logo { display: none; } /* Logo ist vorbereitet, aber ausgeblendet */
 
-/* Info-Symbol neben der Version: öffnet die Release Notes */
-.topbar button.info-button { display: inline-flex; padding: 5px; margin-left: -6px; border-color: transparent; border-radius: 50%; background: transparent; }
+/* Info-Symbol neben der Version, öffnet die Release Notes: so hoch wie die Ziffern der Version (1cap) und auf derselben Grundlinie. Der Innenabstand vergrößert nur
+   die Klickfläche, der negative Außenabstand gleicht ihn im Layout aus. */
+.version-line { display: inline-flex; align-items: baseline; gap: 6px; }
+.topbar button.info-button { display: inline-flex; padding: 8px; margin: -8px; border: 0; font-family: var(--font-mono); font-size: var(--text-app-version); border-radius: 50%; background: transparent; }
 .topbar button.info-button:hover { background: var(--topbar-button-hover); }
 .info-button:focus-visible { outline: var(--focus-ring-width) solid var(--topbar-ink); }
-.info-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.info-button svg { width: 1cap; height: 1cap; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 .info-button .dot { fill: currentColor; stroke: none; }
 
 .toolbar { display: flex; align-items: center; gap: var(--toolbar-gap); }

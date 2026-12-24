@@ -9,6 +9,12 @@ import { $, closeable, el } from './dom.js';
 
 const RELEASES = [
   {
+    version: '0.2.1',
+    date: '2026-12-24',
+    de: ['Das Info-Symbol in der Kopfzeile ist jetzt genauso hoch wie die Versionsnummer und steht auf derselben Linie'],
+    en: ['The info icon in the header is now as tall as the version number and sits on the same line'],
+  },
+  {
     version: '0.2.0',
     date: '2026-12-23',
     de: [
