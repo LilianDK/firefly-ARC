@@ -4,11 +4,12 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
-    # Nur Chart geändert: kein neues Image nötig (prüft chart.yml)
+    # Nur Chart, SBOM oder Doku geändert: kein neues Image nötig (den Chart prüft chart.yml)
     paths-ignore:
       - "charts/**"
       - "argocd/**"
       - "ollama-model/**"
+      - "sbom/**"
       - ".github/workflows/ollama-model.yml"
       - "**.md"
   pull_request:
@@ -16,6 +17,7 @@ on:
       - "charts/**"
       - "argocd/**"
       - "ollama-model/**"
+      - "sbom/**"
       - ".github/workflows/ollama-model.yml"
       - "**.md"
   workflow_dispatch:
