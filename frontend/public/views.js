@@ -1,7 +1,7 @@
 // Die beiden Fenster der Anwendung: „Mein Profil“ und „Projektreferenzen“ (hornet).
 // Welches offen ist, steht in der Adresse (#referenzen), so funktionieren Lesezeichen und „Zurück“.
 // Beide bleiben beim Wechsel erhalten, ungespeicherte Eingaben gehen nicht verloren.
-import { $ } from './dom.js';
+import { $, $$ } from './dom.js';
 import { t } from './i18n.js';
 
 const TITLES = { profil: 'Mein Profil', referenzen: 'Projektreferenzen' };
@@ -20,8 +20,8 @@ export function initViews(onShow) {
     document.body.dataset.view = view;
     $('.layout').hidden = view !== 'profil';
     $('#hornet').hidden = view !== 'referenzen';
-    document.querySelectorAll('[data-only]').forEach((n) => { n.classList.toggle('other-view', n.dataset.only !== view); });
-    document.querySelectorAll('.view-nav a').forEach((a) => {
+    $$('[data-only]').forEach((n) => { n.classList.toggle('other-view', n.dataset.only !== view); });
+    $$('.view-nav a').forEach((a) => {
       if (a.dataset.view === view) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });

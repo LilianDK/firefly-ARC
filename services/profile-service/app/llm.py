@@ -76,16 +76,9 @@ def _unreadable(name: str, reason: str) -> HTTPException:
     return HTTPException(502, "Die Antwort des Sprachmodells konnte nicht gelesen werden.")
 
 
-async def ask_json(s: LlmSettings, prompt: str, text: str, *, name: str, schema: dict, timeout: float, answers: int = 1) -> dict:
-    """Text an das LLM geben und ein JSON-Objekt nach ``schema`` zurückbekommen.
-
-    ``answers``: so oft kommt der Text in der Antwort vor, z. B. in mehreren Fassungen.
-
-    Nicht jeder Server erzwingt das Schema: Felder können fehlen oder einen falschen Typ haben.
-    """
-    if not s.model:
-        raise HTTPException(503, "Kein Modell konfiguriert.")
-    url, payload = chat_url(s), _text_request(s, prompt, text, name, schema, answers)
+async def _post(s: LlmSettings, payload: dict, name: str, timeout: float) -> httpx.Response:
+    """Anfrage abschicken; Verbindungs- und Serverfehler werden zu Meldungen für die Oberfläche."""
+    url = chat_url(s)
     try:
         async with llm_settings.client(s, timeout) as client:
             resp = await client.post(url, json=payload, headers=llm_settings.headers(s))
@@ -102,15 +95,31 @@ async def ask_json(s: LlmSettings, prompt: str, text: str, *, name: str, schema:
     if resp.status_code >= 400:
         log.warning("LLM-Server-Fehler %s (%s): %.300s", resp.status_code, name, resp.text)
         raise HTTPException(503, "Das Sprachmodell hat einen Fehler gemeldet.")
+    return resp
+
+
+def _read_answer(s: LlmSettings, resp: httpx.Response, name: str) -> dict:
     try:
         body = resp.json()
         message = body["message"] if s.provider == "ollama" else body["choices"][0]["message"]
         answer = parse_json_answer(message["content"])
-    except (json.JSONDecodeError, ValueError, KeyError, IndexError, TypeError) as exc:
+    except (ValueError, KeyError, IndexError, TypeError) as exc:
         raise _unreadable(name, type(exc).__name__)
     if not isinstance(answer, dict):
         raise _unreadable(name, "kein Objekt")
     return answer
+
+
+async def ask_json(s: LlmSettings, prompt: str, text: str, *, name: str, schema: dict, timeout: float, answers: int = 1) -> dict:
+    """Text an das LLM geben und ein JSON-Objekt nach ``schema`` zurückbekommen.
+
+    ``answers``: so oft kommt der Text in der Antwort vor, z. B. in mehreren Fassungen.
+    Nicht jeder Server erzwingt das Schema: Felder können fehlen oder einen falschen Typ haben.
+    """
+    if not s.model:
+        raise HTTPException(503, "Kein Modell konfiguriert.")
+    resp = await _post(s, _text_request(s, prompt, text, name, schema, answers), name, timeout)
+    return _read_answer(s, resp, name)
 
 
 async def ask_text(s: LlmSettings, prompt: str, text: str, *, name: str, schema: dict, timeout: float) -> str:

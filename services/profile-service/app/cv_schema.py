@@ -1,5 +1,6 @@
 """Zielschema und Anweisung für den Lebenslauf-Import: So soll das LLM antworten."""
 
+from .json_schema import array, boolean, choice, obj, text
 from .profiles import LANGUAGE_NAMES
 
 CEFR = ["", "A1", "A2", "B1", "B2", "C1", "C2"]
@@ -8,78 +9,63 @@ CONFERENCE_ROLES = ["", "Teilnahme", "Vortrag", "Workshop-Leitung", "Organisatio
 MONTH = "Monat im Format JJJJ-MM (nur Jahr bekannt: JJJJ-01). Leer, wenn unbekannt."
 
 
-def _s(description: str = "") -> dict:
-    return {"type": "string", "description": description} if description else {"type": "string"}
-
-
-def _enum(values: list[str], description: str = "") -> dict:
-    schema: dict = {"type": "string", "enum": values}
-    if description:
-        schema["description"] = description
-    return schema
-
-
-def _obj(props: dict) -> dict:
-    return {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}
-
-
 def _list(item_props: dict) -> dict:
-    return {"type": "array", "items": _obj(item_props)}
+    return array(obj(item_props))
 
 
 PERIOD = {
-    "from": _s(MONTH),
-    "to": _s(MONTH + " Leer bei laufender Tätigkeit."),
-    "current": {"type": "boolean", "description": "true, wenn bis heute"},
+    "from": text(MONTH),
+    "to": text(MONTH + " Leer bei laufender Tätigkeit."),
+    "current": boolean("true, wenn bis heute"),
 }
-PLACE = {"city": _s("Ort"), "country": _s("Land")}
+PLACE = {"city": text("Ort"), "country": text("Land")}
 LINES = "Mehrere Punkte als einzelne Zeilen, getrennt durch \\n."
 
-CV_SCHEMA = _obj({
-    "personal": _obj({
-        "title": _s("Akademischer Titel, z. B. Dr., Prof. Dr., Dipl.-Ing."),
-        "firstName": _s(),
-        "lastName": _s(),
-        "jobTitle": _s("Aktuelle Position / Berufsbezeichnung"),
-        "nationality": {"type": "array", "items": {"type": "string"}, "description": "Staatsangehörigkeiten"},
-        "about": _s("Kurzprofil / Über mich, wie im Dokument; nicht erfinden"),
+CV_SCHEMA = obj({
+    "personal": obj({
+        "title": text("Akademischer Titel, z. B. Dr., Prof. Dr., Dipl.-Ing."),
+        "firstName": text(),
+        "lastName": text(),
+        "jobTitle": text("Aktuelle Position / Berufsbezeichnung"),
+        "nationality": array(text(), "Staatsangehörigkeiten"),
+        "about": text("Kurzprofil / Über mich, wie im Dokument; nicht erfinden"),
     }),
     "work": _list({
-        "position": _s(), "employer": _s(), **PLACE, **PERIOD,
-        "description": _s("Wichtigste Tätigkeiten. " + LINES),
+        "position": text(), "employer": text(), **PLACE, **PERIOD,
+        "description": text("Wichtigste Tätigkeiten. " + LINES),
     }),
     "education": _list({
-        "qualification": _s("Abschluss, z. B. Master of Science Informatik"),
-        "organisation": _s("Hochschule, Schule oder Ausbildungsbetrieb"), **PLACE, **PERIOD,
-        "fieldOfStudy": _s(), "thesis": _s("Titel der Abschlussarbeit"),
-        "description": _s("Schwerpunkte / erworbene Kompetenzen. " + LINES),
+        "qualification": text("Abschluss, z. B. Master of Science Informatik"),
+        "organisation": text("Hochschule, Schule oder Ausbildungsbetrieb"), **PLACE, **PERIOD,
+        "fieldOfStudy": text(), "thesis": text("Titel der Abschlussarbeit"),
+        "description": text("Schwerpunkte / erworbene Kompetenzen. " + LINES),
     }),
-    "languages": _obj({
-        "motherTongues": {"type": "array", "items": {"type": "string"}},
+    "languages": obj({
+        "motherTongues": array(text()),
         "other": _list({
-            "language": _s(),
-            "listening": _enum(CEFR), "reading": _enum(CEFR), "spokenProduction": _enum(CEFR),
-            "spokenInteraction": _enum(CEFR), "writing": _enum(CEFR),
-            "certificate": _s("Sprachzertifikat, z. B. TOEFL iBT 110"),
+            "language": text(),
+            "listening": choice(CEFR), "reading": choice(CEFR), "spokenProduction": choice(CEFR),
+            "spokenInteraction": choice(CEFR), "writing": choice(CEFR),
+            "certificate": text("Sprachzertifikat, z. B. TOEFL iBT 110"),
         }),
     }),
-    "digitalSkills": _obj({"text": _s("Digitale Kompetenzen, Tools, Programmiersprachen. " + LINES)}),
-    "projects": _list({"title": _s(), "role": _s(), "link": _s("URL"), **PERIOD, "description": _s()}),
+    "digitalSkills": obj({"text": text("Digitale Kompetenzen, Tools, Programmiersprachen. " + LINES)}),
+    "projects": _list({"title": text(), "role": text(), "link": text("URL"), **PERIOD, "description": text()}),
     "certificates": _list({
-        "title": _s(), "organisation": _s("Ausstellende Stelle"), "date": _s(MONTH),
-        "validUntil": _s(MONTH), "link": _s("URL"), "description": _s(),
+        "title": text(), "organisation": text("Ausstellende Stelle"), "date": text(MONTH),
+        "validUntil": text(MONTH), "link": text("URL"), "description": text(),
     }),
     "publications": _list({
-        "title": _s(), "type": _enum(PUBLICATION_TYPES, "Art der Veröffentlichung (deutscher Wert, auch in der englischen Fassung)"),
-        "date": _s(MONTH), "publisher": _s("Verlag / Medium"), "link": _s("URL"),
-        "authors": _s(), "description": _s(),
+        "title": text(), "type": choice(PUBLICATION_TYPES, "Art der Veröffentlichung (deutscher Wert, auch in der englischen Fassung)"),
+        "date": text(MONTH), "publisher": text("Verlag / Medium"), "link": text("URL"),
+        "authors": text(), "description": text(),
     }),
     "conferences": _list({
-        "title": _s("Veranstaltung"), "role": _enum(CONFERENCE_ROLES, "Rolle (deutscher Wert, auch in der englischen Fassung)"),
-        "date": _s(MONTH), **PLACE, "description": _s("Thema / Vortragstitel"),
+        "title": text("Veranstaltung"), "role": choice(CONFERENCE_ROLES, "Rolle (deutscher Wert, auch in der englischen Fassung)"),
+        "date": text(MONTH), **PLACE, "description": text("Thema / Vortragstitel"),
     }),
-    "memberships": _list({"organisation": _s(), "role": _s("Funktion"), **PERIOD, "description": _s()}),
-    "misc": _obj({"text": _s("Fachliche Interessen, Weiterbildungs- und Projektwünsche, nur wenn im Dokument genannt. " + LINES)}),
+    "memberships": _list({"organisation": text(), "role": text("Funktion"), **PERIOD, "description": text()}),
+    "misc": obj({"text": text("Fachliche Interessen, Weiterbildungs- und Projektwünsche, nur wenn im Dokument genannt. " + LINES)}),
 })
 
 SYSTEM_PROMPT = """Du überträgst Lebensläufe in ein strukturiertes Mitarbeiterprofil im Europass-Format.

@@ -1,55 +1,52 @@
-/* hornet · Projektreferenzen: lädt die Referenzen und verbindet die einzelnen Teile der Ansicht. */
-import { api } from "./api.js";
-import { MOBILE_QUERY, REFRESH_MS } from "./config.js";
-import { closePflege, initDatenpflege } from "./datenpflege.js";
-import { $ } from "./dom.js";
-import { fillYears } from "./filter.js";
-import { closeForm, initFormular, openForm } from "./formular.js";
-import { notice } from "./meldungen.js";
-import { initMerkliste, pruneMarks } from "./merkliste.js";
-import { initSteckbrief, renderDetail } from "./steckbrief.js";
-import { initTabelle, renderList } from "./tabelle.js";
-import { hasItem, select, state } from "./zustand.js";
+// Fenster „Projektreferenzen“ (hornet): lädt die Referenzen und verbindet die einzelnen Teile der Ansicht.
+import { $ } from '../dom.js';
+import { api } from './api.js';
+import { MOBILE_QUERY, REFRESH_MS } from './config.js';
+import { initDatenpflege } from './datenpflege.js';
+import { fillYears } from './filter.js';
+import { initFormular, openForm, submitForm } from './formular.js';
+import { notice } from './meldungen.js';
+import { initMerkliste, pruneMarks } from './merkliste.js';
+import { initPanels } from './panels.js';
+import { initSteckbrief, renderDetail } from './steckbrief.js';
+import { initTabelle, renderList } from './tabelle.js';
+import { hasItem, select, state } from './zustand.js';
 
-const TAKEOVER_PENDING = "Die Referenzen aus dem bisherigen, eigenständigen hornet fehlen hier noch, weil es zurzeit nicht erreichbar ist. "
-  + "Sobald es läuft, werden sie automatisch übernommen. Gab es kein eigenständiges hornet, HORNET_URL leer setzen.";
+const TAKEOVER_PENDING = 'Die Referenzen aus dem bisherigen, eigenständigen hornet fehlen hier noch, weil es zurzeit nicht erreichbar ist. '
+  + 'Sobald es läuft, werden sie automatisch übernommen. Gab es kein eigenständiges hornet, HORNET_URL leer setzen.';
+const NOT_SIGNED_IN = 'Sie sind nicht angemeldet. Bitte im App-Portal anmelden und diese Seite danach neu laden.';
+const LOAD_FAILED = 'Die Referenzen konnten nicht geladen werden. Läuft der Dienst?';
 
 let started = false;
-const visible = () => !$("hornet").hidden;
+const isVisible = () => !$('#hornet').hidden;
 
-function render() { renderList(); renderDetail(); }
+function render() {
+  renderList();
+  renderDetail();
+}
 
 /** Lädt alle Referenzen neu und zeichnet Tabelle und Steckbrief. */
 async function refresh() {
   try {
     const [items, pending] = await Promise.all([api.list(), api.takeoverPending()]);
     state.items = items;
-    notice(pending ? TAKEOVER_PENDING : "");
+    notice(pending ? TAKEOVER_PENDING : '');
     // Vor der Übernahme die Merkliste nicht aufräumen, die Referenzen kommen noch
     if (!pending) pruneMarks(hasItem);
     if (!hasItem(state.selectedId)) state.selectedId = null;
     fillYears();
     render();
   } catch (err) {
-    notice(err.status === 401 ? "Sie sind nicht angemeldet. Bitte im App-Portal anmelden und diese Seite danach neu laden."
-      : "Die Referenzen konnten nicht geladen werden. Läuft der Dienst?", true);
+    notice(err.status === 401 ? NOT_SIGNED_IN : LOAD_FAILED, true);
   }
 }
-const refreshVisible = () => { if (visible()) refresh(); };
+
+const refreshVisible = () => { if (isVisible()) refresh(); };
 
 function openRow(id) {
-  select(id); render();
-  if (window.matchMedia(MOBILE_QUERY).matches) $("detail").scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-/** Panels schließen: Klick daneben oder Esc. */
-function initPanels() {
-  $("scrim").addEventListener("click", () => { if (!$("pflege").hidden) closePflege(); else closeForm(); });
-  document.addEventListener("keydown", e => {
-    if (e.key !== "Escape" || !visible()) return;
-    if (!$("pflege").hidden) closePflege();
-    if (!$("panel").hidden) closeForm();
-  });
+  select(id);
+  render();
+  if (window.matchMedia(MOBILE_QUERY).matches) $('#detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function start() {
@@ -58,18 +55,21 @@ function start() {
   initMerkliste({ onChange: render });
   initFormular({ onSaved: refresh });
   initDatenpflege({ onRenamed: refresh });
-  initPanels();
+  initPanels(isVisible);
   setInterval(refreshVisible, REFRESH_MS);
-  window.addEventListener("focus", refreshVisible);
+  window.addEventListener('focus', refreshVisible);
 }
 
 /** Ansicht wurde geöffnet: beim ersten Mal aufbauen, danach nur neu laden. */
 export function showReferences() {
-  if (!started) { started = true; start(); }
+  if (!started) {
+    started = true;
+    start();
+  }
   refresh();
 }
 
-/** Strg+S: das offene Formular speichern. */
+/** Strg+S in dieser Ansicht. */
 export function saveReference() {
-  if (started && !$("panel").hidden && !$("btnSave").disabled) $("refForm").requestSubmit();
+  if (started) submitForm();
 }

@@ -10,7 +10,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from app import config, cv_import
+from app import config, uploads
 from app.hornet import document, labels, takeover
 
 
@@ -88,7 +88,7 @@ def test_dokument_auslesen(llm, monkeypatch):
     async def extract(*_args):
         return "Projekt Portal für die Stadt"
 
-    monkeypatch.setattr(cv_import, "extract_text", extract)
+    monkeypatch.setattr(uploads, "extract_text", extract)
     answer = {"name": " Portal ", "von": "2024-03", "bis": "irgendwann", "laufend": True, "volumenPT": "viel", "volumenEUR": 5000,
               "kritis": "Unbekannt", "themen": ["Trustworthy AI", "Quatsch"], "fremd": 1}
     llm["answer"] = lambda _request: httpx.Response(200, json={"message": {"content": json.dumps(answer)}})

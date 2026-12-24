@@ -1,20 +1,21 @@
-/* Zugriff auf die Projektreferenzen im gemeinsamen Backend. */
-import { api as request, download, upload } from "../api.js";
+// Zugriff auf die Projektreferenzen im gemeinsamen Backend.
+import { api as request, download, upload } from '../api.js';
 
-const BASE = "/referenzen";
-const send = (method, path, body) => request(path, { method, body: JSON.stringify(body) });
+const BASE = '/referenzen';
+const one = (id) => `${BASE}/${encodeURIComponent(id)}`;
+const json = (method, body, options = {}) => ({ method, body: JSON.stringify(body), ...options });
 
 export const api = {
   list: () => request(BASE),
-  takeoverPending: async () => (await request("/uebernahme")).offen,
-  create: (data) => send("POST", BASE, data),
-  update: (id, data) => send("PUT", `${BASE}/${encodeURIComponent(id)}`, data),
-  remove: (id) => request(`${BASE}/${encodeURIComponent(id)}`, { method: "DELETE" }),
-  word: (id) => download(`${BASE}/${encodeURIComponent(id)}/steckbrief.docx`),
-  wordBulk: (ids) => download("/steckbriefe.docx", { method: "POST", body: JSON.stringify({ ids }) }),
-  dokument: (file) => upload("/dokument-auslesen", file),
-  formulierungen: (feld, text, signal) => request("/formulierungen", { method: "POST", body: JSON.stringify({ feld, text }), signal }),
-  status: () => request("/status"),
-  abteilungen: () => request("/pflege/abteilungen"),
-  umbenennen: (alt, neu) => send("POST", "/pflege/abteilung-umbenennen", { alt, neu }),
+  create: (data) => request(BASE, json('POST', data)),
+  update: (id, data) => request(one(id), json('PUT', data)),
+  remove: (id) => request(one(id), { method: 'DELETE' }),
+  word: (id) => download(`${one(id)}/steckbrief.docx`),
+  wordBulk: (ids) => download('/steckbriefe.docx', json('POST', { ids })),
+  dokument: (file) => upload('/dokument-auslesen', file),
+  formulierungen: (feld, text, signal) => request('/formulierungen', json('POST', { feld, text }, { signal })),
+  abteilungen: () => request('/pflege/abteilungen'),
+  umbenennen: (alt, neu) => request('/pflege/abteilung-umbenennen', json('POST', { alt, neu })),
+  takeoverPending: async () => (await request('/uebernahme')).offen,
+  status: () => request('/status'),
 };

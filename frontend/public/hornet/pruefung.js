@@ -1,22 +1,35 @@
-/* Prüfung der Formularwerte vor dem Speichern (der Dienst prüft in app/hornet/models.py noch einmal). */
-import { DATE_RE, endOf, startOf } from "./format.js";
+// Prüfung der Formularwerte vor dem Speichern (der Dienst prüft in app/hornet/models.py noch einmal).
+import { DATE_RE, endOf, startOf } from './format.js';
+
+function periodError({ von, bis, laufend }) {
+  if (!von) return 'Bitte den Start angeben (JJJJ-MM oder JJJJ).';
+  if (!DATE_RE.test(von)) return 'Start bitte als JJJJ-MM oder JJJJ angeben, z. B. 2024-03 oder 2024.';
+  if (laufend) return '';
+  if (!bis) return 'Bitte das Ende angeben oder „Projekt läuft noch“ wählen.';
+  if (!DATE_RE.test(bis)) return 'Ende bitte als JJJJ-MM oder JJJJ angeben, z. B. 2025-06 oder 2025.';
+  return endOf(bis) < startOf(von) ? 'Das Ende liegt vor dem Start.' : '';
+}
+
+function volumeError({ volumenPT, volumenEUR }) {
+  const amounts = [volumenPT, volumenEUR].filter((x) => x != null);
+  if (!amounts.length) return 'Bitte ein Volumen in PT oder EUR angeben (oder beides).';
+  return amounts.some((x) => Number.isNaN(x) || x < 0) ? 'Bitte das Volumen als positive Zahl angeben.' : '';
+}
+
+function linkError(url) {
+  if (!url) return 'Bitte den Link zum SharePoint angeben.';
+  return /^https?:\/\/\S+$/i.test(url) ? '' : 'Bitte einen vollständigen Link angeben, der mit https:// beginnt.';
+}
 
 /** Liste der Fehler als [Feld (data-f in index.html), Meldung]. Leer, wenn alles stimmt. */
-export function findErrors(v) {
-  const errors = [];
-  const err = (key, msg) => errors.push([key, msg]);
-  if (!v.name) err("name", "Bitte einen Projektnamen angeben.");
-  if (!v.kunde) err("kunde", "Bitte den Auftraggeber angeben.");
-  if (!v.abteilung) err("abteilung", "Bitte die Informationsquelle angeben (Abteilungskürzel).");
-  if (!v.von) err("zeitraum", "Bitte den Start angeben (JJJJ-MM oder JJJJ).");
-  else if (!DATE_RE.test(v.von)) err("zeitraum", "Start bitte als JJJJ-MM oder JJJJ angeben, z. B. 2024-03 oder 2024.");
-  else if (!v.laufend && !v.bis) err("zeitraum", "Bitte das Ende angeben oder „Projekt läuft noch“ wählen.");
-  else if (!v.laufend && !DATE_RE.test(v.bis)) err("zeitraum", "Ende bitte als JJJJ-MM oder JJJJ angeben, z. B. 2025-06 oder 2025.");
-  else if (!v.laufend && endOf(v.bis) < startOf(v.von)) err("zeitraum", "Das Ende liegt vor dem Start.");
-  if (v.volumenPT == null && v.volumenEUR == null) err("volumen", "Bitte ein Volumen in PT oder EUR angeben (oder beides).");
-  else if ([v.volumenPT, v.volumenEUR].some(x => x != null && (isNaN(x) || x < 0))) err("volumen", "Bitte das Volumen als positive Zahl angeben.");
-  if (!v.beschreibung) err("beschreibung", "Bitte eine kurze Projektbeschreibung angeben.");
-  if (!v.sharepoint) err("sharepoint", "Bitte den Link zum SharePoint angeben.");
-  else if (!/^https?:\/\/\S+$/i.test(v.sharepoint)) err("sharepoint", "Bitte einen vollständigen Link angeben, der mit https:// beginnt.");
-  return errors;
+export function findErrors(values) {
+  return [
+    ['name', !values.name && 'Bitte einen Projektnamen angeben.'],
+    ['kunde', !values.kunde && 'Bitte den Auftraggeber angeben.'],
+    ['abteilung', !values.abteilung && 'Bitte die Informationsquelle angeben (Abteilungskürzel).'],
+    ['zeitraum', periodError(values)],
+    ['volumen', volumeError(values)],
+    ['beschreibung', !values.beschreibung && 'Bitte eine kurze Projektbeschreibung angeben.'],
+    ['sharepoint', linkError(values.sharepoint)],
+  ].filter(([, message]) => message);
 }

@@ -1,56 +1,14 @@
-"""Initial Load: Lebenslauf (PDF/Word) -> Text-Extraktor -> LLM -> Profilfelder (DE + EN).
+"""Initial Load: Text eines Lebenslaufs -> LLM -> Profilfelder (DE + EN).
 
-Das Zielschema steht in ``cv_schema.py``, die LLM-Anbindung in ``cv_llm.py``.
+Den Text liest ``uploads.py`` aus der Datei. Das Zielschema steht in ``cv_schema.py``, die LLM-Anbindung in ``cv_llm.py``.
 """
 
-import logging
 import re
 from typing import Any
 
-import httpx
-from fastapi import HTTPException
-
-from . import config, cv_llm, tracing
+from . import cv_llm, tracing
 from .llm_settings import LlmSettings
 from .profiles import LANGUAGES
-
-log = logging.getLogger("profile-service.import")
-
-MAX_TEXT_CHARS = 200_000
-
-# ---------------------------------------------------------------- Text-Extraktor
-
-
-async def extract_text(filename: str, content: bytes, content_type: str | None) -> str:
-    with tracing.observation("text-extraktion", metadata={"bytes": len(content), "contentType": content_type}) as span:
-        text = await _extract_text(filename, content, content_type)
-        span.update(output=tracing.content(text), metadata={"characters": len(text)})
-    return text
-
-
-async def _extract_text(filename: str, content: bytes, content_type: str | None) -> str:
-    try:
-        async with httpx.AsyncClient(timeout=60) as client:
-            resp = await client.post(
-                f"{config.EXTRACTOR_URL}/extract",
-                files={"file": (filename or "upload", content, content_type or "application/octet-stream")},
-            )
-    except httpx.HTTPError as exc:
-        log.error("Text-Extraktor nicht erreichbar: %s", exc)
-        raise HTTPException(502, "Der Text-Extraktor ist nicht erreichbar.")
-    if resp.status_code >= 400:
-        try:
-            detail = resp.json().get("detail")
-        except ValueError:
-            detail = None
-        raise HTTPException(resp.status_code if resp.status_code < 500 else 502, detail or "Die Datei konnte nicht gelesen werden.")
-    text = resp.json().get("text", "")
-    if len(text) > MAX_TEXT_CHARS:
-        raise HTTPException(413, "Das Dokument enthält zu viel Text.")
-    return text
-
-
-# ---------------------------------------------------------------- Nachbearbeitung
 
 _MONTH_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 _MONTH_KEYS = {"from", "to", "date", "validUntil"}

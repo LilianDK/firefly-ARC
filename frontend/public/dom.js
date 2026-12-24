@@ -1,6 +1,7 @@
 // Kleine Helfer rund um das DOM
 
 export const $ = (selector) => document.querySelector(selector);
+export const $$ = (selector) => [...document.querySelectorAll(selector)];
 
 // Element bauen: Attribute, Text und Ereignisse (onclick usw.) in einem Aufruf
 export function el(tag, attrs = {}, ...children) {
@@ -29,4 +30,13 @@ export function closeable(dialog, button) {
 /** Knopf neben einem Eingabefeld: Der Fokus bleibt im Feld, sonst springt auf dem Handy die Tastatur. */
 export function fieldButton(cls, text, onclick, attrs = {}) {
   return el('button', { type: 'button', class: cls, onclick, onmousedown: (e) => e.preventDefault(), ...attrs }, text);
+}
+
+/** Datei zum Speichern anbieten. */
+export function saveFile({ blob, filename }) {
+  const link = el('a', { href: URL.createObjectURL(blob), download: filename });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 2000);
 }

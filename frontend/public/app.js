@@ -1,9 +1,9 @@
 // Einstieg: hält das geöffnete Profil, zeigt Formular und Vorschau, lädt, speichert und importiert.
 import { api, onUnauthorized, upload, userId } from './api.js';
-import { $ } from './dom.js';
+import { $, $$ } from './dom.js';
 import { store } from './storage.js';
 import { LANGS, t, setLang, getLang, otherLang } from './i18n.js';
-import { SHARED_PERSONAL, emptyProfile, hasOwnContent, normalize, serialize } from './profile.js';
+import { copyShared, emptyProfile, fillShared, hasOwnContent, isLinked, normalize, serialize } from './profile.js';
 import { renderForm } from './form.js';
 import { renderPreview } from './preview.js';
 import { drawTranslate, forgetTranslation, initTranslate, translating } from './translate.js';
@@ -16,7 +16,8 @@ import { initDataModel } from './data-model.js';
 import { initReleaseNotes } from './release-notes.js';
 import { currentView, drawTitle, initViews } from './views.js';
 import { saveReference, showReferences } from './hornet/view.js';
-import { isLinked, linkedItem, refreshLinked } from './hornet.js';
+import { linkedItem, refreshLinked } from './linked-projects.js';
+import { translatePage } from './static-text.js';
 
 const formEl = $('#form');
 const previewEl = $('#preview');
@@ -102,20 +103,9 @@ function updateBanner() {
 
 const anyContent = () => LANGS.some((l) => hasOwnContent(data[l]));
 
-function translateStatic() {
-  document.documentElement.lang = getLang();
-  document.querySelectorAll('[data-i18n]').forEach((n) => { n.textContent = t(n.dataset.i18n); });
-  document.querySelectorAll('[data-i18n-title]').forEach((n) => { n.title = t(n.dataset.i18nTitle); });
-  document.querySelectorAll('[data-i18n-alt]').forEach((n) => { n.alt = t(n.dataset.i18nAlt); });
-  document.querySelectorAll('[data-i18n-aria]').forEach((n) => n.setAttribute('aria-label', t(n.dataset.i18nAria)));
-  document.querySelectorAll('.lang-switch [data-lang]').forEach((b) => {
-    b.setAttribute('aria-checked', String(b.dataset.lang === getLang()));
-  });
-  drawTitle();
-}
-
 function render() {
-  translateStatic();
+  translatePage();
+  drawTitle();
   drawForm();
   renderPreview(previewEl, cv());
   updateBanner();
@@ -150,13 +140,7 @@ async function openVersion(id) {
     const doc = await api(versionPath(id));
     data = normalizeData(doc);
     // Gemeinsame Angaben angleichen, falls eine Fassung sie noch nicht hat
-    for (const key of SHARED_PERSONAL) {
-      for (const lang of LANGS) {
-        if (data[lang].personal[key] === undefined && data[otherLang(lang)].personal[key] !== undefined) {
-          data[lang].personal[key] = structuredClone(data[otherLang(lang)].personal[key]);
-        }
-      }
-    }
+    fillShared(data.de, data.en);
     saved = true;
   } catch (err) {
     // Nur das Standardprofil darf noch fehlen: dann leer beginnen
@@ -237,17 +221,14 @@ $('#import-file').addEventListener('change', (e) => {
 });
 $('#btn-save').addEventListener('click', save);
 $('#btn-print').addEventListener('click', () => window.print());
-document.querySelectorAll('.lang-switch [data-lang]').forEach((b) => {
+$$('.lang-switch [data-lang]').forEach((b) => {
   b.addEventListener('click', () => switchLang(b.dataset.lang));
 });
 
 $('#btn-copy-lang').addEventListener('click', () => {
   const lang = getLang();
-  const source = serialize(data[otherLang(lang)]);
   // Gemeinsame Angaben bleiben, alles andere kommt aus der anderen Fassung
-  const own = data[lang].personal;
-  const shared = Object.fromEntries(SHARED_PERSONAL.filter((k) => own[k] !== undefined).map((k) => [k, own[k]]));
-  data[lang] = normalize({ ...source, personal: { ...source.personal, ...shared } });
+  data[lang] = copyShared(data[lang], normalize(serialize(data[otherLang(lang)])));
   dirty = true;
   render();
 });
@@ -265,9 +246,9 @@ window.addEventListener('beforeunload', (e) => {
 });
 
 // Umschalten Formular/Vorschau auf schmalen Bildschirmen
-document.querySelectorAll('.pane-tabs .tab').forEach((tab) => {
+$$('.pane-tabs .tab').forEach((tab) => {
   tab.addEventListener('click', () => {
-    document.querySelectorAll('.pane-tabs .tab').forEach((x) => x.classList.toggle('active', x === tab));
+    $$('.pane-tabs .tab').forEach((x) => x.classList.toggle('active', x === tab));
     document.body.dataset.mobile = tab.dataset.show;
   });
 });

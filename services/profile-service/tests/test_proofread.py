@@ -123,7 +123,7 @@ def test_abbruch_beendet_llm_anfrage(monkeypatch):
 
     async def run():
         with pytest.raises(HTTPException) as exc:
-            await writing.proofread_text(Gone(), {"lang": "de", "text": "Hallo"}, "anna")
+            await writing.proofread_text(Gone(), {"lang": "de", "text": "Hallo"})
         assert exc.value.status_code == 499
         await asyncio.sleep(0)
 

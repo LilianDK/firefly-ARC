@@ -65,14 +65,14 @@ def test_capture_content_off(calls, spans, monkeypatch):  # noqa: F811
 def test_errors_are_marked(monkeypatch, spans):
     import httpx
 
-    from app import cv_import
+    from app import uploads
 
     def handler(request):
         if request.url.path == "/extract":
             return httpx.Response(200, json={"text": "x"})
         return httpx.Response(404)
     real = httpx.AsyncClient
-    monkeypatch.setattr(cv_import.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    monkeypatch.setattr(uploads.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
     monkeypatch.setattr(config, "LLM_PROVIDER", "ollama")
     with TestClient(app) as client:
         r = client.post("/api/me/import", files={"file": ("cv.pdf", b"%PDF", "application/pdf")})

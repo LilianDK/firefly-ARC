@@ -9,7 +9,7 @@ import re
 
 from fastapi import HTTPException
 
-from .. import llm
+from .. import json_schema, llm
 from ..llm_settings import LlmSettings, patient_timeout
 from .labels import MAX_LAENGE
 
@@ -18,7 +18,7 @@ MAX_CHARS = 4000  # so viel Text je Anfrage: drei Fassungen müssen in die Antwo
 # Schlüssel in der Antwort des LLM -> Name in der Oberfläche
 FASSUNGEN = {"knapp": "Knapp", "sachlich": "Sachlich", "professionell": "Professionell"}
 
-# Felder mit Vorschlägen und was dort stehen soll. Dieselben Felder stehen in frontend/public/hornet/formular.js.
+# Felder mit Vorschlägen und was dort stehen soll. Dieselben Felder stehen in frontend/public/hornet/felder.js.
 FELDER = {
     "name": "der Projekttitel: eine Zeile, höchstens etwa zehn Wörter, kein ganzer Satz, kein Punkt am Ende. "
             "Er nennt Gegenstand und Art des Projekts",
@@ -50,12 +50,7 @@ BEISPIELE = {
     }),
 }
 
-SCHEMA = {
-    "type": "object",
-    "properties": {key: {"type": "string"} for key in FASSUNGEN},
-    "required": list(FASSUNGEN),
-    "additionalProperties": False,
-}
+SCHEMA = json_schema.obj({key: json_schema.text() for key in FASSUNGEN})
 
 PROMPT = """Du bist Lektor für Projektreferenzen eines IT-Dienstleisters. In <text> stehen grobe Notizen für ein Feld des Formulars.
 Das Feld ist {zweck}.
@@ -100,9 +95,14 @@ def clean(answer: dict, feld: str, text: str) -> list[dict]:
 
 
 async def suggest(feld: str, text: str, s: LlmSettings) -> list[dict]:
+    """Der Text des Feldes in den Fassungen aus ``FASSUNGEN``."""
     notizen, beispiel = BEISPIELE.get(feld, _BEISPIEL_TEXT)
-    prompt = PROMPT.format(zweck=FELDER[feld], laenge=MAX_LAENGE[feld], notizen=notizen, beispiel=json.dumps(beispiel, ensure_ascii=False))
-    answer = await llm.ask_json(s, prompt, text, name="formulierung", schema=SCHEMA, timeout=patient_timeout(s), answers=len(FASSUNGEN))
+    prompt = PROMPT.format(
+        zweck=FELDER[feld], laenge=MAX_LAENGE[feld], notizen=notizen, beispiel=json.dumps(beispiel, ensure_ascii=False),
+    )
+    answer = await llm.ask_json(
+        s, prompt, text, name="formulierung", schema=SCHEMA, timeout=patient_timeout(s), answers=len(FASSUNGEN),
+    )
     result = clean(answer, feld, text)
     if not result:
         raise HTTPException(502, "Das Sprachmodell hat keine bessere Formulierung gefunden.")

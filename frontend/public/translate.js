@@ -1,14 +1,9 @@
 // Ganzes Profil übersetzen: Der Knopf über dem Formular füllt die oben rechts gewählte
 // Fassung mit einem ersten Vorschlag aus der anderen. Gespeichert wird nichts von selbst.
-import { api } from './api.js';
 import { $, el } from './dom.js';
-import { isLinked } from './hornet.js';
 import { getLang, otherLang, t } from './i18n.js';
-import { SHARED_PERSONAL, hasOwnContent, normalize, serialize } from './profile.js';
-import { SECTIONS, STAR_FIELDS } from './schema.js';
-
-const BATCH_CHARS = 6000;   // längere Abschnitte auf mehrere Anfragen verteilen
-const BATCH_TEXTS = 40;
+import { copyShared, hasOwnContent, isLinked, normalize, serialize } from './profile.js';
+import { translateProfile } from './translate-texts.js';
 
 let app;
 let run = null;       // laufende Übersetzung: { lang, controller, done, total }
@@ -17,94 +12,11 @@ let error = null;     // { lang, message }
 
 export const translating = () => !!run;
 
-// ---------- Texte sammeln ----------
-
-const TRANSLATED_TYPES = ['text', 'textarea', 'tags'];
-
-/** Alle zu übersetzenden Textstellen eines Objekts: { name, text, set(text) }. */
-function spots(fields, obj) {
-  return fields.filter((f) => TRANSLATED_TYPES.includes(f.type) && !f.shared && !f.properName).flatMap((f) => {
-    const value = obj[f.key];
-    if (Array.isArray(value)) return value.map((text, i) => ({ name: f.key, text, set: (v) => { value[i] = v; } }));
-    return [{ name: f.key, text: value, set: (v) => { obj[f.key] = v; } }];
-  }).filter((s) => typeof s.text === 'string' && /\p{L}/u.test(s.text));
-}
-
-/** Verknüpftes Projekt: Titel und Angaben kommen aus hornet, zu übersetzen sind Titel im Lebenslauf und Eigenleistung. */
-function linkedSpots(item, lang) {
-  const title = item.cvTitle || item.title;
-  // Nur wo es das Feld „Titel im Lebenslauf“ gibt, sonst gilt der Titel aus hornet
-  const ownTitle = lang === 'en' || item.hornet.confidential;
-  delete item.cvTitle;
-  return [
-    ...(ownTitle && title ? [{ name: 'title', text: title, set: (v) => { if (v !== item.title) item.cvTitle = v; } }] : []),
-    ...spots(STAR_FIELDS, item.star || {}),
-  ];
-}
-
-/** Je Eintrag eine Gruppe, damit das Modell den Zusammenhang kennt. */
-function groups(profile, lang) {
-  return SECTIONS.flatMap((s) => {
-    const value = profile[s.id];
-    if (s.kind === 'list') return value.map((item) => (isLinked(item) ? linkedSpots(item, lang) : spots(s.fields, item)));
-    const nested = (s.sublists || []).flatMap((sub) => value[sub.key].flatMap((item) => spots(sub.fields, item)));
-    return [[...spots(s.fields, value), ...nested]];
-  }).flatMap(split);
-}
-
-function split(group) {
-  const out = [];
-  let size = 0;
-  for (const s of group) {
-    if (!out.length || size + s.text.length > BATCH_CHARS || out.at(-1).length === BATCH_TEXTS) {
-      out.push([]);
-      size = 0;
-    }
-    out.at(-1).push(s);
-    size += s.text.length;
-  }
-  return out;
-}
-
-// ---------- Übersetzen ----------
-
-/** Übersetzt die Textstellen in `profile` direkt. Gibt zurück, wie viele unverändert blieben. */
-async function translateProfile(profile, lang, signal, onProgress) {
-  const batches = groups(profile, lang);
-  let missing = 0;
-  let done = 0;
-  let unreadable = null;
-  for (const [i, batch] of batches.entries()) {
-    onProgress(i, batches.length);
-    const names = batch.map((s, n) => `${s.name}_${n + 1}`);
-    let texts = {};
-    try {
-      const body = JSON.stringify({ lang, texts: Object.fromEntries(batch.map((s, n) => [names[n], s.text])) });
-      ({ texts } = await api('/translate', { method: 'POST', body, signal }));
-    } catch (err) {
-      // Unbrauchbare Antwort zu einem Abschnitt: die übrigen trotzdem übersetzen
-      if (err.status !== 502) throw err;
-      unreadable = err;
-    }
-    batch.forEach((s, n) => {
-      if (!texts[names[n]]) {
-        missing++;
-        return;
-      }
-      s.set(texts[names[n]]);
-      done++;
-    });
-  }
-  if (!done && unreadable) throw unreadable;
-  return missing;
-}
+// ---------- Ablauf ----------
 
 /** Was in der Zielfassung bleibt: Name, Foto und verknüpfte Projekte, die es nur dort gibt. */
 function keepOwn(next, target) {
-  for (const key of SHARED_PERSONAL) {
-    if (target.personal[key] === undefined) delete next.personal[key];
-    else next.personal[key] = target.personal[key];
-  }
+  copyShared(target, next);
   const ids = new Set(next.projects.filter(isLinked).map((it) => it.hornet.id));
   next.projects.push(...target.projects.filter((it) => isLinked(it) && !ids.has(it.hornet.id)));
   return next;
@@ -151,12 +63,7 @@ function discard() {
   const { lang, before } = result;
   result = null;
   // Name und Foto können inzwischen geändert worden sein
-  const { personal } = app.data()[lang];
-  for (const key of SHARED_PERSONAL) {
-    if (personal[key] === undefined) delete before.personal[key];
-    else before.personal[key] = personal[key];
-  }
-  app.apply(lang, before);
+  app.apply(lang, copyShared(app.data()[lang], before));
   app.changed();
 }
 

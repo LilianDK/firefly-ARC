@@ -1,49 +1,58 @@
-/* Merkliste: gemerkte Referenzen, im Browser gespeichert, gesammelt als Word-Datei herunterladbar. */
-import { api } from "./api.js";
-import { STORAGE } from "./config.js";
-import { $, saveBlob } from "./dom.js";
-import { plural } from "./format.js";
-import { toast } from "./meldungen.js";
-import { store } from "./speicher.js";
+// Merkliste: gemerkte Referenzen, im Browser gespeichert, gesammelt als Word-Datei herunterladbar.
+import { $, saveFile } from '../dom.js';
+import { storeJson } from '../storage.js';
+import { api } from './api.js';
+import { STORAGE } from './config.js';
+import { plural } from './format.js';
+import { toast } from './meldungen.js';
 
-const marks = new Set(store.get(STORAGE.marks, []));
+const marks = new Set(storeJson(STORAGE.marks) || []);
 let onChange = () => {};
 
-export const isMarked = id => marks.has(id);
+export const isMarked = (id) => marks.has(id);
 
 export function setMarks(ids, on) {
-  ids.forEach(id => on ? marks.add(id) : marks.delete(id));
-  save(); onChange();
+  ids.forEach((id) => (on ? marks.add(id) : marks.delete(id)));
+  save();
+  onChange();
 }
 
 /** Nimmt Referenzen, die es nicht mehr gibt, aus der Merkliste. */
 export function pruneMarks(exists) {
-  const gone = [...marks].filter(id => !exists(id));
-  gone.forEach(id => marks.delete(id));
-  if (gone.length) save(); else updateButtons();
+  const gone = [...marks].filter((id) => !exists(id));
+  gone.forEach((id) => marks.delete(id));
+  if (gone.length) save();
+  else drawButtons();
 }
 
-function save() { store.set(STORAGE.marks, [...marks]); updateButtons(); }
+function save() {
+  storeJson(STORAGE.marks, [...marks]);
+  drawButtons();
+}
 
-function updateButtons() {
-  const n = marks.size;
-  $("btnBulk").textContent = `★ Gemerkte herunterladen (${n})`;
-  $("btnBulk").hidden = !n; $("btnMarkClear").hidden = !n;
+function drawButtons() {
+  $('#btnBulk').textContent = `★ Gemerkte herunterladen (${marks.size})`;
+  $('#btnBulk').hidden = $('#btnMarkClear').hidden = !marks.size;
 }
 
 async function downloadMarked() {
-  const ids = [...marks]; if (!ids.length) return;
-  $("btnBulk").disabled = true;
+  const ids = [...marks];
+  if (!ids.length) return;
+  const button = $('#btnBulk');
+  button.disabled = true;
   try {
-    const { blob, filename } = await api.wordBulk(ids);
-    saveBlob(blob, filename);
-    toast(`${ids.length} ${plural(ids.length, "Steckbrief", "Steckbriefe")} heruntergeladen`);
-  } catch { toast("Download nicht möglich"); }
-  finally { $("btnBulk").disabled = false; }
+    saveFile(await api.wordBulk(ids));
+    toast(`${ids.length} ${plural(ids.length, 'Steckbrief', 'Steckbriefe')} heruntergeladen`);
+  } catch {
+    toast('Download nicht möglich');
+  } finally {
+    button.disabled = false;
+  }
 }
 
+/** `onChange()` wird aufgerufen, wenn sich die Merkliste ändert, und zeichnet neu. */
 export function initMerkliste(options) {
   onChange = options.onChange;
-  $("btnBulk").addEventListener("click", downloadMarked);
-  $("btnMarkClear").addEventListener("click", () => setMarks([...marks], false));
+  $('#btnBulk').addEventListener('click', downloadMarked);
+  $('#btnMarkClear').addEventListener('click', () => setMarks([...marks], false));
 }

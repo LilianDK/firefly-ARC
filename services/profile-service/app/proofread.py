@@ -10,7 +10,7 @@ jede Tipp-Pause ergäbe einen Trace).
 import difflib
 import re
 
-from . import config, llm
+from . import config, json_schema, llm
 from .llm_settings import LlmSettings
 from .profiles import LANGUAGE_NAMES
 
@@ -18,12 +18,7 @@ MAX_CHARS = 2000
 # Weicht die Antwort stärker ab, hat das Modell übersetzt, umformuliert oder geantwortet
 MIN_SIMILARITY = 0.6
 
-SCHEMA = {
-    "type": "object",
-    "properties": {"corrected": {"type": "string"}},
-    "required": ["corrected"],
-    "additionalProperties": False,
-}
+SCHEMA = json_schema.obj({"corrected": json_schema.text()})
 
 SYSTEM_PROMPT = """Du bist Korrektor für Lebensläufe und Projektbeschreibungen. Der Text in <text> ist auf {language} geschrieben.
 Korrigiere darin ausschließlich Tippfehler, Rechtschreibung, Grammatik und Zeichensetzung.

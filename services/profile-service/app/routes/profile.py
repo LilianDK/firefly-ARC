@@ -46,7 +46,7 @@ async def import_cv(file: UploadFile, user: str = Depends(current_user)):
         input=tracing.content({"filename": file.filename}),
         metadata={"bytes": len(content), "contentType": file.content_type, "llmProvider": settings.provider, "llmModel": settings.model},
     ) as span:
-        text = await cv_import.extract_text(file.filename or "upload", content, file.content_type)
+        text = await uploads.extract_text(file.filename or "upload", content, file.content_type)
         log.info("Import für %s: %s Zeichen Text, LLM %s (%s)", user, len(text), settings.provider, settings.model)
         draft = await cv_import.map_cv_text(text, settings)
         span.update(output=tracing.content(draft), metadata={"characters": len(text)})

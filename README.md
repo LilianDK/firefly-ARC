@@ -338,25 +338,31 @@ argocd/application.yaml      Argo-CD-Application als Referenz
 ollama-model/Dockerfile      Image mit fertig geladenem Modell (Cluster ohne Internet)
 frontend/                    Oberfläche (statisch, ohne Build-Schritt) + nginx
   public/schema.js           Europass-Felder – steuert Formular und Vorschau
+  public/app.js              Einstieg: geöffnetes Profil laden, anzeigen, speichern, importieren
   public/profile.js          Profil-Objekt: leer anlegen, geladene Profile angleichen, zum Speichern aufbereiten
   public/form.js             Formular: Abschnitte und Listeneinträge
   public/fields.js           Einzelne Eingabefelder (Schlagwörter in tags.js, Foto in photo.js)
   public/api.js              Zugriff auf den Profil-Service
   public/storage.js          Lokale Ablage im Browser
   public/proofread.js        Korrekturvorschläge beim Tippen (Textarbeit in proofread-text.js)
-  public/translate.js        Ganzes Profil übersetzen: Knopf, Texte sammeln, Vorschlag einsetzen
-  public/hornet.js           Projektreferenzen im Profil suchen und verknüpfen
+  public/translate.js        Ganzes Profil übersetzen: Knopf, Ablauf, Vorschlag einsetzen (Texte sammeln in translate-texts.js)
+  public/project-search.js   Projektreferenzen im Profil suchen
+  public/linked-projects.js  Verknüpfte Projektreferenzen im Profil aktuell halten und anzeigen
   public/hornet/             Fenster „Projektreferenzen“ (Einstieg view.js, Aussehen hornet.css)
+    formular.js, felder.js   Formular: Ablauf und Eingabefelder (Prüfung in pruefung.js)
+    tabelle.js, filter.js    Tabelle, Suche, Filter, Sortierung
+    steckbrief.js            Steckbrief einer Referenz
+    panels.js                Seitenpanels öffnen und schließen
   public/views.js            Wechsel zwischen „Mein Profil“ und „Projektreferenzen“
   public/versions.js         Profilversionen wechseln, anlegen, bearbeiten, löschen
   public/datenmodell.yaml    Datenmodell: Sammlungen, Dokumente, Felder (JSON Schema als YAML)
   public/data-model.js       Datenmodell ansehen: ER-Diagramm und YAML
   public/firefly.js          Glühwürmchen, das der Maus folgt
   public/img/favicon.svg     Glühwürmchen als Favicon
-  public/dom.js              Helfer zum Bauen von DOM-Elementen
+  public/dom.js              Helfer zum Bauen von DOM-Elementen (html.js: Text in HTML einsetzen)
   public/status.js           Statuszeile: Text-Extraktor und LLM erreichbar?
   public/preview.js          Lebenslauf-Vorschau
-  public/i18n.js             Eingabesprache, Datumsformate
+  public/i18n.js             Eingabesprache, Datumsformate (static-text.js: Beschriftungen in index.html)
   public/en.js               Englische Beschriftungen für Formular und Lebenslauf
   public/tokens.css          Design-Tokens: Farben, Schriften, Textgrößen, Abstände (hier das Aussehen ändern)
   public/styles.css          Aufbau der Bausteine, liest alle Werte aus tokens.css
@@ -370,8 +376,10 @@ services/profile-service/    Python-Microservice (FastAPI + PyMongo Async)
   app/db.py                  MongoDB-Anbindung
   app/hornet/                Projektreferenzen: Prüfung, Speichern, Word/CSV, Dokument auslesen, Formulierungsvorschläge, Übernahme
   app/llm_settings.py        KI-Verbindung: Werte aus der Umgebung, Erreichbarkeit prüfen
-  app/llm.py                 Gemeinsames für LLM-Anfragen, Textanfragen für Korrektur und Übersetzung
-  app/cv_import.py           Lebenslauf-Import: Extraktor aufrufen, Ergebnis aufbereiten
+  app/llm.py                 Gemeinsames für LLM-Anfragen, Textanfragen für die Schreibhilfen
+  app/json_schema.py         Bausteine für die Antwortschemas des LLM
+  app/uploads.py             Hochgeladene Dateien prüfen und ihren Text auslesen lassen
+  app/cv_import.py           Lebenslauf-Import: Ergebnis des LLM aufbereiten
   app/cv_llm.py              Lebenslauf-Import: Anfrage an Ollama oder OpenAI-kompatible Server
   app/cv_schema.py           Lebenslauf-Import: Zielschema und Anweisung für das LLM
   app/proofread.py           Korrekturvorschläge: Anweisung und Wortvergleich

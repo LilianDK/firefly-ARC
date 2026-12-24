@@ -2,8 +2,10 @@
 import { SECTIONS, STAR_FIELDS } from './schema.js';
 import { el } from './dom.js';
 import { renderFields } from './fields.js';
-import { isLinked, linkedItem, renderHornetInfo, renderHornetSearch, starDone } from './hornet.js';
 import { t, getLang } from './i18n.js';
+import { linkedItem, renderHornetInfo, starDone } from './linked-projects.js';
+import { isLinked } from './profile.js';
+import { renderProjectSearch } from './project-search.js';
 
 // Merkt sich, welche Abschnitte/Einträge aufgeklappt sind, damit ein
 // Neuaufbau des Formulars (z. B. nach "Eintrag hinzufügen") nichts zuklappt.
@@ -67,7 +69,7 @@ function renderList(def, parent, key, ctx, idBase) {
     openState.add(`${idBase}.${item.__k}`);
   };
   if (def.hornet) {
-    wrap.append(renderHornetSearch(arr, (project) => {
+    wrap.append(renderProjectSearch(arr, (project) => {
       const item = linkedItem(project);
       addItem(item);
       ctx.onLinked?.(project);
