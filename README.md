@@ -39,7 +39,7 @@ docker compose exec profile-service python -m app.demo laden       # anlegen ode
 docker compose exec profile-service python -m app.demo entfernen   # wieder löschen
 ```
 
-Im Cluster: `kubectl -n firefly-arc exec deploy/firefly-arc-profile-service -- python -m app.demo laden`.
+Im Cluster: `kubectl -n <namespace> exec deploy/firefly-arc-profile-service -- python -m app.demo laden`.
 
 Die Kennungen beginnen mit `demo-`, die Referenznummern mit `hornet-arc-demo-`; andere Daten bleiben unberührt. Ohne Anmeldung öffnet man ein Profil z. B. mit <http://localhost:3000/?user=demo-miriam-falkenrath>, mit App-Portal sehen Admins alle unter „Alle Profile“. Die Daten stehen in `services/profile-service/app/demo_data.json`.
 
