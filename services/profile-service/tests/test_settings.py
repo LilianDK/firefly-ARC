@@ -6,7 +6,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app import config, cv_import
+from app import config, uploads
 from app.main import app
 
 from .test_import import DE, EN
@@ -40,7 +40,7 @@ def env(monkeypatch):
     calls: list = []
     real = httpx.AsyncClient
     transport = llm_transport(calls)
-    monkeypatch.setattr(cv_import.httpx, "AsyncClient", lambda **kw: real(transport=transport, **kw))
+    monkeypatch.setattr(uploads.httpx, "AsyncClient", lambda **kw: real(transport=transport, **kw))
     monkeypatch.setattr(config, "LLM_PROVIDER", "ollama")
     monkeypatch.setattr(config, "OLLAMA_URL", "http://ollama:11434")
     monkeypatch.setattr(config, "OLLAMA_MODEL", "qwen2.5:7b")

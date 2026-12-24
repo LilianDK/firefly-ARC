@@ -1,5 +1,4 @@
 """Zeitraum, Volumen und Dateinamen als Text (für Word-Steckbrief und Downloads)."""
-from __future__ import annotations
 
 import re
 

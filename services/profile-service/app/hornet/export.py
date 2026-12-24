@@ -1,5 +1,4 @@
 """Dateiantworten der API: CSV, JSON und Word."""
-from __future__ import annotations
 
 import csv
 import io
@@ -22,8 +21,8 @@ EXPORT_COLS = [
 ]
 
 
-def _attachment(name: str) -> dict:
-    return {"Content-Disposition": f'attachment; filename="{name}"'}
+def _attachment(extension: str) -> dict:
+    return {"Content-Disposition": f'attachment; filename="projektreferenzen-{datetime.now():%Y-%m-%d}.{extension}"'}
 
 
 def word_response(data: bytes, name: str) -> Response:
@@ -50,12 +49,9 @@ def csv_response(refs: list[dict]) -> Response:
     w.writerow([title for _, title in EXPORT_COLS])
     for r in refs:
         w.writerow([_csv_cell(r, key) for key, _ in EXPORT_COLS])
-    name = f"projektreferenzen-{datetime.now():%Y-%m-%d}.csv"
-    return Response("\ufeff" + buf.getvalue(), media_type="text/csv; charset=utf-8", headers=_attachment(name))
+    return Response("\ufeff" + buf.getvalue(), media_type="text/csv; charset=utf-8", headers=_attachment("csv"))
 
 
 def json_response(refs: list[dict]) -> Response:
     data = [{k: v for k, v in r.items() if k != "id"} for r in refs]
-    name = f"projektreferenzen-{datetime.now():%Y-%m-%d}.json"
-    return Response(json.dumps(data, ensure_ascii=False, indent=2), media_type="application/json",
-                    headers=_attachment(name))
+    return Response(json.dumps(data, ensure_ascii=False, indent=2), media_type="application/json", headers=_attachment("json"))

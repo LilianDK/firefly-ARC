@@ -1,7 +1,7 @@
+// Lebenslauf-Vorschau: baut aus einer Sprachfassung des Profils den gedruckten Lebenslauf.
+import { esc } from './html.js';
 import { SECTIONS, CEFR_LABELS } from './schema.js';
 import { t, getLang, formatMonth } from './i18n.js';
-
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function period(it) {
   const from = formatMonth(it.from);
@@ -63,6 +63,28 @@ function star(s = {}) {
   return `<dl class="cv-star">${rows.map(([label, text]) => `<dt>${esc(t(label))}</dt><dd>${rich(text)}</dd>`).join('')}</dl>`;
 }
 
+const LEVELS = ['listening', 'reading', 'spokenProduction', 'spokenInteraction', 'writing'];
+const CEFR_NOTE = 'Niveaustufen: A1 und A2: Elementare Sprachverwendung – B1 und B2: Selbständige Sprachverwendung – C1 und C2: Kompetente Sprachverwendung (Gemeinsamer Europäischer Referenzrahmen für Sprachen)';
+
+function languageRow(l) {
+  const level = (value) => `<td title="${esc(t(CEFR_LABELS[value]) || '')}">${esc(value || '–')}</td>`;
+  return `<tr><th>${esc(l.language || '–')}</th>${LEVELS.map((key) => level(l[key])).join('')}</tr>
+    ${l.certificate ? `<tr class="cv-lang-cert"><td></td><td colspan="5">${esc(l.certificate)}</td></tr>` : ''}`;
+}
+
+function languageTable(languages) {
+  const de = getLang() === 'de';
+  return `<p class="cv-kv"><span>${t('Weitere Sprache(n)')}:</span></p>
+    <table class="cv-lang">
+      <thead>
+        <tr><th rowspan="2"></th><th colspan="2">${t('Verstehen')}</th><th colspan="2">${de ? 'Sprechen' : 'Speaking'}</th><th>${t('Schreiben')}</th></tr>
+        <tr><th>${t('Hören')}</th><th>${t('Lesen')}</th><th>${de ? 'Zusammen&shy;hängendes Sprechen' : t('Zusammenhängendes Sprechen')}</th><th>${t('An Gesprächen teilnehmen')}</th><th></th></tr>
+      </thead>
+      <tbody>${languages.map(languageRow).join('')}</tbody>
+    </table>
+    <p class="cv-legend">${t(CEFR_NOTE)}</p>`;
+}
+
 const entries = (toEntry) => (items) => items.map((it) => entry(toEntry(it))).join('');
 
 const RENDERERS = {
@@ -82,25 +104,10 @@ const RENDERERS = {
   })),
 
   languages: (obj) => {
-    let html = '';
-    if (obj.motherTongues?.length) html += `<p class="cv-kv"><span>${t('Muttersprache(n)')}:</span> <strong>${esc(obj.motherTongues.join(', '))}</strong></p>`;
-    const others = (obj.other || []).filter((l) => hasContent(l));
-    if (others.length) {
-      const cell = (v) => `<td title="${esc(t(CEFR_LABELS[v]) || '')}">${esc(v || '–')}</td>`;
-      html += `<p class="cv-kv"><span>${t('Weitere Sprache(n)')}:</span></p>
-      <table class="cv-lang">
-        <thead>
-          <tr><th rowspan="2"></th><th colspan="2">${t('Verstehen')}</th><th colspan="2">${getLang() === 'de' ? 'Sprechen' : 'Speaking'}</th><th>${t('Schreiben')}</th></tr>
-          <tr><th>${t('Hören')}</th><th>${t('Lesen')}</th><th>${getLang() === 'de' ? 'Zusammen&shy;hängendes Sprechen' : t('Zusammenhängendes Sprechen')}</th><th>${t('An Gesprächen teilnehmen')}</th><th></th></tr>
-        </thead>
-        <tbody>
-          ${others.map((l) => `<tr><th>${esc(l.language || '–')}</th>${cell(l.listening)}${cell(l.reading)}${cell(l.spokenProduction)}${cell(l.spokenInteraction)}${cell(l.writing)}</tr>
-            ${l.certificate ? `<tr class="cv-lang-cert"><td></td><td colspan="5">${esc(l.certificate)}</td></tr>` : ''}`).join('')}
-        </tbody>
-      </table>
-      <p class="cv-legend">${t('Niveaustufen: A1 und A2: Elementare Sprachverwendung – B1 und B2: Selbständige Sprachverwendung – C1 und C2: Kompetente Sprachverwendung (Gemeinsamer Europäischer Referenzrahmen für Sprachen)')}</p>`;
-    }
-    return html;
+    const mother = obj.motherTongues || [];
+    const others = (obj.other || []).filter(hasContent);
+    return (mother.length ? `<p class="cv-kv"><span>${t('Muttersprache(n)')}:</span> <strong>${esc(mother.join(', '))}</strong></p>` : '')
+      + (others.length ? languageTable(others) : '');
   },
 
   digitalSkills: (obj) => rich(obj.text),

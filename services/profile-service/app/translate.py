@@ -8,8 +8,8 @@ import json
 
 from fastapi import HTTPException
 
-from . import llm, llm_settings
-from .llm_settings import LlmSettings
+from . import json_schema, llm
+from .llm_settings import LlmSettings, patient_timeout
 from .profiles import LANGUAGE_NAMES
 
 MAX_CHARS = 12000
@@ -30,15 +30,10 @@ Antworte ausschließlich mit einem JSON-Objekt mit genau denselben Schlüsseln u
 
 async def translate(texts: dict[str, str], target: str, s: LlmSettings) -> dict[str, str]:
     """Texte unter denselben Schlüsseln übersetzt zurückgeben. Was das Modell auslässt, fehlt."""
-    schema = {
-        "type": "object",
-        "properties": {key: {"type": "string"} for key in texts},
-        "required": list(texts),
-        "additionalProperties": False,
-    }
+    schema = json_schema.obj({key: json_schema.text() for key in texts})
     prompt = SYSTEM_PROMPT.format(target=LANGUAGE_NAMES[target])
     # Wer auf „Übersetzen“ klickt, wartet bewusst: gleiche Geduld wie beim Import
-    timeout = llm_settings.patient_timeout(s)
+    timeout = patient_timeout(s)
     answer = await llm.ask_json(s, prompt, json.dumps(texts, ensure_ascii=False), name="uebersetzung", schema=schema, timeout=timeout)
     result = {key: answer[key].strip() for key in texts if isinstance(answer.get(key), str) and answer[key].strip()}
     if not result:

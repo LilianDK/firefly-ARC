@@ -16,7 +16,7 @@ from pymongo.errors import PyMongoError
 from . import config, tracing
 from .db import database
 from .hornet import takeover
-from .routes import admin, hornet, profile, references, status, versions, writing
+from .routes import admin, linking, profile, references, status, versions, writing
 
 log = logging.getLogger("profile-service")
 # uvicorn richtet nur seine eigenen Logger ein, ohne Handler gingen INFO-Meldungen verloren
@@ -24,19 +24,26 @@ logging.basicConfig(format="%(levelname)s:     %(message)s")
 log.setLevel(logging.INFO)
 
 
-@asynccontextmanager
-async def lifespan(_app: FastAPI):
-    # Beim Start per docker compose kann MongoDB noch hochfahren: mehrfach versuchen
-    for attempt in range(1, 11):
+CONNECT_ATTEMPTS = 10
+CONNECT_PAUSE = 3   # Sekunden
+
+
+async def _connect_database() -> None:
+    """Beim Start per docker compose kann MongoDB noch hochfahren: mehrfach versuchen."""
+    for attempt in range(1, CONNECT_ATTEMPTS + 1):
         try:
-            await database.connect(config.MONGODB_URI, config.MONGODB_DB)
-            break
+            return await database.connect(config.MONGODB_URI, config.MONGODB_DB)
         except PyMongoError as exc:
             await database.close()
-            if attempt == 10:
+            if attempt == CONNECT_ATTEMPTS:
                 raise
-            log.warning("MongoDB noch nicht erreichbar (Versuch %s/10): %s", attempt, exc)
-            await asyncio.sleep(3)
+            log.warning("MongoDB noch nicht erreichbar (Versuch %s/%s): %s", attempt, CONNECT_ATTEMPTS, exc)
+            await asyncio.sleep(CONNECT_PAUSE)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    await _connect_database()
     tracing.init()
     takeover_task = asyncio.create_task(takeover.run())
     yield
@@ -55,7 +62,7 @@ if config.CORS_ORIGINS:
         allow_headers=["*"],
     )
 
-for module in (status, profile, versions, admin, writing, hornet, references):
+for module in (status, profile, versions, admin, writing, linking, references):
     app.include_router(module.router)
 
 # Zuletzt: fängt alle Pfade ab, die kein Endpunkt sind

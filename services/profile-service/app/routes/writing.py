@@ -2,7 +2,7 @@
 
 import asyncio
 import re
-from typing import Any, Coroutine
+from typing import Annotated, Any, Coroutine
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Request
 
@@ -11,7 +11,15 @@ from ..auth import current_user
 from ..hornet import formulierung
 from ..profiles import LANGUAGES
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(current_user)])
+
+
+def _json_object(body: Any = Body(...)) -> dict:
+    """Alles außer einem Objekt gilt als leer und fällt bei der Prüfung der Felder auf."""
+    return body if isinstance(body, dict) else {}
+
+
+Fields = Annotated[dict, Depends(_json_object)]
 
 
 def _lang(fields: dict) -> str:
@@ -36,9 +44,8 @@ async def _until_disconnect(request: Request, work: Coroutine) -> Any:
 
 
 @router.post("/api/proofread")
-async def proofread_text(request: Request, body: Any = Body(...), _user: str = Depends(current_user)):
+async def proofread_text(request: Request, fields: Fields):
     """Eine Zeile oder einen Satz prüfen: {text, lang} -> {corrections: [{start, end, original, replacement}]}."""
-    fields = body if isinstance(body, dict) else {}
     lang, text = _lang(fields), fields.get("text")
     if not isinstance(text, str) or not text.strip() or len(text) > proofread.MAX_CHARS:
         raise HTTPException(400, f"„text“ muss 1 bis {proofread.MAX_CHARS} Zeichen haben")
@@ -57,17 +64,15 @@ def _texts(value: Any) -> dict[str, str]:
 
 
 @router.post("/api/translate")
-async def translate_texts(request: Request, body: Any = Body(...), _user: str = Depends(current_user)):
+async def translate_texts(request: Request, fields: Fields):
     """Texte eines Abschnitts übersetzen: {texts: {name: text}, lang} -> {texts}. ``lang`` ist die Zielsprache."""
-    fields = body if isinstance(body, dict) else {}
     lang, texts = _lang(fields), _texts(fields.get("texts"))
     return {"texts": await _until_disconnect(request, translate.translate(texts, lang, llm_settings.current()))}
 
 
 @router.post("/api/formulierungen")
-async def suggest_wording(request: Request, body: Any = Body(...), _user: str = Depends(current_user)):
+async def suggest_wording(request: Request, fields: Fields):
     """Grobe Notizen eines Feldes einer Projektreferenz ausformulieren: {feld, text} -> {vorschlaege: [{fassung, text, neueZahlen}]}."""
-    fields = body if isinstance(body, dict) else {}
     feld, text = fields.get("feld"), fields.get("text")
     if not isinstance(feld, str) or feld not in formulierung.FELDER:
         raise HTTPException(400, f"„feld“ muss eines von {', '.join(formulierung.FELDER)} sein")

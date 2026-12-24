@@ -7,7 +7,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile
 from pydantic import ValidationError
 
-from .. import cv_import, llm_settings, tracing, uploads
+from .. import llm_settings, tracing, uploads
 from ..auth import current_user
 from ..hornet import document, store, takeover
 from ..hornet.export import csv_response, json_response, word_response
@@ -141,7 +141,7 @@ async def read_document(file: UploadFile, user: str = Depends(current_user)):
         input=tracing.content({"filename": file.filename}),
         metadata={"bytes": len(content), "contentType": file.content_type},
     ) as span:
-        text = await cv_import.extract_text(file.filename or "upload", content, file.content_type)
+        text = await uploads.extract_text(file.filename or "upload", content, file.content_type)
         fields = await document.suggest(text, settings)
         span.update(output=tracing.content(fields))
     return {"felder": fields}

@@ -6,7 +6,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app import config, cv_import, cv_schema
+from app import config, cv_schema, uploads
 from app.main import app
 
 DE = {
@@ -46,7 +46,7 @@ def calls(monkeypatch):
     calls: list = []
     transport = fake_transport(calls)
     real = httpx.AsyncClient
-    monkeypatch.setattr(cv_import.httpx, "AsyncClient", lambda **kw: real(transport=transport, **kw))
+    monkeypatch.setattr(uploads.httpx, "AsyncClient", lambda **kw: real(transport=transport, **kw))
     monkeypatch.setattr(config, "LLM_PROVIDER", "ollama")
     return calls
 
@@ -88,7 +88,7 @@ def test_import_reports_missing_model(monkeypatch):
             return httpx.Response(200, json={"text": "x"})
         return httpx.Response(404, json={"error": "model not found"})
     real = httpx.AsyncClient
-    monkeypatch.setattr(cv_import.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    monkeypatch.setattr(uploads.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
     monkeypatch.setattr(config, "LLM_PROVIDER", "ollama")
     with TestClient(app) as client:
         r = client.post("/api/me/import", files={"file": ("cv.pdf", b"%PDF", "application/pdf")})
@@ -99,7 +99,7 @@ def test_extractor_errors_are_passed_on(monkeypatch):
     def handler(request):
         return httpx.Response(415, json={"detail": "Bitte eine PDF- oder Word-Datei (.docx) hochladen."})
     real = httpx.AsyncClient
-    monkeypatch.setattr(cv_import.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    monkeypatch.setattr(uploads.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
     with TestClient(app) as client:
         r = client.post("/api/me/import", files={"file": ("a.txt", b"hi", "text/plain")})
     assert r.status_code == 415 and ".docx" in r.json()["detail"]
@@ -135,7 +135,7 @@ def openai_server(monkeypatch):
         calls: list = []
         real = httpx.AsyncClient
         transport = openai_transport(calls, content_for, status)
-        monkeypatch.setattr(cv_import.httpx, "AsyncClient", lambda **kw: real(transport=transport, **kw))
+        monkeypatch.setattr(uploads.httpx, "AsyncClient", lambda **kw: real(transport=transport, **kw))
         monkeypatch.setattr(config, "LLM_PROVIDER", "openai")
         monkeypatch.setattr(config, "LLM_BASE_URL", "http://llm.local:1234/v1/")
         monkeypatch.setattr(config, "LLM_MODEL", "qwen2.5-7b-instruct")
@@ -211,7 +211,7 @@ def test_openai_server_unreachable(monkeypatch):
             return httpx.Response(200, json={"text": "x"})
         raise httpx.ConnectError("refused")
     real = httpx.AsyncClient
-    monkeypatch.setattr(cv_import.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    monkeypatch.setattr(uploads.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
     monkeypatch.setattr(config, "LLM_PROVIDER", "openai")
     monkeypatch.setattr(config, "LLM_MODEL", "m")
     r = _import()
@@ -222,7 +222,7 @@ def test_unknown_provider_is_rejected(monkeypatch):
     def handler(request):
         return httpx.Response(200, json={"text": "x"})
     real = httpx.AsyncClient
-    monkeypatch.setattr(cv_import.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    monkeypatch.setattr(uploads.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
     monkeypatch.setattr(config, "LLM_PROVIDER", "anthropic")
     r = _import()
     assert r.status_code == 503 and "LLM_PROVIDER" in r.json()["detail"]

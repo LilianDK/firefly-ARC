@@ -2,7 +2,10 @@
 import { SECTIONS } from './schema.js';
 
 // Diese persönlichen Angaben (Name, Titel, Foto) gelten für beide Sprachen
-export const SHARED_PERSONAL = SECTIONS.find((s) => s.id === 'personal').fields.filter((f) => f.shared).map((f) => f.key);
+const SHARED_PERSONAL = SECTIONS.find((s) => s.id === 'personal').fields.filter((f) => f.shared).map((f) => f.key);
+
+/** Mit einer Projektreferenz aus hornet verknüpfter Projekteintrag? */
+export const isLinked = (item) => !!item?.hornet?.id;
 
 export function emptyProfile() {
   const p = {};
@@ -69,6 +72,24 @@ export function hasOwnContent(profile) {
     if (section !== 'personal') return filled(value);
     return Object.entries(value).some(([k, x]) => !SHARED_PERSONAL.includes(k) && filled(x));
   });
+}
+
+/** Gemeinsame Angaben von einer Fassung in eine andere übertragen, auch wenn sie dort fehlen sollen. */
+export function copyShared(from, to) {
+  for (const key of SHARED_PERSONAL) {
+    if (from.personal[key] === undefined) delete to.personal[key];
+    else to.personal[key] = structuredClone(from.personal[key]);
+  }
+  return to;
+}
+
+/** Gemeinsame Angaben ergänzen, die eine der beiden Fassungen noch nicht hat. */
+export function fillShared(a, b) {
+  for (const key of SHARED_PERSONAL) {
+    for (const [from, to] of [[a.personal, b.personal], [b.personal, a.personal]]) {
+      if (to[key] === undefined && from[key] !== undefined) to[key] = structuredClone(from[key]);
+    }
+  }
 }
 
 // Zum Speichern: ohne interne Hilfsschlüssel (z. B. __k für Listeneinträge)

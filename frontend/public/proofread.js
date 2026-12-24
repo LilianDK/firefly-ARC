@@ -2,7 +2,7 @@
 // geänderten Zeilen bzw. Sätze. Vorschläge erscheinen unter dem Feld und ändern den
 // Text erst nach einem Klick. Fällt das LLM aus, bleibt das Formular normal benutzbar.
 import { api } from './api.js';
-import { $, el, fieldButton } from './dom.js';
+import { $, $$, el, fieldButton } from './dom.js';
 import { getLang, t } from './i18n.js';
 import { carryOver, inputSource, segments } from './proofread-text.js';
 import { store } from './storage.js';
@@ -116,7 +116,7 @@ function showRunning() {
 function setStatus(message) {
   const text = message
     ? `${t(message)} ${t('Zurzeit keine Vorschläge, ein neuer Versuch folgt beim Weiterschreiben.')}` : '';
-  document.querySelectorAll('.proof-status').forEach((n) => { n.textContent = text; });
+  $$('.proof-status').forEach((n) => { n.textContent = text; });
 }
 
 async function pump() {
