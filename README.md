@@ -30,6 +30,19 @@ Dann im Browser öffnen: <http://localhost:3000>
 - Beim ersten Start lädt `ollama-pull` das Sprachmodell (ca. 4,7 GB) ins Volume `ollama-data`. Fortschritt: `docker compose logs -f ollama-pull`. Bis der Download fertig ist, meldet der Import „Modell noch nicht geladen“.
 - Stoppen: `docker compose down` (Daten bleiben). Alles inkl. Daten löschen: `docker compose down -v`.
 
+## Dummy-Daten zum Ausprobieren
+
+15 frei erfundene Profile (Deutsch und Englisch) und 20 frei erfundene Projektreferenzen, zum Teil miteinander verknüpft. Sie werden nie von selbst angelegt:
+
+```bash
+docker compose exec profile-service python -m app.demo laden       # anlegen oder zurücksetzen
+docker compose exec profile-service python -m app.demo entfernen   # wieder löschen
+```
+
+Im Cluster: `kubectl -n firefly-arc exec deploy/firefly-arc-profile-service -- python -m app.demo laden`.
+
+Die Kennungen beginnen mit `demo-`, die Referenznummern mit `hornet-arc-demo-`; andere Daten bleiben unberührt. Ohne Anmeldung öffnet man ein Profil z. B. mit <http://localhost:3000/?user=demo-miriam-falkenrath>, mit App-Portal sehen Admins alle unter „Alle Profile“. Die Daten stehen in `services/profile-service/app/demo_data.json`.
+
 ## Starten ohne Docker
 
 Voraussetzung: Python ≥ 3.11 und eine laufende MongoDB Community auf `localhost:27017`.
@@ -384,6 +397,7 @@ services/profile-service/    Python-Microservice (FastAPI + PyMongo Async)
   app/cv_schema.py           Lebenslauf-Import: Zielschema und Anweisung für das LLM
   app/proofread.py           Korrekturvorschläge: Anweisung und Wortvergleich
   app/translate.py           Übersetzung der Texte eines Abschnitts (Deutsch/Englisch)
+  app/demo.py                Dummy-Daten laden und entfernen (Daten in demo_data.json)
   app/tracing.py             Langfuse-Tracing (optional)
   tests/                     API-Tests (pytest, benötigen eine laufende MongoDB)
 services/text-extractor/     Python-Microservice: Text aus PDF/.docx (POST /extract)
