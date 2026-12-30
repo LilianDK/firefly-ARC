@@ -3,7 +3,7 @@
 global:
   # Eigene Registry bzw. Spiegel (z. B. Harbor), wird vor ALLE Images gesetzt:
   # firefly-arc, Ollama, Modell-Image und MongoDB. Leer = Docker Hub.
-  # Beispiel: harbor.intern.example/dockerhub -> harbor.intern.example/dockerhub/ollama/ollama:0.6.8
+  # Beispiel: harbor.intern.example/dockerhub -> harbor.intern.example/dockerhub/ollama/ollama:0.40.26
   # Offizielle Docker-Hub-Images brauchen bei manchen Spiegeln das Präfix library/
   # (dann mongodb.image.repository: library/mongo).
   imageRegistry: ""
@@ -110,7 +110,7 @@ ollama:
   enabled: true
   image:
     repository: ollama/ollama
-    tag: 0.6.8
+    tag: 0.40.26
   # Image mit fertig geladenem Modell (baut .github/workflows/ollama-model.yml aus
   # ollama-model/Dockerfile). Ein Init-Container kopiert path ins Volume.
   modelImage:
