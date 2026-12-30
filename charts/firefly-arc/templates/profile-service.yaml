@@ -22,9 +22,9 @@ spec:
       {{- end }}
       securityContext:
         runAsNonRoot: true
-        # Nutzer appuser aus dem Dockerfile
-        runAsUser: 1000
-        runAsGroup: 1000
+        # Nutzer nonroot aus dem gehärteten Image
+        runAsUser: 65532
+        runAsGroup: 65532
         seccompProfile:
           type: RuntimeDefault
       containers:
