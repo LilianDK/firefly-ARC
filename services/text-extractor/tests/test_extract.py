@@ -1,7 +1,9 @@
 import io
 
+import pytest
 from docx import Document
 from fastapi.testclient import TestClient
+from pypdf import PdfReader, PdfWriter
 from reportlab.pdfgen import canvas
 
 from app.main import app
@@ -53,3 +55,23 @@ def test_empty_and_textless():
     assert client.post("/extract", files={"file": ("a.pdf", b"", "application/pdf")}).status_code == 400
     r = client.post("/extract", files={"file": ("a.pdf", make_pdf(""), "application/pdf")})
     assert r.status_code == 422
+
+
+def encrypted_pdf(user_password: str, algorithm: str) -> bytes:
+    writer = PdfWriter()
+    writer.append(PdfReader(io.BytesIO(make_pdf("Anna Beispiel"))))
+    writer.encrypt(user_password, "besitzer", algorithm=algorithm)
+    buf = io.BytesIO()
+    writer.write(buf)
+    return buf.getvalue()
+
+
+@pytest.mark.parametrize("algorithm", ["RC4-128", "AES-128", "AES-256"])
+def test_encrypted_pdf(algorithm):
+    # nur Drucken/Kopieren eingeschränkt: lesbar
+    r = client.post("/extract", files={"file": ("cv.pdf", encrypted_pdf("", algorithm), "application/pdf")})
+    assert r.status_code == 200, r.text
+    assert "Anna Beispiel" in r.json()["text"]
+    # Passwort zum Öffnen nötig: klare Meldung
+    r = client.post("/extract", files={"file": ("cv.pdf", encrypted_pdf("geheim", algorithm), "application/pdf")})
+    assert r.status_code == 422 and "passwortgeschützt" in r.json()["detail"]

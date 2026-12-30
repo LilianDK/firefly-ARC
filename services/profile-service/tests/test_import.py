@@ -226,3 +226,37 @@ def test_unknown_provider_is_rejected(monkeypatch):
     monkeypatch.setattr(config, "LLM_PROVIDER", "anthropic")
     r = _import()
     assert r.status_code == 503 and "LLM_PROVIDER" in r.json()["detail"]
+
+
+# ---------------------------------------------------------------- Antworten, die nicht dem Schema folgen
+
+
+@pytest.mark.parametrize("changes, section, expected", [
+    ({"personal": None}, "personal", {}),
+    ({"personal": "Anna Beispiel"}, "personal", {}),
+    ({"languages": None}, "languages", {"other": [], "motherTongues": []}),
+    ({"languages": ["Deutsch"]}, "languages", {"other": [{"language": "Deutsch"}], "motherTongues": []}),
+    ({"work": ["Data Scientist"]}, "work", [{"position": "Data Scientist"}]),
+    ({"work": {"position": "Data Scientist"}}, "work", [{"position": "Data Scientist"}]),
+    ({"work": [{"position": "Dev", "description": ["- A", "- B"], "current": "true", "to": None}]},
+     "work", [{"position": "Dev", "description": "A\nB", "current": True}]),
+    ({"digitalSkills": ["Python", "SQL"]}, "digitalSkills", {"text": "Python\nSQL"}),
+])
+def test_answer_not_following_schema(openai_server, changes, section, expected):
+    openai_server(content_for=lambda d: json.dumps({**d, **changes}), LLM_RESPONSE_FORMAT="none")
+    r = _import()
+    assert r.status_code == 200, r.text
+    assert r.json()["de"][section] == expected
+
+
+def test_answer_nested_under_language(openai_server):
+    openai_server(content_for=lambda d: json.dumps({"en" if d is EN else "de": d}), LLM_RESPONSE_FORMAT="none")
+    r = _import()
+    assert r.status_code == 200, r.text
+    assert r.json()["de"]["work"][0]["employer"] == "Muster AG" and r.json()["en"]["work"]
+
+
+def test_answer_without_known_sections(openai_server):
+    openai_server(content_for=lambda d: '{"antwort": "kein Lebenslauf"}', LLM_RESPONSE_FORMAT="none")
+    r = _import()
+    assert r.status_code == 502 and "unerwartetes Format" in r.json()["detail"]
