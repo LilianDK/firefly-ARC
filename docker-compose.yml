@@ -193,7 +193,7 @@ services:
       retries: 10
 
   langfuse-clickhouse:
-    image: clickhouse/clickhouse-server:26.3.62.3
+    image: clickhouse/clickhouse-server:26.3.88.4
     profiles: [langfuse]
     restart: unless-stopped
     user: "101:101"
