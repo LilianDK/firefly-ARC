@@ -6,7 +6,11 @@ Den Text liest ``uploads.py`` aus der Datei. Das Zielschema steht in ``cv_schema
 import re
 from typing import Any
 
+from fastapi import HTTPException
+
 from . import cv_llm, tracing
+from .cv_schema import CV_SCHEMA
+from .json_schema import conform
 from .llm_settings import LlmSettings
 from .profiles import LANGUAGES
 
@@ -38,8 +42,24 @@ def _clean(value: Any, key: str = "") -> Any:
     return value
 
 
+def _conform(answer: dict, lang: str) -> dict:
+    """Antwort des LLM für eine Sprachfassung auf das Zielschema bringen."""
+    # manche Modelle packen die Fassung noch einmal unter ihr Sprachkürzel
+    if isinstance(answer.get(lang), dict):
+        answer = answer[lang]
+    if not CV_SCHEMA["properties"].keys() & answer.keys():
+        raise HTTPException(502, "Die Antwort des Sprachmodells hatte ein unerwartetes Format. Bitte erneut versuchen.")
+    # Sprachen als einfache Liste statt aufgeteilt in Muttersprachen und weitere
+    if isinstance(answer.get("languages"), list):
+        answer = {**answer, "languages": {"other": answer["languages"]}}
+    # "personal" als Text enthielte den Namen im Feld für den Titel
+    if not isinstance(answer.get("personal"), dict):
+        answer = {**answer, "personal": {}}
+    return conform(answer, CV_SCHEMA)
+
+
 def normalize(raw: dict) -> dict:
-    result = {lang: _clean(raw.get(lang) or {}) for lang in LANGUAGES}
+    result = {lang: _clean(_conform(raw.get(lang) or {}, lang)) for lang in LANGUAGES}
     # laufende Tätigkeiten haben kein Enddatum
     for cv in result.values():
         for section in ("work", "education", "projects", "memberships"):

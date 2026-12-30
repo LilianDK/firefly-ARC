@@ -12,11 +12,9 @@ app = FastAPI(title="firefly-ARC Text-Extraktor", version="1.0.0")
 
 def _pdf_text(data: bytes) -> str:
     reader = PdfReader(io.BytesIO(data))
-    if reader.is_encrypted:
-        try:
-            reader.decrypt("")
-        except Exception:
-            raise HTTPException(422, "Das PDF ist passwortgeschützt.")
+    # Nur gegen Drucken/Kopieren geschützte PDFs lassen sich ohne Passwort öffnen
+    if reader.is_encrypted and not reader.decrypt(""):
+        raise HTTPException(422, "Das PDF ist passwortgeschützt. Bitte ohne Passwort speichern und erneut hochladen.")
     pages = [(page.extract_text() or "").strip() for page in reader.pages]
     return "\n\n".join(p for p in pages if p)
 
