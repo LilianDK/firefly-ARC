@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Erzeugt sbom/firefly-arc.cdx.json (CycloneDX 1.6) aus den Container-Images von firefly-ARC.
 
-Braucht nur Python und Syft (https://github.com/anchore/syft) im PATH, kein Docker:
+Braucht nur Python und Syft (https://github.com/anchore/syft) im PATH, kein Docker (aber eine Anmeldung an dhi.io: syft login dhi.io):
 
     python sbom/generate.py
 
-Die Image-Liste kommt aus docker-compose.yml, die Tags der eigenen Images aus
+Die Image-Liste kommt aus docker-compose.yml (Ollama im Cluster aus values.yaml), die Tags der eigenen Images aus
 charts/firefly-arc/values-prod.yaml. Gescannt wird linux/amd64.
 """
 import argparse
@@ -46,6 +46,15 @@ def compose_images():
             optional = bool(re.search(r"^    profiles:", block, re.M))
             images[image] = images.get(image, True) and optional
     return images
+
+
+def cluster_images():
+    """Ollama im Cluster: anderes Image als lokal in docker-compose.yml."""
+    values = (ROOT / "charts/firefly-arc/values.yaml").read_text(encoding="utf-8")
+    match = re.search(r"^ollama:\n.*?^    repository: (\S+)\n    tag: (\S+)$", values, re.M | re.S)
+    if not match:
+        sys.exit("Kein Ollama-Image in values.yaml gefunden")
+    return {f"{match[1]}:{match[2]}": False}
 
 
 def own_images():
@@ -148,7 +157,7 @@ def main():
                         help="Image nur nennen, nicht scannen (z. B. Registry nicht erreichbar)")
     args = parser.parse_args()
 
-    images = {**own_images(), **compose_images()}
+    images = {**own_images(), **compose_images(), **cluster_images()}
     if unknown := set(args.skip) - set(images):
         sys.exit(f"Unbekannt bei --skip: {', '.join(unknown)}")
     model = json.loads(MODEL_FILE.read_text(encoding="utf-8"))

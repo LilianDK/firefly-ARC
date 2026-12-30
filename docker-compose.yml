@@ -1,3 +1,4 @@
+# Einmalig vor dem ersten Start: docker login dhi.io  (Docker Hardened Images, kostenloses Konto)
 services:
   mongo:
     image: mongo:4.4
@@ -66,25 +67,26 @@ services:
     image: ${DOCKERHUB_NAMESPACE:-schiggyldk}/firefly-arc:text-extractor${IMAGE_TAG_SUFFIX:-}
     restart: unless-stopped
 
-  # Lokales LLM für den Lebenslauf-Import. Modelle liegen im Volume ollama-data.
+  # Lokales LLM für den Lebenslauf-Import. Modelle liegen im Volume ollama-home.
   ollama:
-    image: ollama/ollama:0.6.8
+    image: dhi.io/ollama:0-debian13
     restart: unless-stopped
     volumes:
-      - ollama-data:/root/.ollama
+      - ollama-home:/home/ollama   # gehört dem Nutzer nonroot des Images
     healthcheck:
       test: ["CMD", "ollama", "list"]
       interval: 10s
       timeout: 5s
       retries: 30
-    # Mit NVIDIA-Grafikkarte deutlich schneller: die drei Zeilen unten einkommentieren
+    # Mit NVIDIA-Grafikkarte deutlich schneller: oben das Image dhi.io/ollama:0-debian13-cuda
+    # eintragen und die drei Zeilen unten einkommentieren
     # deploy:
     #   resources:
     #     reservations: { devices: [{ driver: nvidia, count: all, capabilities: [gpu] }] }
 
   # Lädt das Modell beim ersten Start herunter (einige GB) und beendet sich dann
   ollama-pull:
-    image: ollama/ollama:0.6.8
+    image: dhi.io/ollama:0-debian13
     depends_on:
       ollama:
         condition: service_healthy
@@ -101,7 +103,7 @@ services:
     depends_on:
       - profile-service
     ports:
-      - "${FRONTEND_PORT:-3000}:80"
+      - "${FRONTEND_PORT:-3000}:8080"
 
   # ---------------------------------------------------------------- Langfuse (optional)
   # Selbst gehostetes Langfuse für das Tracing der LLM-Aufrufe. Startet nur mit
@@ -243,7 +245,7 @@ services:
 
 volumes:
   mongo-data:
-  ollama-data:
+  ollama-home:
   langfuse-postgres-data:
   langfuse-clickhouse-data:
   langfuse-clickhouse-logs:

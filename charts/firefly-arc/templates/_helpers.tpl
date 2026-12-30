@@ -73,7 +73,7 @@ OpenAI-kompatiblen Server um und hat Vorrang vor llm.openai.baseUrl */}}
 {{/* nginx-Konfiguration der Oberfläche (wie frontend/nginx.conf, nur mit dem Service-Namen im Cluster) */}}
 {{- define "firefly-arc.nginxConf" -}}
 server {
-    listen 80;
+    listen 8080;
     server_name _;
     root /usr/share/nginx/html;
     index index.html;

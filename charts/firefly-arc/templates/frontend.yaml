@@ -33,6 +33,10 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       securityContext:
+        runAsNonRoot: true
+        # Nutzer nginx aus dem gehärteten Image
+        runAsUser: 65532
+        runAsGroup: 65532
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -41,7 +45,7 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
-              containerPort: 80
+              containerPort: 8080
           readinessProbe:
             httpGet: { path: /, port: http }
             periodSeconds: 10
@@ -50,15 +54,23 @@ spec:
             periodSeconds: 20
           resources:
             {{- toYaml .Values.frontend.resources | nindent 12 }}
-          # nginx-Image startet als root und wechselt für die Worker auf den Nutzer nginx
           securityContext:
-            allowPrivilegeEscalation: false
+            {{- include "firefly-arc.containerSecurity" . | nindent 12 }}
           volumeMounts:
             - name: config
               mountPath: /etc/nginx/conf.d/default.conf
               subPath: default.conf
               readOnly: true
+            # Das Dateisystem ist schreibgeschützt: PID-Datei und Zwischenspeicher (Uploads) von nginx
+            - name: run
+              mountPath: /run/nginx
+            - name: cache
+              mountPath: /var/cache/nginx
       volumes:
+        - name: run
+          emptyDir: {}
+        - name: cache
+          emptyDir: {}
         - name: config
           configMap:
             name: {{ $name }}

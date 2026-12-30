@@ -16,9 +16,10 @@ Mitarbeiterprofile im **Europass-Format** pflegen: links das Formular mit allen 
 
 ## Starten (empfohlen: Docker)
 
-Voraussetzung: Docker Desktop.
+Voraussetzung: Docker Desktop und ein kostenloses Docker-Konto. Die Basis-Images sind [Docker Hardened Images](https://docs.docker.com/dhi/) von `dhi.io` und brauchen eine Anmeldung.
 
 ```bash
+docker login dhi.io           # einmalig, mit der Docker-ID
 docker compose up -d --build
 ```
 
@@ -27,7 +28,8 @@ Dann im Browser öffnen: <http://localhost:3000>
 - Ports belegt? `.env.example` nach `.env` kopieren und `FRONTEND_PORT`, `PROFILE_SERVICE_PORT` oder `MONGO_PORT` ändern. Service und MongoDB sind nur von diesem Rechner aus erreichbar (127.0.0.1).
 - Daten liegen im Docker-Volume `mongo-data` und bleiben bei Neustarts erhalten.
 - Wechsel von MongoDB 8 auf 4.4: MongoDB 4.4 kann Daten, die MongoDB 8 geschrieben hat, nicht öffnen und startet dann nicht. Vorhandene Profile vorher mit `mongodump` sichern, das Volume mit `docker compose down -v` leeren und nach dem Start mit `mongorestore` zurückspielen. Ohne wichtige Daten reicht `docker compose down -v`. Im Cluster gilt das Gleiche für das Volume der MongoDB.
-- Beim ersten Start lädt `ollama-pull` das Sprachmodell (ca. 4,7 GB) ins Volume `ollama-data`. Fortschritt: `docker compose logs -f ollama-pull`. Bis der Download fertig ist, meldet der Import „Modell noch nicht geladen“.
+- Beim ersten Start lädt `ollama-pull` das Sprachmodell (ca. 4,7 GB) ins Volume `ollama-home`. Fortschritt: `docker compose logs -f ollama-pull`. Bis der Download fertig ist, meldet der Import „Modell noch nicht geladen“.
+- Umstieg von einer Version vor den gehärteten Images: Das Modell wird einmal neu ins Volume `ollama-home` geladen. Das alte Volume (`docker volume ls`, Name endet auf `_ollama-data`) kann gelöscht werden.
 - Stoppen: `docker compose down` (Daten bleiben). Alles inkl. Daten löschen: `docker compose down -v`.
 
 ## Dummy-Daten zum Ausprobieren
@@ -161,7 +163,7 @@ Die KI-Verbindung kommt nur aus der Umgebung des Profil-Service: im Cluster aus 
 Standard ist ein lokales Modell über Ollama, die Daten verlassen den Rechner nicht. Einstellungen in `.env` (siehe `.env.example`):
 
 - `OLLAMA_MODEL`: Standard `qwen2.5:7b`. Schneller, aber ungenauer: `qwen2.5:3b`. Genauer, braucht mehr RAM: `qwen2.5:14b`. Nach einer Änderung `docker compose up -d` ausführen, `ollama-pull` lädt das neue Modell.
-- Ohne Grafikkarte dauert ein Import mit `qwen2.5:7b` je nach Rechner ein bis mehrere Minuten (zwei Durchgänge: Deutsch und Englisch). Mit NVIDIA-Grafikkarte in `docker-compose.yml` beim Dienst `ollama` den `deploy`-Block einkommentieren.
+- Ohne Grafikkarte dauert ein Import mit `qwen2.5:7b` je nach Rechner ein bis mehrere Minuten (zwei Durchgänge: Deutsch und Englisch). Mit NVIDIA-Grafikkarte in `docker-compose.yml` beim Dienst `ollama` das Image `dhi.io/ollama:0-debian13-cuda` eintragen und den `deploy`-Block einkommentieren.
 - Läuft Ollama schon direkt unter Windows: `OLLAMA_URL=http://host.docker.internal:11434`.
 
 ### Tempo der Korrekturvorschläge
@@ -203,6 +205,8 @@ Weitere Einstellungen:
 
 Die drei eigenen Images liegen in **einem** Docker-Hub-Repository `<namespace>/firefly-arc`, je Dienst ein Tag: `firefly-arc:profile-service`, `firefly-arc:text-extractor`, `firefly-arc:frontend`. Versionierte Stände tragen die Version im Tag, z. B. `firefly-arc:profile-service-0.5.0`.
 
+**Gehärtet:** Die Images bauen auf Docker Hardened Images auf (`dhi.io/python`, `dhi.io/nginx`). Sie enthalten weder Shell noch Paketmanager und laufen als Nutzer 65532 statt als root. `docker compose exec … sh` geht deshalb nicht, zur Fehlersuche `docker debug` bzw. `kubectl debug` verwenden. MongoDB bleibt beim offiziellen Image, weil es 4.4 nicht gehärtet gibt.
+
 **Fertige Images verwenden** (ohne Bauen): `docker compose pull` holt sie standardmäßig von `schiggyldk/firefly-arc` (anderer Namespace: `DOCKERHUB_NAMESPACE` in `.env`; für eine bestimmte Version zusätzlich z. B. `IMAGE_TAG_SUFFIX=-0.5.0`):
 
 ```bash
@@ -214,11 +218,12 @@ docker compose up -d
 
 ```bash
 docker login
+docker login dhi.io
 docker compose build profile-service text-extractor frontend
 docker compose push profile-service text-extractor frontend
 ```
 
-Automatisch: Der GitHub-Workflow `.github/workflows/docker-publish.yml` testet bei jedem Push und Pull Request, baut die Images bei jedem Push auf `main` (Tags `profile-service` usw.) und bei Versions-Tags `v*` (z. B. `v0.5.0` → `profile-service-0.5.0`) und lädt sie für `linux/amd64` und `linux/arm64` hoch. Dafür im GitHub-Repository unter *Settings → Secrets and variables → Actions* die Secrets `DOCKERHUB_USERNAME` (Docker-Hub-Benutzername, zugleich Namespace) und `DOCKERHUB_TOKEN` (Access Token von hub.docker.com mit Schreibrecht) anlegen.
+Automatisch: Der GitHub-Workflow `.github/workflows/docker-publish.yml` testet bei jedem Push und Pull Request, baut und startet die Images zur Probe, baut die Images bei jedem Push auf `main` (Tags `profile-service` usw.) und bei Versions-Tags `v*` (z. B. `v0.5.0` → `profile-service-0.5.0`) und lädt sie für `linux/amd64` und `linux/arm64` hoch. Dafür im GitHub-Repository unter *Settings → Secrets and variables → Actions* die Secrets `DOCKERHUB_USERNAME` (Docker-Hub-Benutzername, zugleich Namespace) und `DOCKERHUB_TOKEN` (Access Token von hub.docker.com mit Schreibrecht, dient auch zur Anmeldung an `dhi.io`) anlegen.
 
 ## Kubernetes mit Argo CD (Helm)
 
@@ -409,7 +414,7 @@ Neue Felder ergänzt man in `frontend/public/schema.js` (Formular), in `frontend
 
 `sbom/firefly-arc.cdx.json` ist die Software-Stückliste der ganzen Anwendung im Format CycloneDX 1.6: alle Container-Images (eigene und fremde) mit Digest, darin die Betriebssystem- und Sprachpakete mit Version und, soweit bekannt, Lizenz, dazu das Sprachmodell. Die Langfuse-Images sind als `optional` markiert. Die Datei lässt sich z. B. in Dependency-Track laden.
 
-Sie beschreibt den Stand, der in `metadata.component.version` steht (linux/amd64), und wird nicht automatisch erneuert. Nach geänderten Abhängigkeiten oder Images neu erzeugen, mit [Syft](https://github.com/anchore/syft) im `PATH`:
+Sie beschreibt den Stand, der in `metadata.component.version` steht (linux/amd64), und wird nicht automatisch erneuert. Nach geänderten Abhängigkeiten oder Images neu erzeugen, mit [Syft](https://github.com/anchore/syft) im `PATH` und angemeldet an `dhi.io`:
 
 ```bash
 python sbom/generate.py
