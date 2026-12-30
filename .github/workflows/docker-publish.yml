@@ -87,7 +87,7 @@ jobs:
         run: |
           for service in text-extractor profile-service frontend; do
             container=$(docker compose ps -q "$service")
-            uid=$(docker top "$container" -eo uid | sed -n 2p | tr -d ' ')
+            uid=$(docker top "$container" -eo pid,uid | awk 'NR==2 {print $2}')
             echo "$service: UID $uid"
             test "$uid" = 65532
             if docker compose exec -T "$service" sh -c true 2>/dev/null; then echo "$service enthält eine Shell"; exit 1; fi
