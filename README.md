@@ -300,6 +300,8 @@ Der frühere Download-Job (`ollama.pull.enabled`) ist standardmäßig aus; er br
 
 Es werden nur lokal bzw. im eigenen Netz betriebene Modelle eingetragen, keine Public-Cloud-Dienste.
 
+**Datenbank:** MongoDB läuft ohne Passwort. Eine NetworkPolicy lässt deshalb nur den Profil-Service auf die Datenbank zu (`mongodb.networkPolicy.enabled`, Standard `true`). Sie wirkt nur, wenn das Netzwerk-Plugin des Clusters NetworkPolicies umsetzt. Der Zugriff aus dem Pod selbst (`kubectl exec`, z. B. für `mongodump`) bleibt möglich.
+
 **Geheime Werte** gehören nicht in die Values (das Repo ist öffentlich). Sie kommen aus dem Secret `firefly-arc-env`, das von Hand angelegt wird; ohne Secret starten die Pods trotzdem. Mögliche Schlüssel: `LLM_API_KEY`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` und `MONGODB_URI` (nur mit `mongodb.enabled: false`, also vorhandener Datenbank):
 
 ```bash

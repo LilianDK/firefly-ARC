@@ -147,6 +147,10 @@ mongodb:
   image:
     repository: mongo
     tag: "4.4"
+  # Nur der Profil-Service darf die Datenbank erreichen. Wirkt nur, wenn das Netzwerk-Plugin
+  # des Clusters NetworkPolicies umsetzt.
+  networkPolicy:
+    enabled: true
   persistence:
     size: 5Gi
     storageClass: ""
