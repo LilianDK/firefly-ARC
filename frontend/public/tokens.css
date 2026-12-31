@@ -242,3 +242,6 @@
   --cv-shadow:     0 4px 24px #00000066;
   --fireflies:     url("img/fireflies-dark.svg");
 }
+
+/* Hinweis "Prototyp" oben auf jeder Seite, in Hell und Dunkel gleich */
+:root { --prototype: #ffd54a; --prototype-text: #1a1a1a; }
