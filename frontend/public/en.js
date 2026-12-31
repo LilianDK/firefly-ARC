@@ -6,6 +6,8 @@ export const EN = {
   'DIES IST EIN PROTOTYP UND KEINE VOLLWERTIGE ANWENDUNG. GEGENWÄRTIG FÜHREN WIR GERADE NUTZERZENTRIERTE TESTS DURCH.':
     'THIS IS A PROTOTYPE AND NOT A FULL APPLICATION. WE ARE CURRENTLY RUNNING USER-CENTRED TESTS.',
   'Hell/Dunkel umschalten': 'Toggle light/dark mode',
+  'Profil bearbeiten': 'Edit profile',
+  'Lebenslauf-Vorschau': 'CV preview',
   'Dunkel': 'Dark',
   'Hell': 'Light',
   // Abschnitte
@@ -109,7 +111,6 @@ export const EN = {
   'Mein Profil': 'My profile',
   'Release Notes anzeigen': 'Show release notes',
   'Schließen': 'Close',
-  'Eingabesprache': 'Input language',
   'Speichern': 'Save',
   'Speichern (Strg+S)': 'Save (Ctrl+S)',
   'Drucken / PDF': 'Print / PDF',

@@ -40,8 +40,8 @@ function head(r) {
   return `<div class="head">
     <div>
       <span class="rid">${esc(r.refnr)}</span>
-      <h2>${esc(r.name)}${newBadge(r)}</h2>
-      <div class="client">${esc(r.kunde)}</div>
+      <h2><span translate="no">${esc(r.name)}</span>${newBadge(r)}</h2>
+      <div class="client" translate="no">${esc(r.kunde)}</div>
       ${labels(r)}
     </div>
     <div class="actions">
@@ -73,15 +73,15 @@ function facts(r) {
 
 function section(title, text) {
   const given = text?.trim();
-  return `<div class="sec${given ? '' : ' na'}"><h3>${title}</h3><p>${given ? esc(text) : 'Keine Angabe'}</p></div>`;
+  return `<div class="sec${given ? '' : ' na'}"><h3>${title}</h3><p${given ? ' translate="no"' : ''}>${given ? esc(text) : 'Keine Angabe'}</p></div>`;
 }
 
 const sharepoint = (url) => (/^https?:\/\//i.test(url || '')
   ? `<div class="splink"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">↗ Im SharePoint öffnen</a></div>` : '');
 
 function meta(r) {
-  const source = r.abteilung ? `<strong>${esc(r.abteilung)}</strong>` : 'nicht angegeben';
-  const updated = r.updatedAt && new Date(r.updatedAt).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+  const source = r.abteilung ? `<strong translate="no">${esc(r.abteilung)}</strong>` : 'nicht angegeben';
+  const updated = r.updatedAt && new Date(r.updatedAt).toLocaleString(Lang.locale, { dateStyle: 'medium', timeStyle: 'short' });
   return `<div class="meta">Informationsquelle: ${source}${updated ? ` · Zuletzt geändert am ${esc(updated)}` : ''}</div>`;
 }
 

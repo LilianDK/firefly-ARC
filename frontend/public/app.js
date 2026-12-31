@@ -118,6 +118,7 @@ function switchLang(lang) {
   if (lang === getLang()) return;
   setLang(lang);
   store('firefly-lang', lang);
+  Lang.use(lang);   // Fenster „Projektreferenzen“
   render();
 }
 
@@ -268,6 +269,7 @@ initVersions({
   },
 });
 setLang(store('firefly-lang') || (navigator.language?.startsWith('de') ? 'de' : 'en'));
+Lang.use(getLang());
 onUnauthorized(showSession);   // Hinweis mit Link zur Anmeldung
 initTranslate({
   data: () => data,

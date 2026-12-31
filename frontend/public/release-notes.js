@@ -9,6 +9,12 @@ import { $, closeable, el } from './dom.js';
 
 const RELEASES = [
   {
+    version: '0.3.0',
+    date: '2026-12-31',
+    de: ['Der Sprachknopf DE/EN steht jetzt auch über den Projektreferenzen: Das ganze Fenster gibt es auf Deutsch und Englisch, mit Zahlen und Daten in der passenden Schreibweise'],
+    en: ['The DE/EN language button is now also available for the project references: the whole window comes in German and English, with numbers and dates written accordingly'],
+  },
+  {
     version: '0.2.2',
     date: '2026-12-30',
     de: ['Oben auf jeder Seite steht jetzt der Hinweis, dass firefly-ARC ein Prototyp ist und gerade nutzerzentrierte Tests laufen'],

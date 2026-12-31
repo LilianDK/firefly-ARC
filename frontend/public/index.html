@@ -15,6 +15,8 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="hornet/hornet.css">
   <script src="theme.js"></script>
+  <script src="hornet/lang-en.js"></script>
+  <script src="lang.js" data-key="firefly-lang" data-root="#hornet"></script>
 </head>
 <body>
   <div class="prototype-banner" role="note" data-i18n="DIES IST EIN PROTOTYP UND KEINE VOLLWERTIGE ANWENDUNG. GEGENWÄRTIG FÜHREN WIR GERADE NUTZERZENTRIERTE TESTS DURCH.">DIES IST EIN PROTOTYP UND KEINE VOLLWERTIGE ANWENDUNG. GEGENWÄRTIG FÜHREN WIR GERADE NUTZERZENTRIERTE TESTS DURCH.</div>
@@ -25,11 +27,11 @@
       <a href="#referenzen" data-view="referenzen" data-i18n="Projektreferenzen">Projektreferenzen</a>
     </nav>
     <div class="toolbar">
-      <div class="lang-switch" data-only="profil" role="radiogroup" data-i18n-aria="Eingabesprache" aria-label="Eingabesprache">
+      <div class="lang-switch" role="radiogroup" data-i18n-aria="Sprache" aria-label="Sprache">
         <button type="button" role="radio" data-lang="de" aria-checked="true" title="Deutsch">DE</button>
         <button type="button" role="radio" data-lang="en" aria-checked="false" title="English">EN</button>
       </div>
-      <button type="button" id="btn-theme" class="theme-toggle" data-i18n-title="Hell/Dunkel umschalten" title="Hell/Dunkel umschalten" aria-label="Hell/Dunkel umschalten"><span class="theme-icon" aria-hidden="true"></span><span class="theme-label to-dark" data-i18n="Dunkel">Dunkel</span><span class="theme-label to-light" data-i18n="Hell">Hell</span></button>
+      <button type="button" id="btn-theme" class="theme-toggle" data-i18n-title="Hell/Dunkel umschalten" data-i18n-aria="Hell/Dunkel umschalten" title="Hell/Dunkel umschalten" aria-label="Hell/Dunkel umschalten"><span class="theme-icon" aria-hidden="true"></span><span class="theme-label to-dark" data-i18n="Dunkel">Dunkel</span><span class="theme-label to-light" data-i18n="Hell">Hell</span></button>
       <span id="status" class="status" data-only="profil" aria-live="polite"></span>
       <button id="btn-import" data-only="profil" data-i18n="Lebenslauf importieren" data-i18n-title="PDF oder Word-Datei hochladen und das Profil automatisch befüllen" title="PDF oder Word-Datei hochladen und das Profil automatisch befüllen">Lebenslauf importieren</button>
       <input id="import-file" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
@@ -46,7 +48,7 @@
       <button class="tab" data-show="preview" data-i18n="Vorschau">Vorschau</button>
     </div>
 
-    <section class="editor" aria-label="Profil bearbeiten">
+    <section class="editor" data-i18n-aria="Profil bearbeiten" aria-label="Profil bearbeiten">
       <header class="page-intro">
         <h1 data-i18n="Mein Profil">Mein Profil</h1>
         <p data-i18n="firefly-ARC dient dazu, Mitarbeiterprofile im Europass-Format zu pflegen. Hier bearbeiten Sie Ihr eigenes Profil auf Deutsch und Englisch, rechts entsteht der Lebenslauf live zum Drucken oder als PDF. Andere Mitarbeitende sehen Ihr Profil nicht. Admins können alle Profile lesen und sehen, wann sie zuletzt gepflegt wurden. Beim Import eines bisherigen Lebenslaufs (PDF oder Word) liest ein internes Sprachmodell das Dokument und füllt die Felder vor. Bitte prüfen Sie das Ergebnis vor dem Speichern. firefly-ARC ist ein Prototyp. Funktionen und gespeicherte Daten können sich noch ändern, deshalb ist ein langfristig stabiler Betrieb nicht garantiert. Die Anwendung läuft auf unserer internen Infrastruktur und unterliegt damit denselben Informationssicherheitsfreigaben wie unsere übrigen internen Anwendungen. Eine Anbindung an eine Public Cloud, wie beispielsweise an Copilot, besteht nicht.">firefly-ARC dient dazu, Mitarbeiterprofile im Europass-Format zu pflegen. Hier bearbeiten Sie Ihr eigenes Profil auf Deutsch und Englisch, rechts entsteht der Lebenslauf live zum Drucken oder als PDF. Andere Mitarbeitende sehen Ihr Profil nicht. Admins können alle Profile lesen und sehen, wann sie zuletzt gepflegt wurden. Beim Import eines bisherigen Lebenslaufs (PDF oder Word) liest ein internes Sprachmodell das Dokument und füllt die Felder vor. Bitte prüfen Sie das Ergebnis vor dem Speichern. firefly-ARC ist ein Prototyp. Funktionen und gespeicherte Daten können sich noch ändern, deshalb ist ein langfristig stabiler Betrieb nicht garantiert. Die Anwendung läuft auf unserer internen Infrastruktur und unterliegt damit denselben Informationssicherheitsfreigaben wie unsere übrigen internen Anwendungen. Eine Anbindung an eine Public Cloud, wie beispielsweise an Copilot, besteht nicht.</p>
@@ -74,14 +76,14 @@
       <form id="form" class="form" autocomplete="off" onsubmit="return false"></form>
     </section>
 
-    <section class="preview-pane" aria-label="Lebenslauf-Vorschau">
+    <section class="preview-pane" data-i18n-aria="Lebenslauf-Vorschau" aria-label="Lebenslauf-Vorschau">
       <div class="preview-scroll">
         <article id="preview" class="cv"></article>
       </div>
     </section>
   </main>
 
-  <!-- hornet: Projektreferenzen (hornet/view.js). Nur auf Deutsch, deshalb ohne data-i18n -->
+  <!-- hornet: Projektreferenzen (hornet/view.js). Englisch kommt aus hornet/lang-en.js (lang.js), deshalb ohne data-i18n -->
   <section id="hornet" class="hornet" lang="de" aria-label="Projektreferenzen" hidden>
   <div class="wrap">
     <header class="page-intro">
@@ -258,7 +260,7 @@
         <h2 id="data-model-title" data-i18n="Datenmodell">Datenmodell</h2>
         <button type="button" class="data-model-tab" data-view="diagram" data-i18n="ER-Diagramm">ER-Diagramm</button>
         <button type="button" class="data-model-tab" data-view="yaml">YAML</button>
-        <button type="button" id="btn-data-model-zoom">Vergrößern</button>
+        <button type="button" id="btn-data-model-zoom" data-i18n="Vergrößern">Vergrößern</button>
         <a id="data-model-download" class="button" href="datenmodell.yaml" download data-i18n="Herunterladen">Herunterladen</a>
         <button type="button" id="btn-data-model-close" data-i18n="Schließen">Schließen</button>
       </header>

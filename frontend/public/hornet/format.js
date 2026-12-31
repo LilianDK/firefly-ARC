@@ -2,8 +2,8 @@
 import { esc } from '../html.js';
 import { NEW_BADGE_MONTHS } from './config.js';
 
-const number = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
-const euro = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+const number = (n) => n.toLocaleString(Lang.locale, { maximumFractionDigits: 2 });
+const euro = (n) => n.toLocaleString(Lang.locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
 
 export const plural = (n, one, many) => (n === 1 ? one : many);
 
@@ -12,8 +12,8 @@ const given = (value) => value != null && value !== '';
 /** „420 PT · 95.000 €“ oder nur der angegebene Teil. */
 export function fmtVol(r) {
   const parts = [];
-  if (given(r.volumenPT)) parts.push(`${number.format(r.volumenPT)} PT`);
-  if (given(r.volumenEUR)) parts.push(euro.format(r.volumenEUR));
+  if (given(r.volumenPT)) parts.push(`${number(r.volumenPT)} PT`);
+  if (given(r.volumenEUR)) parts.push(euro(r.volumenEUR));
   return parts.join(' · ') || '–';
 }
 
@@ -66,4 +66,4 @@ function isNew(r) {
 }
 
 export const newBadge = (r) => (isNew(r)
-  ? `<span class="neu" title="Angelegt am ${esc(new Date(r.createdAt).toLocaleDateString('de-DE'))}">Neu</span>` : '');
+  ? `<span class="neu" title="Angelegt am ${esc(new Date(r.createdAt).toLocaleDateString(Lang.locale))}">Neu</span>` : '');

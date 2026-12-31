@@ -1,220 +1,229 @@
-# firefly-ARC · Mitarbeiterprofile und Projektreferenzen
+# firefly-ARC · Employee profiles and project references
 
-Mitarbeiterprofile im **Europass-Format** pflegen: links das Formular mit allen Europass-Feldern, rechts füllt sich der Lebenslauf live beim Tippen. Im zweiten Fenster **Projektreferenzen** (hornet) werden Projekte gemeinsam gepflegt und mit den Profilen verknüpft. Die Daten liegen in **MongoDB Community**.
+Maintain employee profiles in the **Europass format**: the form with all Europass fields is on the left, and the CV fills in live on the right while you type. In the second window, **Project references** (hornet), projects are maintained together and linked to the profiles. The data is stored in **MongoDB Community**.
 
-## Architektur
+## Architecture
 
-| Container | Technik | Port | Aufgabe |
+| Container | Technology | Port | Task |
 |---|---|---|---|
-| `frontend` | nginx | 3000 | Oberfläche (Formular + Live-Lebenslauf), leitet `/api` an den Profil-Service weiter |
-| `profile-service` | Python 3.13, FastAPI | 8010 | Gemeinsames Backend für Mitarbeiterprofile und Projektreferenzen, API-Doku unter <http://localhost:8010/docs> |
-| `text-extractor` | Python 3.13, FastAPI, pypdf, python-docx | intern | Liest den Text aus PDF- und Word-Dateien (.docx) |
-| `ollama` | Ollama | intern | Lokales LLM (Standard `qwen2.5:7b`), ordnet beim Import den Text den Feldern zu |
-| `ollama-pull` | Ollama | – | Lädt beim ersten Start das Modell herunter und beendet sich dann (nur lokal mit Docker Compose; im Cluster siehe „LLM (lokal, ohne Internet)“) |
-| `mongo` | MongoDB Community 4.4 | 27018 | Datenbank `firefly_arc`, Collections `profiles` (Standardversion) und `profile_versions` (weitere Versionen), `project_references` (Projektreferenzen) und `counters` (intern) |
-| `langfuse-*` | Langfuse 4 (optional, Profil `langfuse`) | 3100 | Tracing der LLM-Aufrufe beim Import |
+| `frontend` | nginx | 3000 | Interface (form + live CV), forwards `/api` to the profile service |
+| `profile-service` | Python 3.13, FastAPI | 8010 | Shared backend for employee profiles and project references, API documentation at <http://localhost:8010/docs> |
+| `text-extractor` | Python 3.13, FastAPI, pypdf, python-docx | internal | Reads the text from PDF and Word files (.docx) |
+| `ollama` | Ollama | internal | Local LLM (default `qwen2.5:7b`), assigns the text to the fields during the import |
+| `ollama-pull` | Ollama | – | Downloads the model at the first start and then exits (only locally with Docker Compose; for the cluster see “LLM (local, without internet)”) |
+| `mongo` | MongoDB Community 4.4 | 27018 | Database `firefly_arc`, collections `profiles` (standard version) and `profile_versions` (further versions), `project_references` (project references) and `counters` (internal) |
+| `langfuse-*` | Langfuse 4 (optional, profile `langfuse`) | 3100 | Tracing of the LLM calls during the import |
 
-## Starten (empfohlen: Docker)
+## Getting started (recommended: Docker)
 
-Voraussetzung: Docker Desktop und ein kostenloses Docker-Konto. Die Basis-Images sind [Docker Hardened Images](https://docs.docker.com/dhi/) von `dhi.io` und brauchen eine Anmeldung.
+Requirement: Docker Desktop and a free Docker account. The base images are [Docker Hardened Images](https://docs.docker.com/dhi/) from `dhi.io` and need a sign-in.
 
 ```bash
-docker login dhi.io           # einmalig, mit der Docker-ID
+docker login dhi.io           # once, with your Docker ID
 docker compose up -d --build
 ```
 
-Dann im Browser öffnen: <http://localhost:3000>
+Then open in the browser: <http://localhost:3000>
 
-- Ports belegt? `.env.example` nach `.env` kopieren und `FRONTEND_PORT`, `PROFILE_SERVICE_PORT` oder `MONGO_PORT` ändern. Service und MongoDB sind nur von diesem Rechner aus erreichbar (127.0.0.1).
-- Daten liegen im Docker-Volume `mongo-data` und bleiben bei Neustarts erhalten.
-- Wechsel von MongoDB 8 auf 4.4: MongoDB 4.4 kann Daten, die MongoDB 8 geschrieben hat, nicht öffnen und startet dann nicht. Vorhandene Profile vorher mit `mongodump` sichern, das Volume mit `docker compose down -v` leeren und nach dem Start mit `mongorestore` zurückspielen. Ohne wichtige Daten reicht `docker compose down -v`. Im Cluster gilt das Gleiche für das Volume der MongoDB.
-- Beim ersten Start lädt `ollama-pull` das Sprachmodell (ca. 4,7 GB) ins Volume `ollama-home`. Fortschritt: `docker compose logs -f ollama-pull`. Bis der Download fertig ist, meldet der Import „Modell noch nicht geladen“.
-- Umstieg von einer Version vor den gehärteten Images: Das Modell wird einmal neu ins Volume `ollama-home` geladen. Das alte Volume (`docker volume ls`, Name endet auf `_ollama-data`) kann gelöscht werden.
-- Stoppen: `docker compose down` (Daten bleiben). Alles inkl. Daten löschen: `docker compose down -v`.
+- Ports taken? Copy `.env.example` to `.env` and change `FRONTEND_PORT`, `PROFILE_SERVICE_PORT` or `MONGO_PORT`. Service and MongoDB can only be reached from this computer (127.0.0.1).
+- The data is in the Docker volume `mongo-data` and is kept across restarts.
+- Changing from MongoDB 8 to 4.4: MongoDB 4.4 cannot open data written by MongoDB 8 and then does not start. First back up existing profiles with `mongodump`, empty the volume with `docker compose down -v` and restore them with `mongorestore` after the start. Without important data, `docker compose down -v` is enough. In the cluster, the same applies to the volume of MongoDB.
+- At the first start, `ollama-pull` downloads the language model (approx. 4.7 GB) into the volume `ollama-home`. Progress: `docker compose logs -f ollama-pull`. Until the download is finished, the import reports that the model has not been loaded yet.
+- Changing from a version before the hardened images: the model is downloaded once more into the volume `ollama-home`. The old volume (`docker volume ls`, name ends with `_ollama-data`) can be deleted.
+- Stop: `docker compose down` (data is kept). Delete everything including data: `docker compose down -v`.
 
-## Dummy-Daten zum Ausprobieren
+## Languages
 
-15 frei erfundene Profile (Deutsch und Englisch) und 20 frei erfundene Projektreferenzen, zum Teil miteinander verknüpft. Sie werden nie von selbst angelegt:
+The interface is available in German and English, in both windows. The switch DE/EN in the header selects the language, and the browser remembers it. Without a choice, firefly follows the language of the browser. Switching keeps everything that has been typed.
+
+- **My profile:** the switch also selects which version of the CV you edit, German or English. The two versions are stored separately, and “Translate profile to English” or “Profil auf Deutsch übersetzen” fills one from the other (see “Features”).
+- **Project references:** the switch changes the interface, the selection lists, the messages of the server, numbers and dates. The entries stay as people wrote them, and selection values such as `Energie` or `Vertraulich` are stored in German. The Word fact sheet and the exports stay in German.
+
+German is the language in the code. For “My profile”, the English texts are in `frontend/public/en.js` (used by `t()` in `i18n.js`). For “Project references” they are in `frontend/public/hornet/lang-en.js`; `frontend/public/lang.js` applies them to the area `#hornet`, except for elements with `translate="no"`. `services/profile-service/tests/test_lang.py` fails if a text of this window or a message of its server has no English version.
+
+## Dummy data for trying things out
+
+15 fictitious profiles (German and English) and 20 fictitious project references, some of them linked to each other. They are never created on their own:
 
 ```bash
-docker compose exec profile-service python -m app.demo laden       # anlegen oder zurücksetzen
-docker compose exec profile-service python -m app.demo entfernen   # wieder löschen
+docker compose exec profile-service python -m app.demo laden       # create or reset
+docker compose exec profile-service python -m app.demo entfernen   # delete again
 ```
 
-Im Cluster: `kubectl -n <namespace> exec deploy/firefly-arc-profile-service -- python -m app.demo laden`.
+In the cluster: `kubectl -n <namespace> exec deploy/firefly-arc-profile-service -- python -m app.demo laden`.
 
-Die Kennungen beginnen mit `demo-`, die Referenznummern mit `hornet-arc-demo-`; andere Daten bleiben unberührt. Ohne Anmeldung öffnet man ein Profil z. B. mit <http://localhost:3000/?user=demo-miriam-falkenrath>, mit App-Portal sehen Admins alle unter „Alle Profile“. Die Daten stehen in `services/profile-service/app/demo_data.json`.
+The identifiers start with `demo-`, the reference numbers with `hornet-arc-demo-`; other data is not touched. Without a sign-in, you open a profile with, for example, <http://localhost:3000/?user=demo-miriam-falkenrath>; with the app portal, admins see all of them under “All profiles”. The data is in `services/profile-service/app/demo_data.json`.
 
-## Starten ohne Docker
+## Getting started without Docker
 
-Voraussetzung: Python ≥ 3.11 und eine laufende MongoDB Community auf `localhost:27017`.
+Requirement: Python ≥ 3.11 and a running MongoDB Community on `localhost:27017`.
 
 ```bash
 cd services/profile-service
 python -m venv .venv
 .venv\Scripts\activate            # Windows (Linux/macOS: source .venv/bin/activate)
 pip install -r requirements.txt
-# Service liefert hier das Frontend gleich mit aus:
+# Here the service also delivers the frontend:
 set STATIC_DIR=..\..\frontend\public   # Linux/macOS: export STATIC_DIR=../../frontend/public
 uvicorn app.main:app --port 3000
 ```
 
-Konfiguration über Umgebungsvariablen: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR`, `CORS_ORIGINS`, `USER_HEADER`, `DEFAULT_USER_ID`, für den Import `EXTRACTOR_URL` (Standard `http://localhost:8001`), `LLM_PROVIDER`, `OLLAMA_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_TIMEOUT`, `LLM_MAX_TOKENS`, `LLM_RESPONSE_FORMAT`, `LLM_VERIFY_TLS`, `PROOFREAD_TIMEOUT`, für die Übernahme aus dem früheren hornet `HORNET_URL`, `HORNET_TIMEOUT`, `HORNET_VERIFY_TLS`, für das Tracing `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`, `LANGFUSE_CAPTURE_CONTENT`. Den Text-Extraktor startet man ebenso mit `uvicorn app.main:app --port 8001` in `services/text-extractor`.
+Configuration through environment variables: `MONGODB_URI`, `MONGODB_DB`, `STATIC_DIR`, `CORS_ORIGINS`, `USER_HEADER`, `DEFAULT_USER_ID`, for the import `EXTRACTOR_URL` (default `http://localhost:8001`), `LLM_PROVIDER`, `OLLAMA_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_TIMEOUT`, `LLM_MAX_TOKENS`, `LLM_RESPONSE_FORMAT`, `LLM_VERIFY_TLS`, `PROOFREAD_TIMEOUT`, for taking over data from the former hornet `HORNET_URL`, `HORNET_TIMEOUT`, `HORNET_VERIFY_TLS`, for tracing `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`, `LANGFUSE_CAPTURE_CONTENT`. The text extractor is started in the same way with `uvicorn app.main:app --port 8001` in `services/text-extractor`.
 
-## Funktionen
+## Features
 
-- **Mein Profil:** Jede Mitarbeiterin und jeder Mitarbeiter sieht und bearbeitet nur das eigene Profil. Admins können zusätzlich alle Profile lesen (siehe „Wer ist angemeldet?“).
-- **Mehrere Profilversionen:** Neben der Version „Standard“ kann man weitere benannte Versionen anlegen, z. B. je Angebot oder Zielgruppe, und in der Leiste über dem Formular zwischen ihnen wechseln. Pflicht ist dabei die Angabe, was die Version anders macht. Eine neue Version startet als Kopie des aktuellen Formularinhalts und ist danach unabhängig: Änderungen, auch an Name und Foto, gelten nur für die geöffnete Version. Name und Unterschied lassen sich ändern, alle Versionen außer „Standard“ auch löschen. Höchstens 50 Versionen je Person.
-- **Deutsch / Englisch:** Mit dem Umschalter DE/EN oben pflegt man zwei Fassungen des Lebenslaufs. Formular und Vorschau wechseln die Sprache mit. Name und Foto gelten für beide Fassungen. Ist eine Fassung noch leer, kann man die andere als Vorlage übernehmen oder übersetzen lassen.
-- **Formular** mit den Europass-Abschnitten: Persönliche Informationen (akademischer Titel, Vor-/Nachname, Position, Foto, Staatsangehörigkeit, „Über mich“), Berufserfahrung, Schul- und Berufsbildung (inkl. Abschlussarbeit), Sprachkenntnisse (GER-Raster A1–C2), Digitale Kompetenzen (Freitext), Projekte, Veröffentlichungen, Zertifikate, Konferenzen, Mitgliedschaften, Sonstiges (Freitext, z. B. besondere Interessen, Weiterbildungs- und Projektwünsche).
-- **Live-Vorschau** im A4-Layout; leere Abschnitte werden ausgeblendet. Mehrzeilige Beschreibungen werden zu Aufzählungen.
-- **Ganzes Profil übersetzen:** Oben rechts die gewünschte Sprache wählen und über dem Formular „Profil auf Deutsch übersetzen“ bzw. „Translate profile to English“ drücken. Das Sprachmodell füllt diese Fassung mit einem ersten Vorschlag aus der anderen und ersetzt dabei, was dort stand. „Vorschlag verwerfen“ holt den vorherigen Stand zurück, gespeichert wird erst mit „Speichern“. Ist die andere Fassung leer, werden die Angaben der gewählten Fassung selbst übersetzt. Unverändert bleiben Name, Foto, Zeiträume, Links, Angaben aus hornet und Eigennamen (`properName: true` in `schema.js`, z. B. Arbeitgeber).
-- **Lebenslauf importieren (Initial Load):** Bisherigen Lebenslauf als PDF oder Word-Datei (.docx) hochladen. Der Text-Extraktor liest den Text, ein lokales LLM ordnet ihn den Feldern zu und erstellt die deutsche und die englische Fassung. Das Ergebnis erscheint im Formular und wird erst mit „Speichern“ übernommen. Kontaktdaten, Hobbys usw. werden bewusst nicht übernommen; fachliche Interessen, Weiterbildungs- und Projektwünsche landen unter „Sonstiges“. Gescannte PDFs ohne Texterkennung und alte .doc-Dateien gehen nicht.
-- **Projekte aus hornet verknüpfen:** Im Abschnitt „Projekte“ sucht man das Projekt in den Projektreferenzen und verknüpft es. Titel, Auftraggeber, Zeitraum und Beschreibung kommen von dort, auszufüllen ist nur die Eigenleistung nach STAR (Situation, Aufgabe, Vorgehen, Ergebnis).
-- **Projektreferenzen pflegen:** siehe „Projektreferenzen (hornet)“.
-- **Korrekturvorschläge beim Tippen:** Nach einer kurzen Tipp-Pause prüft das Sprachmodell die geänderte Zeile auf Tippfehler und Grammatik, auf Deutsch oder Englisch je nach Fassung. Vorschläge stehen unter dem Feld und lassen sich übernehmen (Strg+Z geht) oder verwerfen, von selbst wird nichts geändert. Geprüft werden mehrzeilige Felder und Felder mit `proof: true` in `schema.js`, also keine Namen, Firmen oder Orte. Bei Staatsangehörigkeit und Muttersprache gilt das auch für schon mit Enter bestätigte Einträge (dort ohne Strg+Z). Abschaltbar über das Häkchen über dem Formular (gilt je Browser).
-- **Drucken / PDF** über den Browser-Druckdialog (nur der Lebenslauf wird gedruckt).
-- **Datenmodell ansehen:** „Datenmodell“ in der Kopfzeile zeigt das ER-Diagramm mit Krähenfuß-Notation (ein Klick darauf vergrößert) und die YAML-Datei dazu, auch zum Herunterladen. Die YAML-Datei ist ein JSON Schema, gegen das sich Daten prüfen lassen, z. B. vor einem Initial Load. Nach Änderungen an `frontend/public/datenmodell.yaml` das Diagramm mit `python docs/er-diagramm.py` neu erzeugen.
-- **Release Notes:** Das Info-Symbol neben der Versionsnummer öffnet die Neuerungen je Version. Gepflegt werden sie auf Deutsch und Englisch in `frontend/public/release-notes.js`; der oberste Eintrag bestimmt auch die Versionsnummer in der Kopfzeile.
-- Speichern mit **Strg+S**; Warnung bei ungespeicherten Änderungen.
+- **My profile:** Every employee sees and edits only their own profile. Admins can additionally read all profiles (see “Who is signed in?”).
+- **Several profile versions:** Besides the version “Standard” you can create further named versions, e.g. per proposal or audience, and switch between them in the bar above the form. You must state what the version does differently. A new version starts as a copy of the current form and is independent afterwards: changes, also to name and photo, only apply to the open version. Name and difference can be changed, and all versions except “Standard” can also be deleted. At most 50 versions per person.
+- **German / English:** With the switch DE/EN at the top you maintain two versions of the CV. Form and preview change language as well. Name and photo apply to both versions. If one version is still empty, you can use the other one as a template or have it translated.
+- **Form** with the Europass sections: personal information (academic title, first/last name, position, photo, nationality, “About me”), work experience, education and training (incl. thesis), language skills (CEFR grid A1–C2), digital skills (free text), projects, publications, certificates, conferences, memberships, other (free text, e.g. special interests, wishes for training and projects).
+- **Live preview** in A4 layout; empty sections are hidden. Descriptions with several lines become bullet points.
+- **Translate the whole profile:** Select the desired language at the top right and press “Profil auf Deutsch übersetzen” or “Translate profile to English” above the form. The language model fills this version with a first draft from the other one and replaces what was there. “Discard draft” brings back the previous state, and nothing is saved until you press “Save”. If the other version is empty, the information of the selected version itself is translated. Name, photo, periods, links, information from hornet and proper names (`properName: true` in `schema.js`, e.g. employers) stay unchanged.
+- **Import a CV (initial load):** Upload your existing CV as a PDF or Word file (.docx). The text extractor reads the text, a local LLM assigns it to the fields and creates the German and the English version. The result appears in the form and is only stored with “Save”. Contact details, hobbies etc. are deliberately not taken over; professional interests and wishes for training and projects go under “Other”. Scanned PDFs without text recognition and old .doc files do not work.
+- **Link projects from hornet:** In the section “Projects” you search for the project in the project references and link it. Title, client, period and description come from there; you only fill in your own contribution following STAR (situation, task, action, result).
+- **Maintain project references:** see “Project references (hornet)”.
+- **Suggested corrections while typing:** After a short pause in typing, the language model checks the changed line for typing mistakes and grammar, in German or English depending on the version. Suggestions are shown below the field and can be applied (Ctrl+Z works) or discarded; nothing is changed automatically. Fields with several lines and fields with `proof: true` in `schema.js` are checked, so no names, companies or places. For nationality and mother tongue this also applies to entries already confirmed with Enter (without Ctrl+Z there). It can be switched off with the checkbox above the form (per browser).
+- **Print / PDF** through the print dialogue of the browser (only the CV is printed).
+- **View the data model:** “Data model” in the header shows the ER diagram in crow's foot notation (a click enlarges it) and the matching YAML file, also for download. The YAML file is a JSON Schema against which data can be checked, e.g. before an initial load. After changes to `frontend/public/datenmodell.yaml`, create the diagram again with `python docs/er-diagramm.py`.
+- **Release notes:** The info icon next to the version number opens the news of every version. They are maintained in German and English in `frontend/public/release-notes.js`; the topmost entry also determines the version number in the header.
+- Save with **Ctrl+S**; warning about unsaved changes.
 
-## Wer ist angemeldet?
+## Who is signed in?
 
-Je Kennung gibt es ein eigenes Profil mit einer oder mehreren Versionen, niemand kann fremde Profile ändern. Woher die Kennung kommt, hängt vom Betrieb ab:
+Every identifier has its own profile with one or more versions, and nobody can change other people's profiles. Where the identifier comes from depends on the operation:
 
-- **Mit App-Portal (`PORTAL_URL` gesetzt):** Es gilt die Anmeldung am [App-Portal](https://github.com/LilianDK/app-portal). Der Browser schickt dessen Sitzungs-Cookie mit, der Profil-Service fragt damit das Portal (`GET /api/me`) nach Name und Rolle. Die Kennung lässt sich nicht im Browser wählen, `?user=` und `X-User-Id` werden ignoriert. Ohne gültige Anmeldung antwortet der Service mit 401, ist das Portal nicht erreichbar mit 503. Portal und firefly müssen auf derselben Domain liegen (z. B. `/` und `/firefly`). Änderungen an Nutzern wirken nach höchstens 30 Sekunden.
-- **Ohne Anmeldung (Standard, nur zum Ausprobieren):** Die Kennung kommt ungeprüft aus dem Header `X-User-Id` (Name per `USER_HEADER` änderbar), sonst aus `DEFAULT_USER_ID` (Standard: `mitarbeiter`). Mehrere Mitarbeiter ausprobieren: <http://localhost:3000/?user=anna>, die Kennung wird im Browser gemerkt. Admins gibt es hier nicht, weil sich jeder als Admin ausgeben könnte.
+- **With the app portal (`PORTAL_URL` set):** The sign-in at the [app portal](https://github.com/LilianDK/app-portal) applies. The browser sends its session cookie, and the profile service uses it to ask the portal (`GET /api/me`) for name and role. The identifier cannot be chosen in the browser; `?user=` and `X-User-Id` are ignored. Without a valid sign-in the service answers with 401, and with 503 if the portal is not reachable. Portal and firefly must be on the same domain (e.g. `/` and `/firefly`). Changes to users take effect after at most 30 seconds.
+- **Without a sign-in (default, only for trying things out):** The identifier comes unchecked from the header `X-User-Id` (name can be changed with `USER_HEADER`), otherwise from `DEFAULT_USER_ID` (default: `mitarbeiter`). To try out several employees: <http://localhost:3000/?user=anna>; the browser remembers the identifier. There are no admins here, because anyone could claim to be one.
 
-**Admin-Sicht:** Wer im Portal die Rolle `admin` hat (`python server/users.py add <name> --admin`), sieht oben „Alle Profile“: eine Zeile je Person mit der zuletzt gepflegten Version, dem Datum der letzten Pflege und einem Hinweis, wenn es mehrere Versionen gibt. Ein Klick auf den Namen zeigt den Lebenslauf. Admins können fremde Profile nur lesen, jeder Zugriff steht im Log des Profil-Service.
+**Admin view:** Anyone with the role `admin` in the portal (`python server/users.py add <name> --admin`) sees “All profiles” at the top: one row per person with the version maintained last, the date of the last change and a hint if there are several versions. A click on the name shows the CV. Admins can only read other people's profiles, and every access is recorded in the log of the profile service.
 
-Lokal mit Portal: `python server/server.py` im Portal-Repo starten und in `.env` `PORTAL_URL=http://host.docker.internal:8097` sowie `PORTAL_LOGIN_URL=http://localhost:8097/login` setzen.
+Locally with the portal: start `python server/server.py` in the portal repository and set `PORTAL_URL=http://host.docker.internal:8097` and `PORTAL_LOGIN_URL=http://localhost:8097/login` in `.env`.
 
 ## API
 
-| Methode | Pfad | Zweck |
+| Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/me` | Eigenes Profil (`{ownerId, de, en, createdAt, updatedAt}`), 404 solange nichts gespeichert ist |
-| PUT | `/api/me` | Eigenes Profil anlegen oder ersetzen, Body `{de: {...}, en: {...}}` |
-| GET | `/api/me/versions` | Eigene Versionen ohne Inhalt, Antwort `{versions: [{id, name, difference}]}`; `standard` ist das Profil aus `/api/me` |
-| POST | `/api/me/versions` | Version anlegen, Body `{name, difference, de, en}` |
-| GET, PUT | `/api/me/versions/{id}` | Inhalt einer Version lesen oder ersetzen, Body `{de, en}` |
-| PATCH | `/api/me/versions/{id}` | Name und Unterschied ändern, Body `{name, difference}` |
-| DELETE | `/api/me/versions/{id}` | Version löschen (nicht `standard`) |
-| GET | `/api/session` | Wer ist angemeldet? Antwort `{user, admin, loginUrl}`, ohne Anmeldung `user: null` |
-| GET | `/api/admin/profiles` | Nur Admins: `{profiles: [{ownerId, name, jobTitle, updatedAt, versions}]}`, zuletzt gepflegte zuerst |
-| GET | `/api/admin/profiles/{ownerId}` | Nur Admins: zuletzt gepflegte Version einer Person, nur lesend |
-| POST | `/api/me/import` | Lebenslauf hochladen (multipart, Feld `file`), Antwort: Profilentwurf `{de, en}`, speichert nichts |
-| POST | `/api/translate` | Texte eines Abschnitts übersetzen, Body `{lang, texts: {name: text}}` mit `lang` als Zielsprache, Antwort `{texts}`, speichert nichts |
-| POST | `/api/formulierungen` | Notizen für ein Feld einer Projektreferenz ausformulieren, Body `{feld, text}`, Antwort `{vorschlaege: [{fassung, text, neueZahlen}]}`, speichert nichts |
-| POST | `/api/proofread` | Eine Zeile prüfen, Body `{lang, text}`, Antwort `{corrections: [{start, end, original, replacement}]}`, speichert nichts |
-| GET | `/api/hornet/projects?q=…` | Projektreferenzen für das Profil suchen, Antwort `{projects, total}` (höchstens 20 Treffer) |
-| POST | `/api/hornet/projects/lookup` | Aktueller Stand verknüpfter Projekte, Body `{ids}`, Antwort `{projects, missing}` |
-| GET, POST | `/api/referenzen` | Projektreferenzen auflisten (`?q=…&einheit=PT`) oder anlegen |
-| GET, PUT, DELETE | `/api/referenzen/{id}` | Eine Referenz lesen, ersetzen, löschen |
-| GET | `/api/referenzen/{id}/steckbrief.docx` | Eine Referenz als Word-Datei |
-| POST | `/api/steckbriefe.docx` | Mehrere Referenzen in einer Word-Datei, Body `{ids}` |
-| POST | `/api/dokument-auslesen` | Formularwerte aus PDF/Word vorschlagen (multipart, Feld `file`), Antwort `{felder}`, speichert nichts |
-| GET | `/api/pflege/abteilungen` | Abteilungskürzel mit Anzahl |
-| POST | `/api/pflege/abteilung-umbenennen` | Kürzel in allen Referenzen ändern, Body `{alt, neu}` |
-| GET | `/api/export.csv`, `/api/export.json` | Alle Referenzen als Datei |
-| POST | `/api/import` | Referenzen im Format des JSON-Exports anlegen, sie bekommen neue Nummern |
-| GET | `/api/uebernahme` | Steht die Übernahme aus dem früheren hornet noch aus? Antwort `{offen}` |
-| GET | `/api/status` | Text-Extraktor und LLM erreichbar? Antwort `{ok, extractor, llm}` |
-| GET | `/api/health` | Datenbank-Check |
+| GET | `/api/me` | Your own profile (`{ownerId, de, en, createdAt, updatedAt}`), 404 as long as nothing is stored |
+| PUT | `/api/me` | Create or replace your own profile, body `{de: {...}, en: {...}}` |
+| GET | `/api/me/versions` | Your own versions without content, answer `{versions: [{id, name, difference}]}`; `standard` is the profile from `/api/me` |
+| POST | `/api/me/versions` | Create a version, body `{name, difference, de, en}` |
+| GET, PUT | `/api/me/versions/{id}` | Read or replace the content of a version, body `{de, en}` |
+| PATCH | `/api/me/versions/{id}` | Change name and difference, body `{name, difference}` |
+| DELETE | `/api/me/versions/{id}` | Delete a version (not `standard`) |
+| GET | `/api/session` | Who is signed in? Answer `{user, admin, loginUrl}`, without a sign-in `user: null` |
+| GET | `/api/admin/profiles` | Admins only: `{profiles: [{ownerId, name, jobTitle, updatedAt, versions}]}`, most recently maintained first |
+| GET | `/api/admin/profiles/{ownerId}` | Admins only: version of a person maintained last, read-only |
+| POST | `/api/me/import` | Upload a CV (multipart, field `file`), answer: draft profile `{de, en}`, stores nothing |
+| POST | `/api/translate` | Translate the texts of a section, body `{lang, texts: {name: text}}` with `lang` as the target language, answer `{texts}`, stores nothing |
+| POST | `/api/formulierungen` | Turn notes for a field of a project reference into proper wording, body `{feld, text}`, answer `{vorschlaege: [{fassung, text, neueZahlen}]}`, stores nothing |
+| POST | `/api/proofread` | Check one line, body `{lang, text}`, answer `{corrections: [{start, end, original, replacement}]}`, stores nothing |
+| GET | `/api/hornet/projects?q=…` | Search project references for the profile, answer `{projects, total}` (at most 20 matches) |
+| POST | `/api/hornet/projects/lookup` | Current state of linked projects, body `{ids}`, answer `{projects, missing}` |
+| GET, POST | `/api/referenzen` | List project references (`?q=…&einheit=PT`) or create one |
+| GET, PUT, DELETE | `/api/referenzen/{id}` | Read, replace, delete a reference |
+| GET | `/api/referenzen/{id}/steckbrief.docx` | One reference as a Word file |
+| POST | `/api/steckbriefe.docx` | Several references in one Word file, body `{ids}` |
+| POST | `/api/dokument-auslesen` | Suggest form values from PDF/Word (multipart, field `file`), answer `{felder}`, stores nothing |
+| GET | `/api/pflege/abteilungen` | Department codes with their number |
+| POST | `/api/pflege/abteilung-umbenennen` | Change a code in all references, body `{alt, neu}` |
+| GET | `/api/export.csv`, `/api/export.json` | All references as a file |
+| POST | `/api/import` | Create references in the format of the JSON export; they get new numbers |
+| GET | `/api/uebernahme` | Is the takeover from the former hornet still pending? Answer `{offen}` |
+| GET | `/api/status` | Text extractor and LLM reachable? Answer `{ok, extractor, llm}` |
+| GET | `/api/health` | Database check |
 
-## Projektreferenzen (hornet)
+## Project references (hornet)
 
-hornet war früher eine eigene Anwendung und ist jetzt das zweite Fenster von firefly: „Projektreferenzen“ in der Kopfzeile, direkt erreichbar über `#referenzen` (z. B. `/firefly/#referenzen`). Profile und Referenzen teilen sich Profil-Service, Datenbank, Anmeldung und KI-Verbindung.
+hornet used to be a separate application and is now the second window of firefly: “Project references” in the header, directly reachable through `#referenzen` (e.g. `/firefly/#referenzen`). Profiles and references share profile service, database, sign-in and AI connection.
 
-- **Referenzen pflegen:** anlegen, bearbeiten, löschen, nach Stichworten suchen, filtern, sortieren. Eine PDF- oder Word-Datei füllt das Formular vor, gespeichert wird erst nach Prüfung. Korrekturvorschläge gibt es wie im Profil. Die Oberfläche ist nur auf Deutsch.
-- **Besser formulieren:** Projektname, Beschreibung, Ausgangssituation, Herausforderungen, Lösung und Sonstiges lassen sich grob ausfüllen. „✦ Besser formulieren“ am Feld schlägt dann bis zu drei Fassungen vor (knapp, sachlich, professionell), passend zum Zweck des Feldes. Der Text ändert sich erst mit „Übernehmen“, der eigene Text lässt sich zurückholen. Zahlen, die nicht in den Notizen stehen, werden markiert. Was in welches Feld gehört, steht als Anweisung in `app/hornet/formulierung.py`.
-- **Weitergeben:** einzelne oder gemerkte Referenzen als Word-Steckbrief, alle als CSV oder JSON über die API.
-- **Datenpflege:** ein Abteilungskürzel in allen Referenzen umbenennen.
-- **Wer darf was?** Alle Angemeldeten sehen, ändern und löschen alle Referenzen, auch vertrauliche. Ohne App-Portal gibt es keine Anmeldung, dann gilt das für alle, die firefly erreichen.
-- **Mit dem Profil verknüpfen:** Am Projekteintrag im Profil stehen die Kennung der Referenz, eine Kopie der Angaben für den Lebenslauf und die Eigenleistung (`star`). Beim Laden des Profils und beim Wechsel zurück ins Profil werden die Angaben aufgefrischt; ist die Referenz gelöscht, bleibt der letzte Stand.
-- **Vertrauliche Projekte:** Bei „Vertraulich“ oder „Streng vertraulich“ werden Auftraggeber und Beschreibung weder im Profil gespeichert noch im Lebenslauf gezeigt. Der Titel lässt sich dann für den Lebenslauf ändern.
-- **Zwei Sprachen:** Ein verknüpftes Projekt kommt auch in die andere Fassung, wenn diese schon Inhalte hat. Die Referenzen sind deutsch, deshalb entfällt die Beschreibung im englischen Lebenslauf, und der Titel ist dort änderbar.
-- Projekte, zu denen es keine Referenz gibt, legt man im Profil weiterhin von Hand an. Der Lebenslauf-Import lässt verknüpfte Projekte stehen.
+- **Maintain references:** create, edit, delete, search by keywords, filter, sort. A PDF or Word file prefills the form, and nothing is saved until you have checked it. Suggested corrections work as in the profile.
+- **Improve wording:** Project name, description, initial situation, challenges, solution and other information can be filled in roughly. “✦ Improve wording” at the field then suggests up to three versions (concise, factual, professional) that suit the purpose of the field. The text only changes with “Apply”, and your own text can be restored. Numbers that are not in the notes are marked. What belongs in which field is written as an instruction in `app/hornet/formulierung.py`.
+- **Pass on:** individual or bookmarked references as Word fact sheets, all of them as CSV or JSON through the API.
+- **Data maintenance:** rename a department code in all references.
+- **Who may do what?** Everyone who is signed in sees, changes and deletes all references, including confidential ones. Without the app portal there is no sign-in, and this then applies to everyone who can reach firefly.
+- **Link to the profile:** The project entry in the profile contains the identifier of the reference, a copy of the information for the CV and your own contribution (`star`). When the profile is loaded and when you switch back to the profile, the information is refreshed; if the reference has been deleted, the last state remains.
+- **Confidential projects:** For “Confidential” or “Strictly confidential”, client and description are neither stored in the profile nor shown in the CV. The title can then be changed for the CV.
+- **Two languages:** A linked project is also added to the other version if that already has content. References are written in German, so the description is left out in the English CV, and the title can be changed there.
+- Projects without a reference are still created by hand in the profile. The CV import leaves linked projects as they are.
 
-Neue KRITIS-Sektoren, Themen oder Klassifizierungen in `services/profile-service/app/hornet/labels.py`, `frontend/public/hornet/config.js` und `frontend/public/datenmodell.yaml` eintragen.
+Enter new critical infrastructure sectors, topics or classifications in `services/profile-service/app/hornet/labels.py`, `frontend/public/hornet/config.js` and `frontend/public/datenmodell.yaml`, and their English version in `frontend/public/hornet/lang-en.js`.
 
-### Umstieg vom eigenständigen hornet
+### Changing from the standalone hornet
 
-Beim Start übernimmt der Profil-Service einmalig alle Referenzen aus dem bisherigen hornet, dort wird nur gelesen. Kennungen und Nummern bleiben gleich, vorhandene Verknüpfungen in den Profilen stimmen also weiter.
+At startup, the profile service takes over all references from the former hornet once; it only reads there. Identifiers and numbers stay the same, so existing links in the profiles remain correct.
 
-1. Das bisherige hornet laufen lassen und firefly aktualisieren. Adresse über `HORNET_URL`:
+1. Leave the former hornet running and update firefly. Address through `HORNET_URL`:
 
-   | Betrieb | Standard |
+   | Operation | Default |
    |---|---|
-   | Docker Compose | `http://host.docker.internal:38471` (hornet auf demselben Rechner) |
-   | Ohne Docker | leer (keine Übernahme) |
-   | Helm-Chart (`hornet.url`) | `http://hornet-arc-hornet-arc.hornet-arc.svc` |
+   | Docker Compose | `http://host.docker.internal:38471` (hornet on the same computer) |
+   | Without Docker | empty (no takeover) |
+   | Helm chart (`hornet.url`) | `http://hornet-arc-hornet-arc.hornet-arc.svc` |
    | Cluster (`values-prod.yaml`) | `http://hornet-arc-hornet-arc.ldk-dev.svc` |
 
-2. Unter „Projektreferenzen“ prüfen, ob alles da ist. Solange die Übernahme aussteht, steht dort ein Hinweis; der Service versucht es jede Minute erneut. Im Log steht danach „… Projektreferenzen aus dem bisherigen hornet übernommen“.
-3. Ab jetzt nur noch in firefly pflegen: Spätere Änderungen im alten hornet kommen nicht mehr an. Das alte hornet abschalten und `HORNET_URL` leeren.
+2. Check under “Project references” whether everything is there. As long as the takeover is pending, a notice is shown; the service tries again every minute. Afterwards the log contains “… Projektreferenzen aus dem bisherigen hornet übernommen”.
+3. From now on, only maintain references in firefly: later changes in the old hornet no longer arrive. Switch off the old hornet and empty `HORNET_URL`.
 
-Unter Linux ist der alte hornet-Container aus firefly heraus nur erreichbar, wenn er nicht allein an 127.0.0.1 gebunden ist (dort `HORNET_BIND` setzen). Weitere Einstellungen: `HORNET_TIMEOUT`, `HORNET_VERIFY_TLS`.
+On Linux, the old hornet container can only be reached from firefly if it is not bound to 127.0.0.1 alone (set `HORNET_BIND` there). Further settings: `HORNET_TIMEOUT`, `HORNET_VERIFY_TLS`.
 
-## Lebenslauf-Import: welches LLM?
+## CV import: which LLM?
 
-Die KI-Verbindung kommt nur aus der Umgebung des Profil-Service: im Cluster aus dem Argo-CD-Manifest (siehe „LLM (lokal, ohne Internet)“), lokal aus der `.env`. In der Oberfläche lässt sie sich nicht ändern. Eine früher dort gespeicherte Einstellung (MongoDB-Sammlung `settings`) wird nicht mehr gelesen. Die Statuszeile über dem Formular (`GET /api/status`) zeigt, ob Text-Extraktor und LLM erreichbar sind; sie fragt nur die Modellliste ab, nicht das Modell selbst.
+The AI connection only comes from the environment of the profile service: in the cluster from the Argo CD manifest (see “LLM (local, without internet)”), locally from `.env`. It cannot be changed in the interface. A setting stored there earlier (MongoDB collection `settings`) is no longer read. The status line above the form (`GET /api/status`) shows whether text extractor and LLM are reachable; it only asks for the list of models, not the model itself.
 
-Standard ist ein lokales Modell über Ollama, die Daten verlassen den Rechner nicht. Einstellungen in `.env` (siehe `.env.example`):
+The default is a local model through Ollama, so the data does not leave the computer. Settings in `.env` (see `.env.example`):
 
-- `OLLAMA_MODEL`: Standard `qwen2.5:7b`. Schneller, aber ungenauer: `qwen2.5:3b`. Genauer, braucht mehr RAM: `qwen2.5:14b`. Nach einer Änderung `docker compose up -d` ausführen, `ollama-pull` lädt das neue Modell.
-- Ohne Grafikkarte dauert ein Import mit `qwen2.5:7b` je nach Rechner ein bis mehrere Minuten (zwei Durchgänge: Deutsch und Englisch). Mit NVIDIA-Grafikkarte in `docker-compose.yml` beim Dienst `ollama` das Image `dhi.io/ollama:0-debian13-cuda` eintragen und den `deploy`-Block einkommentieren.
-- Läuft Ollama schon direkt unter Windows: `OLLAMA_URL=http://host.docker.internal:11434`.
+- `OLLAMA_MODEL`: default `qwen2.5:7b`. Faster but less accurate: `qwen2.5:3b`. More accurate but needs more RAM: `qwen2.5:14b`. After a change, run `docker compose up -d`, and `ollama-pull` downloads the new model.
+- Without a graphics card, an import with `qwen2.5:7b` takes one to several minutes depending on the computer (two passes: German and English). With an NVIDIA graphics card, enter the image `dhi.io/ollama:0-debian13-cuda` for the service `ollama` in `docker-compose.yml` and uncomment the `deploy` block.
+- If Ollama already runs directly on Windows: `OLLAMA_URL=http://host.docker.internal:11434`.
 
-### Tempo der Korrekturvorschläge
+### Speed of the suggested corrections
 
-Je Browser läuft immer nur eine Prüfung; wer weiterschreibt, bricht die überholte Anfrage auch im LLM ab. Nach einem Fehler oder Timeout (`PROOFREAD_TIMEOUT`, Standard 90 Sekunden, im Chart `llm.proofreadTimeout`) pausiert die Prüfung eine Minute, das Formular bleibt benutzbar. Ohne Grafikkarte dauert eine Prüfung mit `qwen2.5:7b` spürbar; ein Server mit Grafikkarte oder ein kleineres Modell macht sie flüssig. Läuft gerade ein Import auf demselben Ollama, warten die Vorschläge. Die Prüfungen erscheinen nicht in Langfuse.
+Only one check runs per browser at a time; if you keep writing, the outdated request is cancelled in the LLM as well. After an error or timeout (`PROOFREAD_TIMEOUT`, default 90 seconds, in the chart `llm.proofreadTimeout`), checking pauses for one minute and the form stays usable. Without a graphics card, a check with `qwen2.5:7b` takes a noticeable time; a server with a graphics card or a smaller model makes it smooth. If an import is running on the same Ollama, the suggestions wait. The checks do not appear in Langfuse.
 
-### Eigenes lokales LLM anschließen
+### Connecting your own local LLM
 
-Statt des mitgelieferten Ollama lässt sich jeder LLM-Server mit **OpenAI-kompatibler Schnittstelle** (`/v1/chat/completions`) anschließen, z. B. LM Studio, vLLM, llama.cpp-Server, LocalAI oder ein vorhandenes Ollama. Der Server kann auf demselben Rechner oder im eigenen Netz laufen. Eine Public-Cloud-API ist nicht vorgesehen; die Voreinstellungen zeigen nur auf den eigenen Rechner.
+Instead of the Ollama provided, any LLM server with an **OpenAI-compatible API** (`/v1/chat/completions`) can be connected, e.g. LM Studio, vLLM, llama.cpp server, LocalAI or an existing Ollama. The server can run on the same computer or in your own network. A public cloud API is not intended; the defaults only point to your own computer.
 
 In `.env`:
 
 ```bash
 LLM_PROVIDER=openai
-LLM_BASE_URL=http://host.docker.internal:1234/v1   # Adresse des Servers inkl. /v1
-LLM_MODEL=qwen2.5-7b-instruct                       # Modellname, wie ihn der Server unter /v1/models nennt
+LLM_BASE_URL=http://host.docker.internal:1234/v1   # address of the server incl. /v1
+LLM_MODEL=qwen2.5-7b-instruct                       # model name as the server lists it under /v1/models
 ```
 
-Danach `docker compose up -d profile-service`. `host.docker.internal` ist aus dem Container heraus der eigene Rechner (Windows, macOS und Linux).
+Then run `docker compose up -d profile-service`. From inside the container, `host.docker.internal` is your own computer (Windows, macOS and Linux).
 
-| Server | `LLM_BASE_URL` (Server auf demselben Rechner) | Hinweis |
+| Server | `LLM_BASE_URL` (server on the same computer) | Note |
 |---|---|---|
-| LM Studio | `http://host.docker.internal:1234/v1` | Unter „Developer“ den Server starten, Modell laden |
-| vLLM | `http://host.docker.internal:8000/v1` | `vllm serve <modell>` |
-| llama.cpp | `http://host.docker.internal:8080/v1` | `llama-server -m modell.gguf` |
-| Ollama (vorhanden) | `http://host.docker.internal:11434/v1` | Alternativ `LLM_PROVIDER=ollama` mit `OLLAMA_URL` |
-| Server im Netz | z. B. `http://llm.intern:8000/v1` | Bei Bedarf `LLM_API_KEY` setzen |
+| LM Studio | `http://host.docker.internal:1234/v1` | Start the server under “Developer”, load a model |
+| vLLM | `http://host.docker.internal:8000/v1` | `vllm serve <model>` |
+| llama.cpp | `http://host.docker.internal:8080/v1` | `llama-server -m model.gguf` |
+| Ollama (existing) | `http://host.docker.internal:11434/v1` | Alternatively `LLM_PROVIDER=ollama` with `OLLAMA_URL` |
+| Server in the network | e.g. `http://llm.intern:8000/v1` | Set `LLM_API_KEY` if needed |
 
-Weitere Einstellungen:
+Further settings:
 
-- `LLM_API_KEY`: nur, falls der Server einen Schlüssel verlangt (wird als `Authorization: Bearer …` gesendet).
-- `LLM_RESPONSE_FORMAT`: Standard `json_schema`, das Modell muss dann genau das Profil-Schema liefern. Meldet der Server einen Fehler, weil er kein JSON-Schema kennt, `json_object` oder `none` setzen; das Schema steht dann im Prompt.
-- `LLM_TIMEOUT` (Sekunden je Sprachdurchgang, Standard 600) und `LLM_MAX_TOKENS` (Standard 8192).
-- `LLM_VERIFY_TLS`: Standard `true`; `false` nur bei selbstsignierten Zertifikaten im eigenen Netz.
-- Wie bei Ollama läuft der Import in zwei Durchgängen (Deutsch und Englisch). Modelle mit Denkphase (`<think>…</think>`) werden unterstützt, der Denkteil wird verworfen.
-- Wer das mitgelieferte Ollama dann nicht braucht, startet ohne Ollama und ohne Modell-Download: `docker compose up -d --scale ollama=0 --scale ollama-pull=0`.
+- `LLM_API_KEY`: only if the server requires a key (sent as `Authorization: Bearer …`).
+- `LLM_RESPONSE_FORMAT`: default `json_schema`; the model then has to deliver exactly the profile schema. If the server reports an error because it does not know JSON Schema, set `json_object` or `none`; the schema is then in the prompt.
+- `LLM_TIMEOUT` (seconds per language pass, default 600) and `LLM_MAX_TOKENS` (default 8192).
+- `LLM_VERIFY_TLS`: default `true`; `false` only for self-signed certificates in your own network.
+- As with Ollama, the import runs in two passes (German and English). Models with a thinking phase (`<think>…</think>`) are supported, and the thinking part is discarded.
+- If you then do not need the Ollama provided, start without Ollama and without downloading a model: `docker compose up -d --scale ollama=0 --scale ollama-pull=0`.
 
-## Docker-Images (Docker Hub)
+## Docker images (Docker Hub)
 
-Die drei eigenen Images liegen in **einem** Docker-Hub-Repository `<namespace>/firefly-arc`, je Dienst ein Tag: `firefly-arc:profile-service`, `firefly-arc:text-extractor`, `firefly-arc:frontend`. Versionierte Stände tragen die Version im Tag, z. B. `firefly-arc:profile-service-0.5.0`.
+The three images of this project are in **one** Docker Hub repository `<namespace>/firefly-arc`, one tag per service: `firefly-arc:profile-service`, `firefly-arc:text-extractor`, `firefly-arc:frontend`. Versioned states carry the version in the tag, e.g. `firefly-arc:profile-service-0.5.0`.
 
-**Gehärtet:** Die Images bauen auf Docker Hardened Images auf (`dhi.io/python`, `dhi.io/nginx`). Sie enthalten weder Shell noch Paketmanager und laufen als Nutzer 65532 statt als root. `docker compose exec … sh` geht deshalb nicht, zur Fehlersuche `docker debug` bzw. `kubectl debug` verwenden. MongoDB bleibt beim offiziellen Image, weil es 4.4 nicht gehärtet gibt.
+**Hardened:** The images build on Docker Hardened Images (`dhi.io/python`, `dhi.io/nginx`). They contain neither a shell nor a package manager and run as user 65532 instead of root. `docker compose exec … sh` therefore does not work; use `docker debug` or `kubectl debug` for troubleshooting. MongoDB stays with the official image because there is no hardened 4.4.
 
-**Fertige Images verwenden** (ohne Bauen): `docker compose pull` holt sie standardmäßig von `schiggyldk/firefly-arc` (anderer Namespace: `DOCKERHUB_NAMESPACE` in `.env`; für eine bestimmte Version zusätzlich z. B. `IMAGE_TAG_SUFFIX=-0.5.0`):
+**Use the finished images** (without building): by default, `docker compose pull` gets them from `schiggyldk/firefly-arc` (different namespace: `DOCKERHUB_NAMESPACE` in `.env`; for a specific version also e.g. `IMAGE_TAG_SUFFIX=-0.5.0`):
 
 ```bash
 docker compose pull profile-service text-extractor frontend
 docker compose up -d
 ```
 
-**Selbst bauen und hochladen:**
+**Build and upload yourself:**
 
 ```bash
 docker login
@@ -223,29 +232,29 @@ docker compose build profile-service text-extractor frontend
 docker compose push profile-service text-extractor frontend
 ```
 
-Automatisch: Der GitHub-Workflow `.github/workflows/docker-publish.yml` testet bei jedem Push und Pull Request, baut und startet die Images zur Probe, baut die Images bei jedem Push auf `main` (Tags `profile-service` usw.) und bei Versions-Tags `v*` (z. B. `v0.5.0` → `profile-service-0.5.0`) und lädt sie für `linux/amd64` und `linux/arm64` hoch. Dafür im GitHub-Repository unter *Settings → Secrets and variables → Actions* die Secrets `DOCKERHUB_USERNAME` (Docker-Hub-Benutzername, zugleich Namespace) und `DOCKERHUB_TOKEN` (Access Token von hub.docker.com mit Schreibrecht, dient auch zur Anmeldung an `dhi.io`) anlegen.
+Automatically: the GitHub workflow `.github/workflows/docker-publish.yml` tests on every push and pull request, builds the images and starts them as a trial, builds the images on every push to `main` (tags `profile-service` etc.) and for version tags `v*` (e.g. `v0.5.0` → `profile-service-0.5.0`) and uploads them for `linux/amd64` and `linux/arm64`. For this, create the secrets `DOCKERHUB_USERNAME` (Docker Hub user name, also the namespace) and `DOCKERHUB_TOKEN` (access token from hub.docker.com with write permission, also used to sign in at `dhi.io`) in the GitHub repository under *Settings → Secrets and variables → Actions*.
 
-## Kubernetes mit Argo CD (Helm)
+## Kubernetes with Argo CD (Helm)
 
-Für den Betrieb im Cluster gibt es den Helm-Chart [`charts/firefly-arc`](charts/firefly-arc), aufgebaut wie beim App-Portal: Argo CD synct `values-prod.yaml`, Rollback = Git-Revert.
+For operation in the cluster there is the Helm chart [`charts/firefly-arc`](charts/firefly-arc), structured as with the app portal: Argo CD syncs `values-prod.yaml`, rollback = Git revert.
 
 ```
- push auf main ──▶ docker-publish.yml: Images bauen ──▶ schiggyldk/firefly-arc:<dienst>-sha-xxxxxxx
-                     └─ deploy: schreibt die neuen Tags in charts/firefly-arc/values-prod.yaml (Commit)
-                 ──▶ chart.yml: helm lint/template mit values-prod.yaml
+ push to main ──▶ docker-publish.yml: build images ──▶ schiggyldk/firefly-arc:<service>-sha-xxxxxxx
+                     └─ deploy: writes the new tags into charts/firefly-arc/values-prod.yaml (commit)
+              ──▶ chart.yml: helm lint/template with values-prod.yaml
 
- Argo CD synct charts/firefly-arc + values-prod.yaml ──▶ Namespace firefly-arc:
-   HTTPRoute/ListenerSet (Plattform) ─▶ frontend (nginx) ─▶ profile-service ─▶ text-extractor
-                                                                  ├─▶ mongodb (StatefulSet + Volume)
-                                                                  └─▶ ollama (Deployment + Volume, Modell aus dem Modell-Image)
+ Argo CD syncs charts/firefly-arc + values-prod.yaml ──▶ namespace firefly-arc:
+   HTTPRoute/ListenerSet (platform) ─▶ frontend (nginx) ─▶ profile-service ─▶ text-extractor
+                                                                  ├─▶ mongodb (StatefulSet + volume)
+                                                                  └─▶ ollama (deployment + volume, model from the model image)
 ```
 
-**Einrichtung in Argo CD (UI):** *+ New App*
+**Setup in Argo CD (UI):** *+ New App*
 
-| Feld | Wert |
+| Field | Value |
 |---|---|
 | Application Name | `firefly-arc` |
-| Project | `default` (bzw. dein Projekt) |
+| Project | `default` (or your project) |
 | Sync Policy | Automatic, Prune Resources, Self Heal |
 | Sync Options | Auto-Create Namespace |
 | Repository URL | `https://github.com/LilianDK/firefly-ARC.git` |
@@ -255,17 +264,17 @@ Für den Betrieb im Cluster gibt es den Helm-Chart [`charts/firefly-arc`](charts
 | Namespace | `firefly-arc` |
 | Helm → Values Files | `values-prod.yaml` |
 
-[`argocd/application.yaml`](argocd/application.yaml) ist dasselbe als YAML. Die Images sind öffentlich, ein Pull-Secret ist nicht nötig.
+[`argocd/application.yaml`](argocd/application.yaml) is the same as YAML. The images are public, so no pull secret is needed.
 
-**Erreichbar machen:** Wie beim App-Portal legt die Plattform die HTTPRoute an, Ziel ist der Service `firefly-arc-frontend`, Port 80. Erwartet die Route einen anderen Namen (derzeit `firefly-arc-firefly-arc`), legt `service.aliases` einen zusätzlichen Service mit diesem Namen an. Der Import kann einige Minuten dauern, das Timeout der Route also großzügig setzen. Alternativ legt der Chart die Route selbst an (`httpRoute.enabled`, `parentRefs`, `hostnames`).
+**Making it reachable:** As with the app portal, the platform creates the HTTPRoute; the target is the service `firefly-arc-frontend`, port 80. If the route expects a different name (currently `firefly-arc-firefly-arc`), `service.aliases` creates an additional service with this name. The import can take several minutes, so set a generous timeout for the route. Alternatively, the chart creates the route itself (`httpRoute.enabled`, `parentRefs`, `hostnames`).
 
-**Im App-Portal einbinden:** Dort steht firefly-ARC schon in `charts/app-portal/values-prod.yaml` (Bereich ARC). Sobald die Adresse feststeht, nur `url` der Kachel `firefly` darauf ändern.
+**Adding it to the app portal:** firefly-ARC is already in `charts/app-portal/values-prod.yaml` there (area ARC). As soon as the address is fixed, only change `url` of the tile `firefly` to it.
 
-**LLM (lokal, ohne Internet):** Der Cluster braucht keinen Internetzugang. Standard ist das mitgelieferte Ollama mit `qwen2.5:7b` (Volume 20 Gi, ohne Grafikkarte langsam; GPU über `ollama.resources.limits` und `ollama.nodeSelector`/`tolerations`). Das Modell kommt auf einem dieser Wege ins Volume, ohne Download aus dem Cluster:
+**LLM (local, without internet):** The cluster needs no internet access. The default is the Ollama provided with `qwen2.5:7b` (volume 20 Gi, slow without a graphics card; GPU through `ollama.resources.limits` and `ollama.nodeSelector`/`tolerations`). The model gets into the volume in one of these ways, without a download from the cluster:
 
-1. **Modell-Image (Standard in `values-prod.yaml`):** Der Workflow [`ollama-model.yml`](.github/workflows/ollama-model.yml) baut auf GitHub ein Image mit fertig geladenem Modell (`schiggyldk/firefly-arc:ollama-model-qwen2.5-7b`, ca. 5 GB). Ein Init-Container kopiert es beim Start ins Volume. Anderes Modell: Workflow unter *Actions → Ollama-Modell-Image → Run workflow* mit dem Modellnamen starten, dann `llm.ollama.model` und `ollama.modelImage.tag` anpassen.
-2. **Vorbefülltes Volume:** `ollama.persistence.existingClaim` auf ein PVC setzen, in dem das Ollama-Modellverzeichnis (`blobs/`, `manifests/`) schon liegt, `ollama.modelImage.enabled: false`.
-3. **Vorhandener LLM-Server im eigenen Netz** (Ollama über `llm.ollama.url` oder OpenAI-kompatibel wie vLLM):
+1. **Model image (default in `values-prod.yaml`):** The workflow [`ollama-model.yml`](.github/workflows/ollama-model.yml) builds an image with the model already loaded on GitHub (`schiggyldk/firefly-arc:ollama-model-qwen2.5-7b`, approx. 5 GB). An init container copies it into the volume at startup. Different model: start the workflow under *Actions → Ollama-Modell-Image → Run workflow* with the model name, then adjust `llm.ollama.model` and `ollama.modelImage.tag`.
+2. **Prefilled volume:** set `ollama.persistence.existingClaim` to a PVC that already contains the Ollama model directory (`blobs/`, `manifests/`), `ollama.modelImage.enabled: false`.
+3. **Existing LLM server in your own network** (Ollama through `llm.ollama.url` or OpenAI-compatible such as vLLM):
 
 ```yaml
 llm:
@@ -277,7 +286,7 @@ ollama:
   enabled: false
 ```
 
-Kurzform für Parameter im Argo-CD-Manifest (`spec.source.helm.parameters`); `llm.baseUrl` schaltet automatisch auf `provider: openai` um:
+Short form for parameters in the Argo CD manifest (`spec.source.helm.parameters`); `llm.baseUrl` automatically switches to `provider: openai`:
 
 ```yaml
 helm:
@@ -286,155 +295,156 @@ helm:
       value: https://ai-models.intern/api/v1
     - name: llm.model
       value: gemma-4-31B-it
-    - name: llm.verifyTls              # nur bei selbstsignierten Zertifikaten
+    - name: llm.verifyTls              # only for self-signed certificates
       value: "false"
-    - name: llm.openai.responseFormat  # nur, falls der Server response_format nicht kennt
+    - name: llm.openai.responseFormat  # only if the server does not know response_format
       value: none
 ```
 
-Ein API-Schlüssel kommt als `LLM_API_KEY` ins Secret, nicht ins Manifest.
+An API key goes into the secret as `LLM_API_KEY`, not into the manifest.
 
-Der frühere Download-Job (`ollama.pull.enabled`) ist standardmäßig aus; er braucht Internet.
+The former download job (`ollama.pull.enabled`) is off by default; it needs internet access.
 
-**Registry:** Alle Images (firefly-arc, Ollama, Modell-Image, MongoDB) kommen aus `global.imageRegistry`, falls gesetzt (z. B. ein Harbor-Spiegel im eigenen Netz), sonst von Docker Hub. Zugangsdaten über `imagePullSecrets`.
+**Registry:** All images (firefly-arc, Ollama, model image, MongoDB) come from `global.imageRegistry` if it is set (e.g. a Harbor mirror in your own network), otherwise from Docker Hub. Credentials through `imagePullSecrets`.
 
-Es werden nur lokal bzw. im eigenen Netz betriebene Modelle eingetragen, keine Public-Cloud-Dienste.
+Only models operated locally or in your own network are entered, no public cloud services.
 
-**Datenbank:** MongoDB läuft ohne Passwort. Eine NetworkPolicy lässt deshalb nur den Profil-Service auf die Datenbank zu (`mongodb.networkPolicy.enabled`, Standard `true`). Sie wirkt nur, wenn das Netzwerk-Plugin des Clusters NetworkPolicies umsetzt. Der Zugriff aus dem Pod selbst (`kubectl exec`, z. B. für `mongodump`) bleibt möglich.
+**Database:** MongoDB runs without a password. A NetworkPolicy therefore only lets the profile service access the database (`mongodb.networkPolicy.enabled`, default `true`). It only takes effect if the network plugin of the cluster implements NetworkPolicies. Access from the pod itself (`kubectl exec`, e.g. for `mongodump`) remains possible.
 
-**Geheime Werte** gehören nicht in die Values (das Repo ist öffentlich). Sie kommen aus dem Secret `firefly-arc-env`, das von Hand angelegt wird; ohne Secret starten die Pods trotzdem. Mögliche Schlüssel: `LLM_API_KEY`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` und `MONGODB_URI` (nur mit `mongodb.enabled: false`, also vorhandener Datenbank):
+**Secret values** do not belong in the values (the repository is public). They come from the secret `firefly-arc-env`, which is created by hand; without the secret, the pods still start. Possible keys: `LLM_API_KEY`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `MONGODB_URI` (only with `mongodb.enabled: false`, i.e. an existing database):
 
 ```bash
 kubectl -n firefly-arc create secret generic firefly-arc-env \
   --from-literal=LANGFUSE_PUBLIC_KEY=pk-lf-… --from-literal=LANGFUSE_SECRET_KEY=sk-lf-…
 ```
 
-Danach `kubectl -n firefly-arc rollout restart deploy/firefly-arc-profile-service`, damit der Service die Werte liest.
+Then run `kubectl -n firefly-arc rollout restart deploy/firefly-arc-profile-service` so that the service reads the values.
 
-**Anmeldung:** Ohne weitere Einstellung teilen sich alle das Profil `auth.defaultUserId`. Damit jeder nur das eigene Profil sieht, in Argo CD den Parameter `auth.portalUrl` auf den Service des App-Portals setzen (Name im App-Baum des Portals):
+**Sign-in:** Without further settings, everyone shares the profile `auth.defaultUserId`. So that everyone only sees their own profile, set the parameter `auth.portalUrl` in Argo CD to the service of the app portal (name in the app tree of the portal):
 
 ```yaml
 helm:
   parameters:
     - name: auth.portalUrl
-      value: http://app-portal   # anderer Namespace: http://app-portal.<namespace>.svc
+      value: http://app-portal   # different namespace: http://app-portal.<namespace>.svc
 ```
 
-Das bisher gemeinsame Profil bleibt gespeichert, sichtbar ist es danach nur noch für Admins. Alternativ kann ein Login-Proxy die Kennung als Header setzen: dann `auth.defaultUserId: ""` und ggf. `auth.userHeader`. Der Proxy muss einen vom Browser mitgeschickten Header überschreiben.
+The profile shared so far stays stored but is then only visible to admins. Alternatively, a login proxy can set the identifier as a header: then `auth.defaultUserId: ""` and, if needed, `auth.userHeader`. The proxy must overwrite a header sent by the browser.
 
-Chart prüfen:
+Check the chart:
 
 ```bash
 helm lint charts/firefly-arc -f charts/firefly-arc/values-prod.yaml --strict
 helm template firefly-arc charts/firefly-arc -f charts/firefly-arc/values-prod.yaml
 ```
 
-## Tracing mit Langfuse
+## Tracing with Langfuse
 
-Jeder Lebenslauf-Import kann als Trace in [Langfuse](https://langfuse.com) erscheinen: Wer hat importiert, wie lange hat die Text-Extraktion gedauert, welches Modell lief, welche Prompts und Antworten, wie viele Tokens, wo ist ein Fehler aufgetreten. Ohne Keys ist das Tracing aus und der Service verhält sich wie bisher.
+Every CV import can appear as a trace in [Langfuse](https://langfuse.com): who imported, how long the text extraction took, which model ran, which prompts and answers, how many tokens, where an error occurred. Without keys, tracing is off and the service behaves as before.
 
-Aufbau eines Traces `lebenslauf-import` (Benutzer = Mitarbeiterkennung, Tags `import` und der LLM-Anbieter):
+Structure of a trace `lebenslauf-import` (user = employee identifier, tags `import` and the LLM provider):
 
-- `text-extraktion`: Aufruf des Text-Extraktors
-- `llm-zuordnung-de` und `llm-zuordnung-en`: Generations mit Modell, Parametern, Prompt, Antwort und Tokens
-- `nachbearbeitung`: Bereinigung des Entwurfs
+- `text-extraktion`: call to the text extractor
+- `llm-zuordnung-de` and `llm-zuordnung-en`: generations with model, parameters, prompt, answer and tokens
+- `nachbearbeitung`: cleaning up the draft
 
-**Langfuse lokal mitstarten** (Daten bleiben auf dem Rechner):
+**Start Langfuse locally alongside** (data stays on the computer):
 
-1. In `.env` die Langfuse-Zeilen aus `.env.example` übernehmen und `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` und `LANGFUSE_ADMIN_PASSWORD` setzen. Die Keys sind frei wählbar (`pk-lf-…` / `sk-lf-…`); Langfuse legt beim ersten Start damit das Projekt „firefly-ARC“ und den Admin-Zugang an.
+1. Copy the Langfuse lines from `.env.example` into `.env` and set `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_ADMIN_PASSWORD`. You can choose the keys freely (`pk-lf-…` / `sk-lf-…`); at the first start, Langfuse uses them to create the project “firefly-ARC” and the admin access.
 2. `docker compose --profile langfuse up -d --build`
-3. <http://localhost:3100> öffnen, mit `LANGFUSE_ADMIN_EMAIL` (Standard `admin@firefly.local`) und dem Passwort anmelden, einen Lebenslauf importieren, unter „Tracing“ nachsehen.
+3. Open <http://localhost:3100>, sign in with `LANGFUSE_ADMIN_EMAIL` (default `admin@firefly.local`) and the password, import a CV and look under “Tracing”.
 
-Ohne `--profile langfuse` startet Langfuse nicht mit; der Profil-Service versucht dann zwar zu senden, das schadet aber nicht. Langfuse braucht zusätzlich Postgres, ClickHouse, Redis und MinIO (ca. 2–3 GB RAM). Die Passwörter dieser Dienste in `docker-compose.yml` sind nur für den lokalen Betrieb gedacht.
+Without `--profile langfuse`, Langfuse does not start; the profile service then still tries to send, which does no harm. Langfuse additionally needs Postgres, ClickHouse, Redis and MinIO (approx. 2–3 GB of RAM). The passwords of these services in `docker-compose.yml` are only meant for local operation.
 
-**Vorhandenes Langfuse oder Langfuse Cloud:** Keys aus den Projekteinstellungen dort eintragen und `LANGFUSE_BASE_URL` setzen (z. B. `https://cloud.langfuse.com`). Dann gehen Lebenslauftexte an diesen Dienst. Mit `LANGFUSE_CAPTURE_CONTENT=false` werden keine Inhalte (Lebenslauftext, Dateiname, Prompts, Antworten) übertragen, nur Ablauf, Dauer, Modell, Tokens und Fehler.
+**Existing Langfuse or Langfuse Cloud:** Enter the keys from the project settings there and set `LANGFUSE_BASE_URL` (e.g. `https://cloud.langfuse.com`). CV texts then go to this service. With `LANGFUSE_CAPTURE_CONTENT=false`, no contents (CV text, file name, prompts, answers) are transferred, only sequence, duration, model, tokens and errors.
 
-## Struktur
+## Structure
 
 ```
 docker-compose.yml
-charts/firefly-arc/          Helm-Chart für Argo CD (values-prod.yaml = Cluster-Werte)
-argocd/application.yaml      Argo-CD-Application als Referenz
-ollama-model/Dockerfile      Image mit fertig geladenem Modell (Cluster ohne Internet)
-frontend/                    Oberfläche (statisch, ohne Build-Schritt) + nginx
-  public/schema.js           Europass-Felder – steuert Formular und Vorschau
-  public/app.js              Einstieg: geöffnetes Profil laden, anzeigen, speichern, importieren
-  public/profile.js          Profil-Objekt: leer anlegen, geladene Profile angleichen, zum Speichern aufbereiten
-  public/form.js             Formular: Abschnitte und Listeneinträge
-  public/fields.js           Einzelne Eingabefelder (Schlagwörter in tags.js, Foto in photo.js)
-  public/api.js              Zugriff auf den Profil-Service
-  public/storage.js          Lokale Ablage im Browser
-  public/proofread.js        Korrekturvorschläge beim Tippen (Textarbeit in proofread-text.js)
-  public/translate.js        Ganzes Profil übersetzen: Knopf, Ablauf, Vorschlag einsetzen (Texte sammeln in translate-texts.js)
-  public/project-search.js   Projektreferenzen im Profil suchen
-  public/linked-projects.js  Verknüpfte Projektreferenzen im Profil aktuell halten und anzeigen
-  public/hornet/             Fenster „Projektreferenzen“ (Einstieg view.js, Aussehen hornet.css)
-    formular.js, felder.js   Formular: Ablauf und Eingabefelder (Prüfung in pruefung.js)
-    tabelle.js, filter.js    Tabelle, Suche, Filter, Sortierung
-    steckbrief.js            Steckbrief einer Referenz
-    panels.js                Seitenpanels öffnen und schließen
-  public/views.js            Wechsel zwischen „Mein Profil“ und „Projektreferenzen“
-  public/versions.js         Profilversionen wechseln, anlegen, bearbeiten, löschen
-  public/datenmodell.yaml    Datenmodell: Sammlungen, Dokumente, Felder (JSON Schema als YAML)
-  public/data-model.js       Datenmodell ansehen: ER-Diagramm und YAML
-  public/firefly.js          Glühwürmchen, das der Maus folgt
-  public/img/favicon.svg     Glühwürmchen als Favicon
-  public/dom.js              Helfer zum Bauen von DOM-Elementen (html.js: Text in HTML einsetzen)
-  public/status.js           Statuszeile: Text-Extraktor und LLM erreichbar?
-  public/preview.js          Lebenslauf-Vorschau
-  public/i18n.js             Eingabesprache, Datumsformate (static-text.js: Beschriftungen in index.html)
-  public/en.js               Englische Beschriftungen für Formular und Lebenslauf
-  public/tokens.css          Design-Tokens: Farben, Schriften, Textgrößen, Abstände (hier das Aussehen ändern)
-  public/styles.css          Aufbau der Bausteine, liest alle Werte aus tokens.css
-docs/er-diagramm.py          Zeichnet aus datenmodell.yaml das ER-Diagramm für die Oberfläche
-sbom/                        Software-Stückliste (SBOM) und das Skript dazu
-services/profile-service/    Python-Microservice (FastAPI + PyMongo Async)
-  app/main.py                Aufbau der Anwendung
-  app/routes/                REST-Endpunkte: Profil und Import, Versionen, Admin-Sicht, Schreibhilfen, Projektreferenzen, Status
-  app/auth.py                Anmeldung über das App-Portal, Rollen
-  app/profiles.py            Prüfung, Ausgabe und Speichern eines Profils
-  app/db.py                  MongoDB-Anbindung
-  app/hornet/                Projektreferenzen: Prüfung, Speichern, Word/CSV, Dokument auslesen, Formulierungsvorschläge, Übernahme
-  app/llm_settings.py        KI-Verbindung: Werte aus der Umgebung, Erreichbarkeit prüfen
-  app/llm.py                 Gemeinsames für LLM-Anfragen, Textanfragen für die Schreibhilfen
-  app/json_schema.py         Bausteine für die Antwortschemas des LLM
-  app/uploads.py             Hochgeladene Dateien prüfen und ihren Text auslesen lassen
-  app/cv_import.py           Lebenslauf-Import: Ergebnis des LLM aufbereiten
-  app/cv_llm.py              Lebenslauf-Import: Anfrage an Ollama oder OpenAI-kompatible Server
-  app/cv_schema.py           Lebenslauf-Import: Zielschema und Anweisung für das LLM
-  app/proofread.py           Korrekturvorschläge: Anweisung und Wortvergleich
-  app/translate.py           Übersetzung der Texte eines Abschnitts (Deutsch/Englisch)
-  app/demo.py                Dummy-Daten laden und entfernen (Daten in demo_data.json)
-  app/tracing.py             Langfuse-Tracing (optional)
-  tests/                     API-Tests (pytest, benötigen eine laufende MongoDB)
-services/text-extractor/     Python-Microservice: Text aus PDF/.docx (POST /extract)
+charts/firefly-arc/          Helm chart for Argo CD (values-prod.yaml = cluster values)
+argocd/application.yaml      Argo CD application for reference
+ollama-model/Dockerfile      image with the model already loaded (cluster without internet)
+frontend/                    interface (static, no build step) + nginx
+  public/schema.js           Europass fields – controls form and preview
+  public/app.js              entry point: load, show, save, import the open profile
+  public/profile.js          profile object: create empty, align loaded profiles, prepare for saving
+  public/form.js             form: sections and list entries
+  public/fields.js           individual input fields (keywords in tags.js, photo in photo.js)
+  public/api.js              access to the profile service
+  public/storage.js          local storage in the browser
+  public/proofread.js        suggested corrections while typing (text work in proofread-text.js)
+  public/translate.js        translate the whole profile: button, sequence, insert the draft (collecting texts in translate-texts.js)
+  public/project-search.js   search project references in the profile
+  public/linked-projects.js  keep linked project references in the profile up to date and show them
+  public/hornet/             window “Project references” (entry point view.js, look hornet.css, English texts lang-en.js)
+    formular.js, felder.js   form: sequence and input fields (validation in pruefung.js)
+    tabelle.js, filter.js    table, search, filters, sorting
+    steckbrief.js            fact sheet of a reference
+    panels.js                open and close side panels
+  public/views.js            switch between “My profile” and “Project references”
+  public/versions.js         switch, create, edit, delete profile versions
+  public/datenmodell.yaml    data model: collections, documents, fields (JSON Schema as YAML)
+  public/data-model.js       view the data model: ER diagram and YAML
+  public/firefly.js          firefly that follows the mouse
+  public/img/favicon.svg     firefly as favicon
+  public/dom.js              helpers for building DOM elements (html.js: insert text into HTML)
+  public/status.js           status line: text extractor and LLM reachable?
+  public/preview.js          CV preview
+  public/i18n.js             language, date formats (static-text.js: labels in index.html)
+  public/en.js               English labels for form and CV
+  public/lang.js             applies the English texts to the window “Project references”
+  public/tokens.css          design tokens: colours, fonts, text sizes, spacing (change the look here)
+  public/styles.css          structure of the building blocks, reads all values from tokens.css
+docs/er-diagramm.py          draws the ER diagram for the interface from datenmodell.yaml
+sbom/                        software bill of materials (SBOM) and its script
+services/profile-service/    Python microservice (FastAPI + PyMongo Async)
+  app/main.py                structure of the application
+  app/routes/                REST endpoints: profile and import, versions, admin view, writing aids, project references, status
+  app/auth.py                sign-in through the app portal, roles
+  app/profiles.py            validation, output and saving of a profile
+  app/db.py                  MongoDB connection
+  app/hornet/                project references: validation, saving, Word/CSV, reading documents, wording suggestions, takeover
+  app/llm_settings.py        AI connection: values from the environment, check reachability
+  app/llm.py                 shared code for LLM requests, text requests for the writing aids
+  app/json_schema.py         building blocks for the answer schemas of the LLM
+  app/uploads.py             check uploaded files and have their text extracted
+  app/cv_import.py           CV import: prepare the result of the LLM
+  app/cv_llm.py              CV import: request to Ollama or OpenAI-compatible servers
+  app/cv_schema.py           CV import: target schema and instruction for the LLM
+  app/proofread.py           suggested corrections: instruction and word comparison
+  app/translate.py           translation of the texts of a section (German/English)
+  app/demo.py                load and remove dummy data (data in demo_data.json)
+  app/tracing.py             Langfuse tracing (optional)
+  tests/                     API tests (pytest, need a running MongoDB; test_lang.py does not)
+services/text-extractor/     Python microservice: text from PDF/.docx (POST /extract)
 ```
 
-Neue Felder ergänzt man in `frontend/public/schema.js` (Formular), in `frontend/public/datenmodell.yaml` (Beschreibung des Datenmodells, danach `python docs/er-diagramm.py`) und bei Bedarf in `frontend/public/preview.js` (Darstellung). Der Service speichert das Profil-Dokument so, wie es kommt, und muss dafür nicht angepasst werden.
+New fields are added in `frontend/public/schema.js` (form), in `frontend/public/datenmodell.yaml` (description of the data model, then `python docs/er-diagramm.py`) and, if needed, in `frontend/public/preview.js` (display). The service stores the profile document as it arrives and does not have to be adapted for this.
 
 ## SBOM
 
-`sbom/firefly-arc.cdx.json` ist die Software-Stückliste der ganzen Anwendung im Format CycloneDX 1.6: alle Container-Images (eigene und fremde) mit Digest, darin die Betriebssystem- und Sprachpakete mit Version und, soweit bekannt, Lizenz, dazu das Sprachmodell. Die Langfuse-Images sind als `optional` markiert. Die Datei lässt sich z. B. in Dependency-Track laden.
+`sbom/firefly-arc.cdx.json` is the software bill of materials of the whole application in the format CycloneDX 1.6: all container images (own and third-party) with digest, containing the operating system and language packages with version and, as far as known, licence, plus the language model. The Langfuse images are marked as `optional`. The file can be loaded into Dependency-Track, for example.
 
-Sie beschreibt den Stand, der in `metadata.component.version` steht (linux/amd64), und wird nicht automatisch erneuert. Nach geänderten Abhängigkeiten oder Images neu erzeugen, mit [Syft](https://github.com/anchore/syft) im `PATH` und angemeldet an `dhi.io`:
+It describes the state given in `metadata.component.version` (linux/amd64) and is not renewed automatically. After dependencies or images have changed, create it again, with [Syft](https://github.com/anchore/syft) in the `PATH` and signed in at `dhi.io`:
 
 ```bash
 python sbom/generate.py
 ```
 
-Nicht enthalten: Test-Pakete (`requirements-dev.txt`) und die GitHub Actions, weil sie nicht ausgeliefert werden. Das Modell-Image ist mehrere GB groß und steht deshalb von Hand in `sbom/ollama-model.json`; wurde es neu gebaut, bricht das Skript mit einem Hinweis ab.
+Not included: test packages (`requirements-dev.txt`) and the GitHub Actions, because they are not delivered. The model image is several GB in size and is therefore entered by hand in `sbom/ollama-model.json`; if it was rebuilt, the script stops with a hint.
 
-## Aussehen anpassen
+## Adjusting the look
 
-Alle visuellen Werte stehen zentral in `frontend/public/tokens.css` als CSS-Variablen, jeweils mit Kommentar, wo sie wirken. Wert ändern, speichern, Seite neu laden (Strg+F5), fertig. Kein Build nötig; im Docker-Betrieb `docker compose up -d --build frontend`.
+All visual values are kept centrally in `frontend/public/tokens.css` as CSS variables, each with a comment saying where they take effect. Change the value, save, reload the page (Ctrl+F5), done. No build is needed; with Docker, run `docker compose up -d --build frontend`.
 
-- **Alle Texte größer oder kleiner:** `--ui-text-scale` (z. B. `1.1` = 10 % größer). Für den Lebenslauf getrennt: `--cv-text-scale`.
-- **Einzelne Textgrößen:** `--text-label` (Feldbeschriftungen), `--text-page-title`, `--text-section-title` usw.
-- **Abstände und Padding:** `--editor-padding`, `--form-padding`, `--input-padding`, `--button-padding`, `--field-gap-y` usw.
-- **Rundungen:** `--radius-card`, `--radius-button`, `--radius-input` usw.
-- **Farben:** heller Modus in Abschnitt 6, dunkler Modus in Abschnitt 8. Der Lebenslauf hat eigene Farben (`--cv-…`) und bleibt in beiden Modi hell.
+- **All texts larger or smaller:** `--ui-text-scale` (e.g. `1.1` = 10 % larger). Separately for the CV: `--cv-text-scale`.
+- **Individual text sizes:** `--text-label` (field labels), `--text-page-title`, `--text-section-title` etc.
+- **Spacing and padding:** `--editor-padding`, `--form-padding`, `--input-padding`, `--button-padding`, `--field-gap-y` etc.
+- **Rounded corners:** `--radius-card`, `--radius-button`, `--radius-input` etc.
+- **Colours:** light mode in section 6, dark mode in section 8. The CV has its own colours (`--cv-…`) and stays light in both modes.
 
-`styles.css` muss man dafür nicht anfassen.
+You do not have to touch `styles.css` for this.
 
 ## Tests
 
@@ -444,6 +454,6 @@ cd services/profile-service
 pip install -r requirements-dev.txt
 set MONGODB_URI=mongodb://localhost:27018   # Linux/macOS: export ...
 pytest
-# Text-Extraktor (ohne Datenbank):
+# Text extractor (without a database):
 cd ../text-extractor && pip install -r requirements-dev.txt && pytest
 ```

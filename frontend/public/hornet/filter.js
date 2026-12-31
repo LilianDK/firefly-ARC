@@ -106,7 +106,8 @@ export function fillYears() {
   for (const id of YEAR_FILTERS) {
     const select = field(id);
     const current = select.value;
-    select.innerHTML = select.options[0].outerHTML + options(id, list);
+    select.replaceChildren(select.options[0]);   // „alle“ bleibt dasselbe Element, sonst ginge der deutsche Text verloren
+    select.insertAdjacentHTML('beforeend', options(id, list));
     if (list.includes(Number(current))) select.value = current;
   }
 }
