@@ -59,6 +59,13 @@ x-datenbank:
       dokument: "#/$defs/Uebersetzung"
       indizes:
         - felder: { refId: 1 }
+    profile_translations:
+      beschreibung: >-
+        Herkunft der Übersetzungen eines Lebenslaufs, ein Eintrag je Klick auf „Übersetzen“. Enthält nie Texte.
+      dokument: "#/$defs/Profiluebersetzung"
+      indizes:
+        - felder: { ownerId: 1, run: 1 }
+          eindeutig: true
     counters:
       beschreibung: >-
         Nur intern. refnr merkt sich die zuletzt vergebene Referenznummer (last), takeover, wann und wie viele
@@ -70,6 +77,11 @@ x-datenbank:
       hinweis: >-
         Gleiche Kennung, von der Datenbank nicht erzwungen. Versionen kann es auch geben,
         wenn noch keine Standardversion gespeichert ist.
+    - von: profile_translations.ownerId
+      nach: profiles.ownerId
+      art: n:1
+      hinweis: >-
+        Gleiche Kennung, von der Datenbank nicht erzwungen. Übersetzen geht auch, bevor das Profil gespeichert ist.
     - von: translation_log.refId
       nach: project_references._id
       art: n:1
@@ -216,6 +228,22 @@ $defs:
       prompt_version: { type: string, description: "Version der Anweisung an das Modell" }
       user: { type: string, description: "Kennung der Person, die die Quelle geschrieben hat" }
       at: { type: string, description: "Zeitpunkt der Übersetzung" }
+
+  Profiluebersetzung:
+    title: Herkunft einer Übersetzung des Lebenslaufs (Sammlung profile_translations)
+    type: object
+    additionalProperties: false
+    required: [_id, ownerId, run, source, target, count, model, prompt_version, at]
+    properties:
+      _id: { description: "Von MongoDB vergeben" }
+      ownerId: { type: string, description: "Kennung der Person, der das Profil gehört und die übersetzt hat" }
+      run: { type: string, description: "Kennung des Durchgangs" }
+      source: { enum: [de, en], description: "Fassung, aus der übersetzt wurde" }
+      target: { enum: [de, en], description: "Fassung, in die übersetzt wurde" }
+      count: { type: integer, description: "Anzahl der übersetzten Texte" }
+      model: { type: string, description: "Modell, das übersetzt hat" }
+      prompt_version: { type: string, description: "Version der Anweisung an das Modell" }
+      at: { type: string, description: "Zeitpunkt der letzten Übersetzung in diesem Durchgang" }
 
   # ================================================================ Lebenslauf
 

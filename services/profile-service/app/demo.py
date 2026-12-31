@@ -47,6 +47,7 @@ async def remove() -> str:
     profiles, references = read()
     owners = {"ownerId": {"$in": [p["ownerId"] for p in profiles]}}
     await database.versions.delete_many(owners)
+    await database.profile_translations.delete_many(owners)
     removed = (await database.profiles.delete_many(owners)).deleted_count
     refs = (await database.references.delete_many({"_id": {"$in": [r["_id"] for r in references]}})).deleted_count
     return f"{removed} Dummy-Profile und {refs} Dummy-Referenzen entfernt"

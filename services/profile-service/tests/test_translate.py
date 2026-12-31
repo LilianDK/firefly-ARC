@@ -5,6 +5,8 @@ import json
 import httpx
 import pytest
 
+from app.db import database
+
 
 def answer(content):
     return lambda _r: httpx.Response(200, json={"message": {"content": json.dumps(content)}})
@@ -44,3 +46,23 @@ def test_ungueltige_eingaben(llm):
         assert post(llm, texts).status_code == 400
     assert llm["client"].post("/api/translate", json=["de"]).status_code == 400
     assert llm["calls"] == []
+
+
+def test_herkunft_ohne_texte(llm):
+    """Ein Eintrag je Durchgang, nur für die Person selbst und ohne ein Wort aus dem Lebenslauf."""
+    client, sammlung = llm["client"], database.profile_translations
+    client.portal.call(sammlung.delete_many, {})
+    llm["answer"] = answer({"a": "Geheime Leitung"})
+    for _ in range(2):
+        assert client.post("/api/translate", json={"lang": "de", "source": "en", "run": "r-1", "texts": {"a": "Secret lead"}}).status_code == 200
+    eintraege = client.get("/api/translations").json()
+    assert len(eintraege) == 1
+    assert (eintraege[0]["source"], eintraege[0]["target"], eintraege[0]["count"], eintraege[0]["model"]) == ("en", "de", 2, "qwen2.5:7b")
+    assert eintraege[0]["at"] and eintraege[0]["prompt_version"] and eintraege[0]["user"]
+    gespeichert = client.portal.call(sammlung.find_one, {})
+    assert "Geheime" not in str(gespeichert) and "Secret" not in str(gespeichert)
+    llm["answer"] = lambda _r: httpx.Response(500)   # gescheitert: kein Eintrag
+    client.post("/api/translate", json={"lang": "de", "run": "r-2", "texts": {"a": "x"}})
+    assert len(client.get("/api/translations").json()) == 1
+    assert client.post("/api/translate", json={"lang": "de", "run": "../x", "texts": {"a": "x"}}).status_code == 400
+    client.portal.call(sammlung.delete_many, {})

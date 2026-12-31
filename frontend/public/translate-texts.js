@@ -58,10 +58,10 @@ function split(group) {
 // ---------- Übersetzen ----------
 
 /** Texte eines Eintrags übersetzen und einsetzen. Gibt zurück, wie viele es waren. */
-async function translateBatch(batch, lang, signal) {
+async function translateBatch(batch, lang, signal, origin) {
   const names = batch.map((s, n) => `${s.name}_${n + 1}`);
   const texts = Object.fromEntries(batch.map((s, n) => [names[n], s.text]));
-  const translated = (await api('/translate', { method: 'POST', body: JSON.stringify({ lang, texts }), signal })).texts;
+  const translated = (await api('/translate', { method: 'POST', body: JSON.stringify({ lang, texts, ...origin }), signal })).texts;
   let done = 0;
   batch.forEach((s, n) => {
     const text = translated[names[n]];
@@ -72,15 +72,17 @@ async function translateBatch(batch, lang, signal) {
   return done;
 }
 
-/** Übersetzt die Textstellen in `profile` direkt. Gibt zurück, wie viele unverändert blieben. */
-export async function translateProfile(profile, lang, signal, onProgress) {
+/** Übersetzt die Textstellen in `profile` direkt, aus der Fassung `source`. Gibt zurück, wie viele unverändert blieben. */
+export async function translateProfile(profile, lang, source, signal, onProgress) {
+  // Der Service hält fest, wann welches Modell übersetzt hat: ein Eintrag je Durchgang, ohne Texte
+  const origin = { source, run: `${Date.now()}-${Math.random().toString(36).slice(2)}` };
   const batches = groups(profile, lang);
   let done = 0;
   let unreadable = null;
   for (const [i, batch] of batches.entries()) {
     onProgress(i, batches.length);
     try {
-      done += await translateBatch(batch, lang, signal);
+      done += await translateBatch(batch, lang, signal, origin);
     } catch (err) {
       // Unbrauchbare Antwort zu einem Abschnitt: die übrigen trotzdem übersetzen
       if (err.status !== 502) throw err;

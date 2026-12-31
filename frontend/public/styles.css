@@ -275,6 +275,8 @@ details.section[open] > summary { color: var(--ink); }
 .translate button.primary { font-size: var(--text-body); }
 .translate p { margin: 0; flex-basis: 100%; }
 .translate .translate-done { color: var(--ink); }
+.translate-log { margin: 0 0 1rem; font-size: .875rem; }
+.translate-log summary { cursor: pointer; }
 .translate .translate-error { color: var(--danger); }
 .form[inert] { opacity: .5; }
 

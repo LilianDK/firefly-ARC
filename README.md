@@ -51,7 +51,7 @@ In the project references, German and English have equal rank. Whoever changes a
 - **Lineage:** every translation is recorded in the collection `translation_log` with source, translation, direction, time, model, prompt version and person. The fact sheet shows it under “Übersetzungen” (translations), the API under `GET /api/referenzen/{id}/uebersetzungen`. The server log contains direction, model and prompt version, but never a text. If a reference is deleted, its entries are deleted as well.
 - **API:** the header `X-Language: de` or `en` sets the language of the texts in requests and answers, without it German applies. On `PUT`, the list `geaendert` names the fields that were really changed. Search, exports, the Word fact sheet and the profiles use the German version. Corrections, wording suggestions and values read from a document come in the language of the form.
 
-The **CV** is different: its German and English versions are maintained separately, and a translation only happens on click (see “Translate the whole profile”).
+The **CV** is different: its German and English versions are maintained separately, and a translation only happens on click (see “Translate the whole profile”). A CV is personal data, so its lineage contains no text: the collection `profile_translations` holds one entry per click with direction, time, model, prompt version, person and number of texts. It is shown under “Bisherige Übersetzungen” (previous translations) and at `GET /api/translations`, only for the person the CV belongs to. The server log says nothing about it.
 
 The rules and the prompt are in `app/bilingual.py`, the storage is in `app/hornet/uebersetzung.py`.
 
@@ -127,7 +127,8 @@ Locally with the portal: start `python server/server.py` in the portal repositor
 | GET | `/api/admin/profiles` | Admins only: `{profiles: [{ownerId, name, jobTitle, updatedAt, versions}]}`, most recently maintained first |
 | GET | `/api/admin/profiles/{ownerId}` | Admins only: version of a person maintained last, read-only |
 | POST | `/api/me/import` | Upload a CV (multipart, field `file`), answer: draft profile `{de, en}`, stores nothing |
-| POST | `/api/translate` | Translate the texts of a section, body `{lang, texts: {name: text}}` with `lang` as the target language, answer `{texts}`, stores nothing |
+| POST | `/api/translate` | Translate the texts of a section, body `{lang, texts: {name: text}, source, run}` with `lang` as the target language, answer `{texts}`. Stores no text, only the lineage, one entry per `run` |
+| GET | `/api/translations` | Lineage of the translations of your own CV: `{source, target, count, model, prompt_version, at, user}`, without texts |
 | POST | `/api/formulierungen` | Turn notes for a field of a project reference into proper wording, body `{feld, text}`, answer `{vorschlaege: [{fassung, text, neueZahlen}]}`, stores nothing |
 | POST | `/api/proofread` | Check one line, body `{lang, text}`, answer `{corrections: [{start, end, original, replacement}]}`, stores nothing |
 | GET | `/api/hornet/projects?q=…` | Search project references for the profile, answer `{projects, total}` (at most 20 matches) |

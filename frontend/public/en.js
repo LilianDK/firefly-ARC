@@ -196,6 +196,10 @@ export const EN = {
   'Erster Vorschlag eingefügt. Bitte prüfen und dann speichern.': 'First draft inserted. Please review it, then save.',
   'Nicht übersetzte Angaben': 'Entries not translated',
   'Vorschlag verwerfen': 'Discard draft',
+  'Bisherige Übersetzungen': 'Previous translations',
+  'Texte': 'texts',
+  'Modell': 'model',
+  'Anweisung Version': 'prompt version',
   'Das Sprachmodell hat keine Übersetzung geliefert.': 'The language model did not return a translation.',
   // Die beiden Fenster
   'Bereiche': 'Sections',
