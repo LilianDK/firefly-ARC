@@ -58,7 +58,7 @@ function start() {
   initPanels(isVisible);
   setInterval(refreshVisible, REFRESH_MS);
   window.addEventListener('focus', refreshVisible);
-  document.addEventListener('lang:change', render);   // Zahlen und Daten in der Schreibweise der Sprache
+  document.addEventListener('lang:change', () => { render(); refreshVisible(); });   // Zahlen in der neuen Schreibweise, Texte in der neuen Sprache
 }
 
 /** Ansicht wurde geöffnet: beim ersten Mal aufbauen, danach nur neu laden. */

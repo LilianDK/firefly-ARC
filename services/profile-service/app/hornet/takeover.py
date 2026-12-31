@@ -14,7 +14,7 @@ from pymongo.errors import PyMongoError
 from .. import config
 from ..db import database
 from ..profiles import now_utc
-from . import store
+from . import store, uebersetzung
 from .models import Referenz, ReferenzIn
 
 log = logging.getLogger("profile-service")
@@ -54,6 +54,7 @@ async def take_over() -> int:
                "createdAt": store.parse_time(ref.createdAt), "updatedAt": store.parse_time(ref.updatedAt)}
         result = await database.references.update_one({"_id": ref.id}, {"$setOnInsert": doc}, upsert=True)
         added += result.upserted_id is not None
+    uebersetzung.arbeiter.wake()
     await database.counters.update_one({"_id": MARKER}, {"$set": {"at": now_utc(), "count": added}}, upsert=True)
     return added
 

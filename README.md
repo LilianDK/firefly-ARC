@@ -11,7 +11,7 @@ Maintain employee profiles in the **Europass format**: the form with all Europas
 | `text-extractor` | Python 3.13, FastAPI, pypdf, python-docx | internal | Reads the text from PDF and Word files (.docx) |
 | `ollama` | Ollama | internal | Local LLM (default `qwen2.5:7b`), assigns the text to the fields during the import |
 | `ollama-pull` | Ollama | – | Downloads the model at the first start and then exits (only locally with Docker Compose; for the cluster see “LLM (local, without internet)”) |
-| `mongo` | MongoDB Community 4.4 | 27018 | Database `firefly_arc`, collections `profiles` (standard version) and `profile_versions` (further versions), `project_references` (project references) and `counters` (internal) |
+| `mongo` | MongoDB Community 4.4 | 27018 | Database `firefly_arc`, collections `profiles` (standard version) and `profile_versions` (further versions), `project_references` (project references), `translation_log` (lineage of their translations) and `counters` (internal) |
 | `langfuse-*` | Langfuse 4 (optional, profile `langfuse`) | 3100 | Tracing of the LLM calls during the import |
 
 ## Getting started (recommended: Docker)
@@ -37,9 +37,23 @@ Then open in the browser: <http://localhost:3000>
 The interface is available in German and English, in both windows. The switch DE/EN in the header selects the language, and the browser remembers it. Without a choice, firefly follows the language of the browser. Switching keeps everything that has been typed.
 
 - **My profile:** the switch also selects which version of the CV you edit, German or English. The two versions are stored separately, and “Translate profile to English” or “Profil auf Deutsch übersetzen” fills one from the other (see “Features”).
-- **Project references:** the switch changes the interface, the selection lists, the messages of the server, numbers and dates. The entries stay as people wrote them, and selection values such as `Energie` or `Vertraulich` are stored in German. The Word fact sheet and the exports stay in German.
+- **Project references:** the switch changes the interface, the selection lists, the messages of the server, numbers and dates. Descriptions are translated in both directions, see “Translation of the entries”. Names stay as people wrote them, and selection values such as `Energie` or `Vertraulich` are stored in German. The Word fact sheet and the exports stay in German.
 
 German is the language in the code. For “My profile”, the English texts are in `frontend/public/en.js` (used by `t()` in `i18n.js`). For “Project references” they are in `frontend/public/hornet/lang-en.js`; `frontend/public/lang.js` applies them to the area `#hornet`, except for elements with `translate="no"`. `services/profile-service/tests/test_lang.py` fails if a text of this window or a message of its server has no English version.
+
+### Translation of the entries
+
+In the project references, German and English have equal rank. Whoever changes a text in one language makes it the source, and the connected LLM overwrites the other version in the background. A translation never starts another one.
+
+- **Fields:** project description, initial situation, challenges, solution and other information. Entries of fewer than three words are the same in both languages. Names, department codes and links are not translated.
+- **Without a model:** the text is saved, the other version stays as it was and is marked “Übersetzung ausstehend” (translation pending). The service tries again after every save and every 5 minutes. Texts from before this function count as German and are translated the same way.
+- **Check:** an answer that is empty, far too long or short, or that has lost a number is rejected, and the translation stays pending until the next restart or change.
+- **Lineage:** every translation is recorded in the collection `translation_log` with source, translation, direction, time, model, prompt version and person. The fact sheet shows it under “Übersetzungen” (translations), the API under `GET /api/referenzen/{id}/uebersetzungen`. The server log contains direction, model and prompt version, but never a text. If a reference is deleted, its entries are deleted as well.
+- **API:** the header `X-Language: de` or `en` sets the language of the texts in requests and answers, without it German applies. On `PUT`, the list `geaendert` names the fields that were really changed. Search, exports, the Word fact sheet and the profiles use the German version. Corrections, wording suggestions and values read from a document come in the language of the form.
+
+The **CV** is different: its German and English versions are maintained separately, and a translation only happens on click (see “Translate the whole profile”).
+
+The rules and the prompt are in `app/bilingual.py`, the storage is in `app/hornet/uebersetzung.py`.
 
 ## Dummy data for trying things out
 
@@ -120,6 +134,7 @@ Locally with the portal: start `python server/server.py` in the portal repositor
 | POST | `/api/hornet/projects/lookup` | Current state of linked projects, body `{ids}`, answer `{projects, missing}` |
 | GET, POST | `/api/referenzen` | List project references (`?q=…&einheit=PT`) or create one |
 | GET, PUT, DELETE | `/api/referenzen/{id}` | Read, replace, delete a reference |
+| GET | `/api/referenzen/{id}/uebersetzungen` | Lineage of the translations of a reference, newest first |
 | GET | `/api/referenzen/{id}/steckbrief.docx` | One reference as a Word file |
 | POST | `/api/steckbriefe.docx` | Several references in one Word file, body `{ids}` |
 | POST | `/api/dokument-auslesen` | Suggest form values from PDF/Word (multipart, field `file`), answer `{felder}`, stores nothing |
@@ -412,6 +427,7 @@ services/profile-service/    Python microservice (FastAPI + PyMongo Async)
   app/cv_import.py           CV import: prepare the result of the LLM
   app/cv_llm.py              CV import: request to Ollama or OpenAI-compatible servers
   app/cv_schema.py           CV import: target schema and instruction for the LLM
+  app/bilingual.py           entries in two languages: rules, prompt, translation in the background
   app/proofread.py           suggested corrections: instruction and word comparison
   app/translate.py           translation of the texts of a section (German/English)
   app/demo.py                load and remove dummy data (data in demo_data.json)

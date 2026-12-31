@@ -26,12 +26,12 @@ async function send(path, headers, opts) {
 const JSON_TYPE = { 'Content-Type': 'application/json' };
 const readJson = (res) => res.json().catch(() => ({}));
 
-export const api = async (path, opts = {}) => readJson(await send(path, { ...JSON_TYPE }, opts));
+export const api = async (path, { headers, ...opts } = {}) => readJson(await send(path, { ...JSON_TYPE, ...headers }, opts));
 
-export async function upload(path, file) {
+export async function upload(path, file, headers = {}) {
   const form = new FormData();
   form.append('file', file);
-  return readJson(await send(path, {}, { method: 'POST', body: form }));
+  return readJson(await send(path, { ...headers }, { method: 'POST', body: form }));
 }
 
 /** Datei vom Service holen: { blob, filename }. */

@@ -10,6 +10,7 @@ from .. import llm_settings, proofread, translate
 from ..auth import current_user
 from ..hornet import formulierung
 from ..profiles import LANGUAGES
+from .references import text_language
 
 router = APIRouter(dependencies=[Depends(current_user)])
 
@@ -71,8 +72,10 @@ async def translate_texts(request: Request, fields: Fields):
 
 
 @router.post("/api/formulierungen")
-async def suggest_wording(request: Request, fields: Fields):
-    """Grobe Notizen eines Feldes einer Projektreferenz ausformulieren: {feld, text} -> {vorschlaege: [{fassung, text, neueZahlen}]}."""
+async def suggest_wording(request: Request, fields: Fields, lang: str = Depends(text_language)):
+    """Grobe Notizen eines Feldes einer Projektreferenz ausformulieren: {feld, text} -> {vorschlaege: [{fassung, text, neueZahlen}]}.
+
+    Die Vorschläge sind in der Sprache aus dem Header ``X-Language``."""
     feld, text = fields.get("feld"), fields.get("text")
     if not isinstance(feld, str) or feld not in formulierung.FELDER:
         raise HTTPException(400, f"„feld“ muss eines von {', '.join(formulierung.FELDER)} sein")
@@ -80,4 +83,4 @@ async def suggest_wording(request: Request, fields: Fields):
         raise HTTPException(400, "„text“ darf nicht leer sein")
     if len(text) > formulierung.MAX_CHARS:
         raise HTTPException(400, f"Der Text ist zu lang für Formulierungsvorschläge (höchstens {formulierung.MAX_CHARS} Zeichen).")
-    return {"vorschlaege": await _until_disconnect(request, formulierung.suggest(feld, text, llm_settings.current()))}
+    return {"vorschlaege": await _until_disconnect(request, formulierung.suggest(feld, text, llm_settings.current(), lang))}

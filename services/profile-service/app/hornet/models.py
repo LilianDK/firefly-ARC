@@ -6,6 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from .labels import KEIN_KRITIS, KLASSIFIZIERUNGEN, KRITIS, MAX_LAENGE, MONTH, STANDARD_KLASSIFIZIERUNG, THEMEN
+from .uebersetzung import FELDER
 
 KritisT = Literal[KRITIS]
 ThemaT = Literal[THEMEN]
@@ -43,6 +44,16 @@ class ReferenzIn(BaseModel):
     sharepoint: str = Field(default="", max_length=MAX_LAENGE["sharepoint"])  # Link zum SharePoint
     kritis: KritisT = KEIN_KRITIS  # KRITIS-Sektor, genau einer je Referenz
     themen: list[ThemaT] = Field(default_factory=list)  # Themen des Projekts, mehrere möglich
+
+    geaendert: list[str] | None = Field(default=None, exclude=True)  # Textfelder, die im Formular geändert wurden, für die Übersetzung
+
+    @model_validator(mode="before")
+    @classmethod
+    def unveraendertes_kuerzen(cls, data):
+        """Eine Übersetzung kann länger sein als die Eingabe erlaubt. Unveränderte Texte ersetzt der Server ohnehin durch den gespeicherten."""
+        if not isinstance(data, dict) or not isinstance(data.get("geaendert"), list):
+            return data
+        return {k: v[:MAX_LAENGE[k]] if k in FELDER and k not in data["geaendert"] and isinstance(v, str) else v for k, v in data.items()}
 
     @field_validator(*MAX_LAENGE, "von", "bis", mode="before")
     @classmethod
@@ -84,6 +95,7 @@ class Referenz(ReferenzIn):
     refnr: str = ""  # lesbare Nummer, z. B. hornet-arc-0001, wird nie wiederverwendet
     createdAt: str  # Zeitpunkt, zu dem die Referenz angelegt wurde
     updatedAt: str  # Zeitpunkt der letzten Änderung
+    uebersetzung: dict[str, dict[str, str]] = {}  # je Textfeld: source (Sprache der Quelle) und state (pending, translated, same)
 
 
 class UmbenennenIn(BaseModel):

@@ -15,7 +15,7 @@ from pymongo.errors import PyMongoError
 
 from . import config, tracing
 from .db import database
-from .hornet import takeover
+from .hornet import takeover, uebersetzung
 from .routes import admin, linking, profile, references, status, versions, writing
 
 log = logging.getLogger("profile-service")
@@ -46,7 +46,9 @@ async def lifespan(_app: FastAPI):
     await _connect_database()
     tracing.init()
     takeover_task = asyncio.create_task(takeover.run())
+    uebersetzung.start()
     yield
+    uebersetzung.arbeiter.stop()
     takeover_task.cancel()
     tracing.shutdown()
     await database.close()

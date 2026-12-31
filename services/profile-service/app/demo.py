@@ -36,7 +36,8 @@ async def load() -> str:
     for collection, key, docs in ((database.references, "_id", references), (database.profiles, "ownerId", profiles)):
         for doc in docs:
             await collection.update_one(
-                {key: doc[key]}, {"$set": {**doc, "updatedAt": now}, "$setOnInsert": {"createdAt": now}}, upsert=True
+                {key: doc[key]}, {"$set": {**doc, "updatedAt": now}, "$setOnInsert": {"createdAt": now}, "$unset": {"translations": ""}},
+                upsert=True,
             )
     return f"{len(profiles)} Dummy-Profile und {len(references)} Dummy-Referenzen geladen"
 

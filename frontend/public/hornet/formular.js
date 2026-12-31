@@ -6,7 +6,7 @@ import { api } from './api.js';
 import { STORAGE } from './config.js';
 import { clearUploadMessage, initDokument } from './dokument.js';
 import {
-  FORMULIERUNG_FIELDS, KORREKTUR_FIELDS, applySuggestion, fillForm, formValues, initFelder, input, openAllGroups, showErrors,
+  FORMULIERUNG_FIELDS, KORREKTUR_FIELDS, TRANSLATED_FIELDS, applySuggestion, fillForm, formValues, initFelder, input, openAllGroups, showErrors,
 } from './felder.js';
 import { initFormulierung, resetFormulierung } from './formulierung.js';
 import { initKorrektur, resetKorrektur, showLlmHint } from './korrektur.js';
@@ -15,10 +15,15 @@ import { createPanel } from './panels.js';
 import { findErrors } from './pruefung.js';
 import { state } from './zustand.js';
 
+const LANGUAGE_HINT = {
+  de: 'Die Texte dieses Formulars sind deutsch. Was Sie ändern, wird ins Englische übersetzt und ersetzt dort die bisherige Fassung.',
+  en: 'Die Texte dieses Formulars sind englisch. Was Sie ändern, wird ins Deutsche übersetzt und ersetzt dort die bisherige Fassung.',
+};
 const FOCUS_DELAY = 30;   // ms, bis das Panel sichtbar ist
 
 let panel;
 let editingId = null;     // Referenz im Formular (null = neu)
+let opened = {};          // Werte beim Öffnen
 let onSaved = async () => {};
 
 const setMessage = (text) => { $('#formMsg').textContent = text; };
@@ -35,6 +40,9 @@ export function openForm(r) {
   $('#panelTitle').textContent = r ? 'Referenz bearbeiten' : 'Neue Referenz';
   // Neu: die zuletzt verwendete Informationsquelle vorausfüllen
   fillForm(r || { abteilung: store(STORAGE.quelle) });
+  opened = formValues();
+  state.formLanguage = Lang.current;
+  $('#langHint').textContent = LANGUAGE_HINT[state.formLanguage];
   fillAbteilungen();
   showErrors([]);
   setMessage('');
@@ -50,8 +58,9 @@ export function openForm(r) {
 
 /** Legt die Referenz an oder ändert sie und gibt ihre Kennung zurück. */
 async function send(values) {
-  if (!editingId) return (await api.create(values)).id;
-  await api.update(editingId, values);
+  if (!editingId) return (await api.create(values, state.formLanguage)).id;
+  const geaendert = TRANSLATED_FIELDS.filter((key) => values[key] !== opened[key]);
+  await api.update(editingId, { ...values, geaendert }, state.formLanguage);
   return editingId;
 }
 

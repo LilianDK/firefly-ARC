@@ -9,6 +9,20 @@ import { $, closeable, el } from './dom.js';
 
 const RELEASES = [
   {
+    version: '0.4.0',
+    date: '2026-12-31',
+    de: [
+      'Texte der Projektreferenzen gibt es jetzt auf Deutsch und Englisch. Wer einen Text in einer Sprache ändert, überschreibt damit die andere Fassung, das Sprachmodell übersetzt im Hintergrund',
+      'Ist kein Modell erreichbar, steht am Text „Übersetzung ausstehend“, und die Übersetzung wird nachgeholt',
+      'Der Steckbrief zeigt unter „Übersetzungen“ zu jeder Übersetzung Quelle, Richtung, Zeitpunkt, Modell, Version der Anweisung und Person',
+    ],
+    en: [
+      'Texts of the project references are now available in German and English. Whoever changes a text in one language overwrites the other version, and the language model translates in the background',
+      'If no model can be reached, the text is marked “Translation pending”, and the translation is caught up on later',
+      'Under “Translations”, the fact sheet shows source, direction, time, model, prompt version and person of every translation',
+    ],
+  },
+  {
     version: '0.3.0',
     date: '2026-12-31',
     de: ['Der Sprachknopf DE/EN steht jetzt auch über den Projektreferenzen: Das ganze Fenster gibt es auf Deutsch und Englisch, mit Zahlen und Daten in der passenden Schreibweise'],

@@ -122,6 +122,25 @@ async def ask_json(s: LlmSettings, prompt: str, text: str, *, name: str, schema:
     return _read_answer(s, resp, name)
 
 
+async def ask_plain(s: LlmSettings, prompt: str, *, name: str, timeout: float) -> str:
+    """Eine Anweisung ans LLM, Antwort als einfacher Text ohne JSON."""
+    if not s.model:
+        raise HTTPException(503, "Kein Modell konfiguriert.")
+    payload: dict[str, Any] = {"model": s.model, "stream": False, "messages": [{"role": "user", "content": prompt}]}
+    max_tokens = 1024 + 2 * len(prompt)
+    if s.provider == "ollama":
+        payload |= {"keep_alive": KEEP_ALIVE, "options": {"temperature": 0, "num_ctx": config.OLLAMA_NUM_CTX, "num_predict": max_tokens}}
+    else:
+        payload |= {"temperature": 0, "max_tokens": min(max_tokens, config.LLM_MAX_TOKENS)}
+    resp = await _post(s, payload, name, timeout)
+    try:
+        body = resp.json()
+        message = body["message"] if s.provider == "ollama" else body["choices"][0]["message"]
+        return _THINK_RE.sub("", message["content"] or "").strip()
+    except (ValueError, KeyError, IndexError, TypeError) as exc:
+        raise _unreadable(name, type(exc).__name__)
+
+
 async def ask_text(s: LlmSettings, prompt: str, text: str, *, name: str, schema: dict, timeout: float) -> str:
     """Wie ``ask_json``, liefert das eine Textfeld aus ``schema``."""
     [key] = schema["required"]

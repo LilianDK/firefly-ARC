@@ -204,6 +204,15 @@
 .hornet .sec { display: grid; gap: 6px; max-width: var(--text-max-width) }
 .hornet .sec h3 { font-size: var(--fs-sm); font-family: var(--font-mono); font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--accent) }
 .hornet .sec p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere }
+.hornet .sec h3 .tr { margin-left: 8px; font-family: inherit; font-size: var(--fs-xs); letter-spacing: 0; text-transform: none; color: var(--muted) }
+.hornet .sec h3 .tr.pending { color: var(--ink) }
+.hornet .trlog { font-size: var(--fs-sm) }
+.hornet .trlog summary { cursor: pointer; color: var(--muted) }
+.hornet .trlog details { margin: 8px 0 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius) }
+.hornet .trlog details .meta { margin: 8px 0; padding: 0; border: 0 }
+.hornet .trlog .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+.hornet .trlog .pair p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere }
+.hornet .langhint { margin: 0; font-size: var(--fs-sm); color: var(--muted) }
 .hornet .sec.na p { color: var(--muted); font-style: italic }
 .hornet .splink a { color: var(--accent); font-weight: 500; text-underline-offset: 3px }
 .hornet .meta { font-size: var(--fs-xs); color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px }

@@ -26,7 +26,8 @@ Antworte ausschließlich mit einem JSON-Objekt mit genau diesen Schlüsseln:
   "abteilung": Kürzel der verantwortlichen Abteilung bei uns, nur wenn im Dokument genannt (sonst ""),
   "kritis": KRITIS-Sektor des Auftraggebers, genau einer von: {", ".join(KRITIS)},
   "themen": Liste der zutreffenden Themen, nur aus: {", ".join(THEMEN)}.
-Übernimm nur, was im Dokument steht, und erfinde nichts. Unbekanntes bleibt "" bzw. null. Schreibe auf Deutsch."""
+Übernimm nur, was im Dokument steht, und erfinde nichts. Unbekanntes bleibt "" bzw. null. """
+IN_LANGUAGE = {"de": "Schreibe auf Deutsch.", "en": "Schreibe auf Englisch. KRITIS-Sektor und Themen bleiben wie vorgegeben."}
 
 _NUMBER = {"anyOf": [{"type": "number"}, {"type": "null"}]}
 SCHEMA = obj({
@@ -66,12 +67,12 @@ def clean(raw: dict) -> dict:
     return out
 
 
-async def suggest(text: str, s: LlmSettings) -> dict:
+async def suggest(text: str, s: LlmSettings, lang: str = "de") -> dict:
     """Vorschläge für die Felder des Formulars."""
     text = text[:MAX_CHARS]
     with tracing.observation("llm-referenz", as_type="generation", model=s.model, metadata={"provider": s.provider}) as generation:
         generation.update(input=tracing.content(text))
-        answer = await llm.ask_json(s, PROMPT, text, name="projektreferenz", schema=SCHEMA, timeout=patient_timeout(s))
+        answer = await llm.ask_json(s, PROMPT + IN_LANGUAGE[lang], text, name="projektreferenz", schema=SCHEMA, timeout=patient_timeout(s))
         fields = clean(answer)
         generation.update(output=tracing.content(fields))
     return fields
