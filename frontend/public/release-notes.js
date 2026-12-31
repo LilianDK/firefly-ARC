@@ -9,6 +9,12 @@ import { $, closeable, el } from './dom.js';
 
 const RELEASES = [
   {
+    version: '0.2.2',
+    date: '2026-12-30',
+    de: ['Oben auf jeder Seite steht jetzt der Hinweis, dass firefly-ARC ein Prototyp ist und gerade nutzerzentrierte Tests laufen'],
+    en: ['A notice at the top of every page now says that firefly-ARC is a prototype and that user-centred tests are under way'],
+  },
+  {
     version: '0.2.1',
     date: '2026-12-24',
     de: ['Das Info-Symbol in der Kopfzeile ist jetzt genauso hoch wie die Versionsnummer und steht auf derselben Linie'],

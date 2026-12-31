@@ -98,6 +98,18 @@ button.add { align-self: flex-start; border-style: dashed; color: var(--accent);
 :root[data-theme=dark] .theme-toggle .to-light { display: inline; }
 
 /* ---------- 4. Layout und Hinweise ---------- */
+/* Hinweis „Prototyp“ über der Kopfzeile. Nach der Testphase hier, in index.html, tokens.css und en.js entfernen. */
+.prototype-banner {
+  flex: none; padding: 6px 16px; background: var(--prototype); color: var(--prototype-text);
+  font-size: var(--text-small); font-weight: var(--weight-heavy); line-height: 1.4; text-align: center;
+}
+/* Formular und Vorschau füllen den Platz unter Hinweis und Kopfzeile, egal wie viele Zeilen der Hinweis braucht */
+@media screen and (min-width: 761px) {
+  body { display: flex; flex-direction: column; }
+  body > .topbar { flex: none; }
+  body > .layout, body > .hornet { flex: 1 1 0; height: auto; min-height: 0; }
+}
+
 .layout {
   display: grid;
   grid-template-columns: minmax(380px, 1fr) minmax(460px, 1.15fr); /* Formular | Vorschau */
@@ -443,7 +455,7 @@ details.item[open] > summary { border-bottom: var(--border-width) solid var(--li
 @media print {
   @page { size: A4; margin: 14mm 14mm 16mm; } /* Seitenränder beim Drucken */
   body { background: #fff; }
-  .topbar, .editor, .pane-tabs, .admin, .firefly, .release-notes, .data-model, .hornet > :not(.wrap), .hornet .ref-toolbar, .hornet .filters, .hornet .actions { display: none !important; }
+  .prototype-banner, .topbar, .editor, .pane-tabs, .admin, .firefly, .release-notes, .data-model, .hornet > :not(.wrap), .hornet .ref-toolbar, .hornet .filters, .hornet .actions { display: none !important; }
   .layout { display: block; height: auto; }
   .preview-pane { display: block !important; background: none; border: 0; overflow: visible; }
   .preview-scroll { padding: 0; display: block; }
