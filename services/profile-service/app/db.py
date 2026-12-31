@@ -19,6 +19,9 @@ class Database:
         await self.versions.create_index([("ownerId", ASCENDING), ("nameKey", ASCENDING)], unique=True)
         # Projektreferenzen (hornet): Nummer eindeutig
         await self.references.create_index([("refnr", ASCENDING)], unique=True)
+        await self.translation_log.create_index([("refId", ASCENDING)])
+        # Übersetzungen von Lebensläufen: ein Eintrag je Klick auf „Übersetzen“
+        await self.profile_translations.create_index([("ownerId", ASCENDING), ("run", ASCENDING)], unique=True)
 
     async def close(self) -> None:
         if self.client is not None:
@@ -42,6 +45,16 @@ class Database:
     @property
     def references(self) -> AsyncCollection:
         return self._collection("project_references")
+
+    @property
+    def translation_log(self) -> AsyncCollection:
+        """Herkunft der Übersetzungen von Projektreferenzen: Quelle, Übersetzung, Richtung, Zeit, Modell, Person."""
+        return self._collection("translation_log")
+
+    @property
+    def profile_translations(self) -> AsyncCollection:
+        """Herkunft der Übersetzungen eines Lebenslaufs: Richtung, Zeit, Modell, Person und Anzahl, nie die Texte."""
+        return self._collection("profile_translations")
 
     @property
     def counters(self) -> AsyncCollection:

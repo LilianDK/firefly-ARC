@@ -36,7 +36,8 @@ async def load() -> str:
     for collection, key, docs in ((database.references, "_id", references), (database.profiles, "ownerId", profiles)):
         for doc in docs:
             await collection.update_one(
-                {key: doc[key]}, {"$set": {**doc, "updatedAt": now}, "$setOnInsert": {"createdAt": now}}, upsert=True
+                {key: doc[key]}, {"$set": {**doc, "updatedAt": now}, "$setOnInsert": {"createdAt": now}, "$unset": {"translations": ""}},
+                upsert=True,
             )
     return f"{len(profiles)} Dummy-Profile und {len(references)} Dummy-Referenzen geladen"
 
@@ -46,6 +47,7 @@ async def remove() -> str:
     profiles, references = read()
     owners = {"ownerId": {"$in": [p["ownerId"] for p in profiles]}}
     await database.versions.delete_many(owners)
+    await database.profile_translations.delete_many(owners)
     removed = (await database.profiles.delete_many(owners)).deleted_count
     refs = (await database.references.delete_many({"_id": {"$in": [r["_id"] for r in references]}})).deleted_count
     return f"{removed} Dummy-Profile und {refs} Dummy-Referenzen entfernt"

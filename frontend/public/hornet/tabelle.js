@@ -34,12 +34,12 @@ const tableHead = (allMarked) => `<tr>
 
 function tableRow(r) {
   const klasse = esc(klasseOf(r));
-  const themen = (r.themen || []).map(esc).join(' | ');
+  const themen = (r.themen || []).map((x) => `<span>${esc(x)}</span>`).join(' | ');
   return `<tr data-id="${esc(r.id)}" tabindex="0" aria-selected="${r.id === state.selectedId}">
     <td class="c-mark"><input type="checkbox" data-mark="${esc(r.id)}" ${isMarked(r.id) ? 'checked' : ''} aria-label="${esc(r.name)} merken" title="Merken"></td>
     <td class="c-id">${esc(r.refnr)}</td>
-    <td class="c-name"><span class="t">${esc(r.name)}${newBadge(r)}</span>${themen && `<span class="th">${themen}</span>`}</td>
-    <td class="c-kunde">${esc(r.kunde)}</td>
+    <td class="c-name"><span class="t"><span translate="no">${esc(r.name)}</span>${newBadge(r)}</span>${themen && `<span class="th">${themen}</span>`}</td>
+    <td class="c-kunde" translate="no">${esc(r.kunde)}</td>
     <td class="c-sek">${esc(kritisOf(r))}</td>
     <td class="c-zeit">${esc(fmtRange(r))}</td>
     <td class="c-vol">${esc(fmtVol(r))}</td>

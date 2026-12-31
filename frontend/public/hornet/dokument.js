@@ -1,6 +1,7 @@
 // PDF oder Word hochladen: Das Sprachmodell liest das Dokument und füllt das Formular vor.
 import { $ } from '../dom.js';
 import { api } from './api.js';
+import { state } from './zustand.js';
 
 let busy = false;
 
@@ -26,7 +27,7 @@ async function readDocument(file, applyFields) {
   setBusy(true);
   setMessage(`„${file.name}“ wird ausgelesen … das kann einige Minuten dauern.`);
   try {
-    const { felder } = await api.dokument(file);
+    const { felder } = await api.dokument(file, state.formLanguage);
     const count = applyFields(felder || {});
     if (count) setMessage(`${count} Felder aus „${file.name}“ vorausgefüllt. Bitte prüfen und dann speichern.`, 'ok');
     else setMessage('Im Dokument wurden keine passenden Angaben gefunden.', 'err');

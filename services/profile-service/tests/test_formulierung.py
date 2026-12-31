@@ -35,6 +35,13 @@ def test_drei_fassungen_passend_zum_feld(llm):
     assert payload["options"]["num_predict"] == 1024 + 3 * len(NOTIZ)
 
 
+def test_englisches_formular(llm):
+    llm["answer"] = answer({"knapp": "Expensive legacy system"})
+    r = llm["client"].post("/api/formulierungen", json={"feld": "situation", "text": NOTIZ}, headers={"X-Language": "en"})
+    assert r.json()["vorschlaege"][0]["text"] == "Expensive legacy system"
+    assert "in fehlerfreiem Englisch" in json.loads(llm["calls"][0].content)["messages"][0]["content"]
+
+
 def test_unbrauchbares_faellt_weg(llm):
     llm["answer"] = answer({"knapp": "Neues\nPortal", "sachlich": "Neues Portal", "professionell": "x" * 201})
     assert [v["text"] for v in post(llm, "name").json()["vorschlaege"]] == ["Neues Portal"]

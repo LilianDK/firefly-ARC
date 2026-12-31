@@ -163,7 +163,7 @@ async function pump() {
  *                      owner/key: Profil-Objekt und Feldname (überleben einen Neuaufbau),
  *                      source: Textzugriff, falls der Text nicht nur im Eingabefeld steht,
  *                      lang: Sprache des Textes, sonst die gewählte Eingabesprache
- * @returns {{reset: () => void}}  reset: Das Feld zeigt jetzt einen anderen Text, bisherige Vorschläge gelten nicht mehr
+ * @returns {{reset: (lang?: string) => void}}  reset: Das Feld zeigt jetzt einen anderen Text, auf Wunsch in anderer Sprache, bisherige Vorschläge gelten nicht mehr
  */
 export function attachProofread(def) {
   const source = def.source || inputSource(def.input);
@@ -184,7 +184,8 @@ export function attachProofread(def) {
     schedule();
   }
   return {
-    reset() {
+    reset(lang = field.lang) {
+      field.lang = lang;
       field.items = [];
       field.value = source.text();
       edited.set(field.owner, { ...edited.get(field.owner), [field.key]: 0 });

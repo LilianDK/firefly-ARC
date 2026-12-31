@@ -4,12 +4,12 @@ import logging
 from datetime import datetime
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, UploadFile
 from pydantic import ValidationError
 
-from .. import llm_settings, tracing, uploads
+from .. import bilingual, llm_settings, tracing, uploads
 from ..auth import current_user
-from ..hornet import document, store, takeover
+from ..hornet import document, store, takeover, uebersetzung
 from ..hornet.export import csv_response, json_response, word_response
 from ..hornet.formatierung import slug
 from ..hornet.models import AuswahlIn, Referenz, ReferenzIn, UmbenennenIn
@@ -18,6 +18,10 @@ from ..hornet.steckbrief_docx import steckbriefe_docx
 log = logging.getLogger("profile-service")
 
 router = APIRouter(dependencies=[Depends(current_user)])
+
+
+def text_language(x_language: str | None = Header(None, description="Sprache der Texte: de oder en")) -> str:
+    return bilingual.language(x_language)
 
 
 def _found(ref: dict | None) -> dict:
@@ -30,23 +34,36 @@ def _found(ref: dict | None) -> dict:
 
 
 @router.get("/api/referenzen", response_model=list[Referenz])
-async def list_references(q: str = Query("", max_length=200, description="Stichwortsuche"), einheit: Literal["PT", "EUR"] | None = None):
-    return await store.find(q, einheit)
+async def list_references(
+    q: str = Query("", max_length=200, description="Stichwortsuche"),
+    einheit: Literal["PT", "EUR"] | None = None,
+    lang: str = Depends(text_language),
+):
+    return await store.find(q, einheit, lang=lang)
 
 
 @router.post("/api/referenzen", response_model=Referenz, status_code=201)
-async def create_reference(data: ReferenzIn):
-    return await store.insert(data)
+async def create_reference(data: ReferenzIn, lang: str = Depends(text_language), user: str = Depends(current_user)):
+    return await store.insert(data, lang=lang, user=user)
 
 
 @router.get("/api/referenzen/{ref_id}", response_model=Referenz)
-async def get_reference(ref_id: str):
-    return _found(await store.get(ref_id))
+async def get_reference(ref_id: str, lang: str = Depends(text_language)):
+    return _found(await store.get(ref_id, lang))
+
+
+@router.get("/api/referenzen/{ref_id}/uebersetzungen")
+async def list_translations(ref_id: str):
+    """Herkunft der Übersetzungen: Quelle, Übersetzung, Richtung, Zeit, Modell, Version der Anweisung und Person."""
+    _found(await store.get(ref_id))
+    return await uebersetzung.protokoll(ref_id)
 
 
 @router.put("/api/referenzen/{ref_id}", response_model=Referenz)
-async def update_reference(ref_id: str, data: ReferenzIn):
-    return _found(await store.update(ref_id, data))
+async def update_reference(
+    ref_id: str, data: ReferenzIn, lang: str = Depends(text_language), user: str = Depends(current_user)
+):
+    return _found(await store.update(ref_id, data, lang, user))
 
 
 @router.delete("/api/referenzen/{ref_id}", status_code=204)
@@ -130,7 +147,7 @@ async def takeover_state():
 
 
 @router.post("/api/dokument-auslesen")
-async def read_document(file: UploadFile, user: str = Depends(current_user)):
+async def read_document(file: UploadFile, lang: str = Depends(text_language), user: str = Depends(current_user)):
     """PDF/Word lesen und Formularwerte vorschlagen lassen: {felder}. Gespeichert wird nichts."""
     content = await uploads.read(file)
     settings = llm_settings.current()
@@ -142,6 +159,6 @@ async def read_document(file: UploadFile, user: str = Depends(current_user)):
         metadata={"bytes": len(content), "contentType": file.content_type},
     ) as span:
         text = await uploads.extract_text(file.filename or "upload", content, file.content_type)
-        fields = await document.suggest(text, settings)
+        fields = await document.suggest(text, settings, lang)
         span.update(output=tracing.content(fields))
     return {"felder": fields}

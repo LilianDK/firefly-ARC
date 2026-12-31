@@ -8,10 +8,17 @@ from fastapi.testclient import TestClient
 
 from app import config, llm_settings
 from app.db import database
+from app.hornet import uebersetzung
 from app.main import app
 
 # Nie gegen die echte Datenbank testen: die Fixtures unten leeren Sammlungen
 config.MONGODB_DB = "firefly_arc_test"
+
+
+@pytest.fixture(autouse=True)
+def no_background_translation(monkeypatch):
+    """Der Hintergrundlauf würde das simulierte LLM stören. test_uebersetzung.py ruft ihn selbst auf."""
+    monkeypatch.setattr(uebersetzung.arbeiter, "start", lambda: None)
 
 
 @pytest.fixture()
@@ -51,7 +58,7 @@ def references(reference):
     """API mit leerer Sammlung und eine Funktion, die Referenzen anlegt."""
     with TestClient(app) as client:
         def clear():
-            for name in ("project_references", "counters"):
+            for name in ("project_references", "counters", "translation_log"):
                 client.portal.call(database.db[name].delete_many, {})
 
         def add(**values):

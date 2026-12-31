@@ -3,6 +3,7 @@
 import { $, el, fieldButton } from '../dom.js';
 import { inputSource } from '../proofread-text.js';
 import { api } from './api.js';
+import { state } from './zustand.js';
 
 const LABEL = 'Besser formulieren';
 const WAITING = 'Das Sprachmodell formuliert … das kann etwas dauern. Sie können solange weiterarbeiten.';
@@ -92,7 +93,7 @@ export function initFormulierung(feld, input) {
     drawButton();
     show(message(WAITING));
     try {
-      const { vorschlaege } = await api.formulierungen(feld, asked, run.signal);
+      const { vorschlaege } = await api.formulierungen(feld, asked, state.formLanguage, run.signal);
       if (running !== run) return;   // abgebrochen
       items = vorschlaege;
       drawItems();

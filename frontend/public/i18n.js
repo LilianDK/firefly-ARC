@@ -1,4 +1,4 @@
-// Sprache der Eingabe: steuert Beschriftungen im Formular und im Lebenslauf.
+// Sprache der Oberfläche und der Eingabe: steuert Beschriftungen im Formular und im Lebenslauf.
 // Die Texte stehen im Code auf Deutsch, die englischen Entsprechungen in en.js.
 import { EN } from './en.js';
 

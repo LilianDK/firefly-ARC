@@ -9,6 +9,9 @@ const TEXT_FIELDS = ['name', 'kunde', 'von', 'bis', 'beschreibung', 'situation',
 export const FORMULIERUNG_FIELDS = ['name', 'beschreibung', 'situation', 'herausforderungen', 'loesung', 'sonstiges'];
 export const KORREKTUR_FIELDS = [...FORMULIERUNG_FIELDS, 'kunde'];
 
+// Felder, die auf Deutsch und Englisch gespeichert werden, wie FELDER in services/profile-service/app/hornet/uebersetzung.py
+export const TRANSLATED_FIELDS = ['beschreibung', 'situation', 'herausforderungen', 'loesung', 'sonstiges'];
+
 const VOLUME_INPUTS = { volumenPT: '#f_volPT', volumenEUR: '#f_volEUR' };
 
 export const input = (key) => $(`#f_${key}`);

@@ -1,7 +1,8 @@
 // Ganzes Profil übersetzen: Der Knopf über dem Formular füllt die oben rechts gewählte
 // Fassung mit einem ersten Vorschlag aus der anderen. Gespeichert wird nichts von selbst.
+import { api } from './api.js';
 import { $, el } from './dom.js';
-import { getLang, otherLang, t } from './i18n.js';
+import { getLang, locale, otherLang, t } from './i18n.js';
 import { copyShared, hasOwnContent, isLinked, normalize, serialize } from './profile.js';
 import { translateProfile } from './translate-texts.js';
 
@@ -36,7 +37,7 @@ async function start() {
   app.changed();
   try {
     const next = normalize(serialize(app.data()[sourceLang(lang)]));
-    const missing = await translateProfile(next, lang, controller.signal, (done, total) => {
+    const missing = await translateProfile(next, lang, sourceLang(lang), controller.signal, (done, total) => {
       Object.assign(current, { done, total });
       drawTranslate();
     });
@@ -51,6 +52,7 @@ async function start() {
     error = { lang, message: err.detail || 'Das Sprachmodell ist nicht erreichbar.' };
   }
   app.changed();
+  loadLineage();
 }
 
 function cancel() {
@@ -99,7 +101,32 @@ function content(lang) {
   return nodes;
 }
 
+let lineage = [];     // Herkunft der Übersetzungen, neueste zuerst, ohne Texte
+let loaded = false;
+async function loadLineage() {
+  loaded = true;
+  try {
+    lineage = await api('/translations');
+  } catch {
+    return;   // nicht wichtig genug für eine Meldung, der nächste Durchgang lädt sie wieder
+  }
+  drawLineage();
+}
+
+function drawLineage() {
+  const box = $('#translate-log');
+  box.hidden = !lineage.length;
+  if (!lineage.length) return;
+  const at = (iso) => new Date(iso).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' });
+  const open = box.querySelector('details')?.open;
+  box.replaceChildren(el('details', open ? { open: '' } : {},
+    el('summary', {}, t('Bisherige Übersetzungen')),
+    el('ul', {}, ...lineage.map((e) => el('li', {},
+      `${e.source.toUpperCase()} → ${e.target.toUpperCase()}, ${at(e.at)}, ${e.count} ${t('Texte')}, ${t('Modell')} ${e.model}, ${t('Anweisung Version')} ${e.prompt_version}, ${e.user}`)))));
+}
+
 let shown = '';
+let lineageLang = '';
 export function drawTranslate() {
   const lang = getLang();
   const box = $('#translate');
@@ -107,6 +134,11 @@ export function drawTranslate() {
   $('#form').inert = run?.lang === lang;
   const data = app.data();
   const nodes = run || hasOwnContent(data.de) || hasOwnContent(data.en) ? content(lang) : [];
+  if (!loaded && nodes.length) loadLineage();
+  if (lineageLang !== lang) {
+    lineageLang = lang;
+    drawLineage();
+  }
   const signature = nodes.map((n) => n.outerHTML).join('');
   if (signature === shown) return;   // nichts neu aufbauen, Screenreader nicht stören
   shown = signature;

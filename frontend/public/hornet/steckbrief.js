@@ -40,8 +40,8 @@ function head(r) {
   return `<div class="head">
     <div>
       <span class="rid">${esc(r.refnr)}</span>
-      <h2>${esc(r.name)}${newBadge(r)}</h2>
-      <div class="client">${esc(r.kunde)}</div>
+      <h2><span translate="no">${esc(r.name)}</span>${newBadge(r)}</h2>
+      <div class="client" translate="no">${esc(r.kunde)}</div>
       ${labels(r)}
     </div>
     <div class="actions">
@@ -71,17 +71,23 @@ function facts(r) {
   </div>`;
 }
 
-function section(title, text) {
+/** Hinweis an einem Text, der nicht in der gezeigten Sprache geschrieben wurde oder dessen andere Fassung noch fehlt. */
+function translationState(t) {
+  if (t?.state === 'pending') return ' <span class="tr pending">Übersetzung ausstehend</span>';
+  return t?.state === 'translated' && t.source !== Lang.current ? ' <span class="tr">KI-übersetzt</span>' : '';
+}
+
+function section(title, text, translation) {
   const given = text?.trim();
-  return `<div class="sec${given ? '' : ' na'}"><h3>${title}</h3><p>${given ? esc(text) : 'Keine Angabe'}</p></div>`;
+  return `<div class="sec${given ? '' : ' na'}"><h3>${title}${given ? translationState(translation) : ''}</h3><p${given ? ' translate="no"' : ''}>${given ? esc(text) : 'Keine Angabe'}</p></div>`;
 }
 
 const sharepoint = (url) => (/^https?:\/\//i.test(url || '')
   ? `<div class="splink"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">↗ Im SharePoint öffnen</a></div>` : '');
 
 function meta(r) {
-  const source = r.abteilung ? `<strong>${esc(r.abteilung)}</strong>` : 'nicht angegeben';
-  const updated = r.updatedAt && new Date(r.updatedAt).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+  const source = r.abteilung ? `<strong translate="no">${esc(r.abteilung)}</strong>` : 'nicht angegeben';
+  const updated = r.updatedAt && new Date(r.updatedAt).toLocaleString(Lang.locale, { dateStyle: 'medium', timeStyle: 'short' });
   return `<div class="meta">Informationsquelle: ${source}${updated ? ` · Zuletzt geändert am ${esc(updated)}` : ''}</div>`;
 }
 
@@ -92,10 +98,37 @@ export function renderDetail() {
     head(r),
     state.confirmDelete ? confirmDelete(r) : '',
     facts(r),
-    ...Object.entries(SECTIONS).map(([key, title]) => section(title, r[key])),
+    ...Object.entries(SECTIONS).map(([key, title]) => section(title, r[key], r.uebersetzung?.[key])),
     sharepoint(r.sharepoint),
     meta(r),
+    translationLog(r),
   ].join('');
+  if (r && state.logOpen) loadLog(r.id);
+}
+
+const translationLog = (r) => (Object.keys(r.uebersetzung || {}).length
+  ? `<details class="trlog"${state.logOpen ? ' open' : ''}><summary>Übersetzungen</summary><div id="trLog">Wird geladen …</div></details>` : '');
+
+function logEntry(e) {
+  const [from, to] = e.source === 'de' ? ['de', 'en'] : ['en', 'de'];
+  const at = new Date(e.at).toLocaleString(Lang.locale, { dateStyle: 'medium', timeStyle: 'short' });
+  const user = e.user ? ` · <span>Eingegeben von</span> <span translate="no">${esc(e.user)}</span>` : '';
+  return `<details>
+    <summary><span>${SECTIONS[e.feld] || esc(e.feld)}</span> <span translate="no">${from.toUpperCase()} → ${to.toUpperCase()} · ${esc(at)}</span></summary>
+    <p class="meta"><span>Modell</span> <span translate="no">${esc(e.model)}</span> · <span>Anweisung Version</span> <span translate="no">${esc(e.prompt_version)}</span>${user}</p>
+    <div class="pair"><p lang="${from}" translate="no">${esc(e[from])}</p><p lang="${to}" translate="no">${esc(e[to])}</p></div>
+  </details>`;
+}
+
+/** Herkunft der Übersetzungen: wann, welcher Text, in welche Richtung, mit welchem Modell, dazu Quelle und Übersetzung. */
+async function loadLog(id) {
+  let html;
+  try {
+    html = (await api.uebersetzungen(id)).map(logEntry).join('') || 'Noch nichts übersetzt.';
+  } catch {
+    html = 'Die Übersetzungen konnten nicht geladen werden.';
+  }
+  if (state.selectedId === id && $('#trLog')) $('#trLog').innerHTML = html;
 }
 
 // ---------- Aktionen ----------
@@ -140,4 +173,10 @@ export function initSteckbrief({ openForm, render, refresh }) {
     const action = e.target.closest('[data-act]')?.dataset.act;
     if (action) actions[action](selectedItem());
   });
+  // „toggle“ steigt nicht auf, deshalb in der Fangphase
+  $('#detail').addEventListener('toggle', (e) => {
+    if (!e.target.matches('.trlog') || e.target.open === state.logOpen) return;
+    state.logOpen = e.target.open;
+    if (state.logOpen) loadLog(state.selectedId);
+  }, true);
 }

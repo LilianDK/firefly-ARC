@@ -8,6 +8,7 @@ from pymongo import ReturnDocument
 
 from ..db import database
 from ..profiles import now_utc
+from . import uebersetzung
 from .models import ReferenzIn
 
 REF_PREFIX = "hornet-arc-"  # lesbare IDs: hornet-arc-0001, hornet-arc-0002, ...
@@ -18,10 +19,11 @@ SEARCH_FIELDS = ("refnr", "name", "kunde", "von", "bis", "beschreibung", "situat
                  "loesung", "sonstiges", "abteilung", "kritis", "themen")
 
 
-def out(doc: dict) -> dict:
-    """Dokument aus MongoDB so, wie es die API ausgibt."""
+def out(doc: dict, lang: str = "de") -> dict:
+    """Dokument aus MongoDB so, wie es die API ausgibt, mit den Texten in der Sprache ``lang``."""
     times = {key: doc[key].isoformat() for key in ("createdAt", "updatedAt")}
-    return {"id": doc["_id"], **{k: v for k, v in doc.items() if k != "_id"}, **times}
+    ref = {"id": doc["_id"], **{k: v for k, v in doc.items() if k not in ("_id", "translations")}, **times}
+    return uebersetzung.in_sprache(ref, doc.get("translations") or {}, lang)
 
 
 def parse_time(value: object) -> datetime:
@@ -48,10 +50,10 @@ async def reserve_refnr(refnr: str) -> None:
         await database.counters.update_one({"_id": COUNTER}, {"$max": {"last": int(number)}}, upsert=True)
 
 
-async def find(q: str = "", einheit: str | None = None, limit: int = 0) -> list[dict]:
+async def find(q: str = "", einheit: str | None = None, limit: int = 0, lang: str = "de") -> list[dict]:
     """Referenzen, neueste zuerst. ``q``: Stichworte, die alle vorkommen müssen; ``einheit``: nur mit PT bzw. EUR."""
     cursor = database.references.find(_filter(q, einheit)).sort([("von", -1), ("refnr", 1)]).limit(limit)
-    return [out(doc) async for doc in cursor]
+    return [out(doc, lang) async for doc in cursor]
 
 
 async def count(q: str = "") -> int:
@@ -71,28 +73,38 @@ async def by_ids(ids: list[str]) -> list[dict]:
     return [out(doc) async for doc in database.references.find({"_id": {"$in": ids}})]
 
 
-async def get(ref_id: str) -> dict | None:
+async def get(ref_id: str, lang: str = "de") -> dict | None:
     doc = await database.references.find_one({"_id": ref_id})
-    return out(doc) if doc else None
+    return out(doc, lang) if doc else None
 
 
-async def insert(data: ReferenzIn, created: datetime | None = None) -> dict:
+async def insert(data: ReferenzIn, created: datetime | None = None, lang: str = "de", user: str = "") -> dict:
     now = now_utc()
-    doc = {"_id": uuid.uuid4().hex[:12], "refnr": await next_refnr(), **data.model_dump(),
+    doc = {"_id": uuid.uuid4().hex[:12], "refnr": await next_refnr(),
+           **uebersetzung.eingabe({}, data.model_dump(), lang, user),
            "createdAt": created or now, "updatedAt": now}
     await database.references.insert_one(doc)
-    return out(doc)
+    uebersetzung.arbeiter.wake()
+    return out(doc, lang)
 
 
-async def update(ref_id: str, data: ReferenzIn) -> dict | None:
-    """Überschreibt eine Referenz. None, wenn es die Kennung nicht gibt."""
-    doc = await database.references.find_one_and_update(
-        {"_id": ref_id}, {"$set": {**data.model_dump(), "updatedAt": now_utc()}}, return_document=ReturnDocument.AFTER
-    )
-    return out(doc) if doc else None
+async def update(ref_id: str, data: ReferenzIn, lang: str = "de", user: str = "") -> dict | None:
+    """Überschreibt eine Referenz, die Texte kommen in der Sprache ``lang``. None, wenn es die Kennung nicht gibt."""
+    while old := await database.references.find_one({"_id": ref_id}):
+        new = uebersetzung.eingabe(old, data.model_dump(), lang, user, data.geaendert)
+        # Wird inzwischen eine Übersetzung fertig, passt „translations“ nicht mehr: mit dem neuen Stand noch einmal
+        doc = await database.references.find_one_and_update(
+            {"_id": ref_id, "translations": old.get("translations")}, {"$set": {**new, "updatedAt": now_utc()}},
+            return_document=ReturnDocument.AFTER,
+        )
+        if doc:
+            uebersetzung.arbeiter.wake()
+            return out(doc, lang)
+    return None
 
 
 async def delete(ref_id: str) -> bool:
+    await database.translation_log.delete_many({"refId": ref_id})
     return (await database.references.delete_one({"_id": ref_id})).deleted_count > 0
 
 

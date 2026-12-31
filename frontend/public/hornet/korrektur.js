@@ -1,7 +1,8 @@
-// Korrekturvorschläge beim Tippen: dieselbe Prüfung wie im Profil (../proofread.js), hier immer auf Deutsch.
+// Korrekturvorschläge beim Tippen: dieselbe Prüfung wie im Profil (../proofread.js), hier in der Sprache des Formulars.
 import { $, el } from '../dom.js';
 import { attachProofread } from '../proofread.js';
 import { api } from './api.js';
+import { state as view } from './zustand.js';
 
 const attached = [];
 
@@ -26,9 +27,9 @@ export function initKorrektur(inputs) {
     const state = el('span', { class: 'proof-state' });
     const list = el('div', { class: 'proof-list', hidden: true });
     input.after(list, state);
-    attached.push(attachProofread({ input, state, list, owner, key: input.id, lang: 'de' }));
+    attached.push(attachProofread({ input, state, list, owner, key: input.id, lang: view.formLanguage }));
   }
 }
 
 /** Nach dem Öffnen des Formulars: Vorschläge der vorigen Referenz verwerfen. */
-export const resetKorrektur = () => attached.forEach((field) => field.reset());
+export const resetKorrektur = () => attached.forEach((field) => field.reset(view.formLanguage));

@@ -9,6 +9,28 @@ import { $, closeable, el } from './dom.js';
 
 const RELEASES = [
   {
+    version: '0.4.0',
+    date: '2026-12-31',
+    de: [
+      'Texte der Projektreferenzen gibt es jetzt auf Deutsch und Englisch. Wer einen Text in einer Sprache ändert, überschreibt damit die andere Fassung, das Sprachmodell übersetzt im Hintergrund',
+      'Ist kein Modell erreichbar, steht am Text „Übersetzung ausstehend“, und die Übersetzung wird nachgeholt',
+      'Der Steckbrief zeigt unter „Übersetzungen“ zu jeder Übersetzung Quelle, Richtung, Zeitpunkt, Modell, Version der Anweisung und Person',
+      'Mein Profil: Unter „Bisherige Übersetzungen“ steht, wann welches Modell den Lebenslauf in welche Richtung übersetzt hat. Texte werden dabei nicht gespeichert',
+    ],
+    en: [
+      'Texts of the project references are now available in German and English. Whoever changes a text in one language overwrites the other version, and the language model translates in the background',
+      'If no model can be reached, the text is marked “Translation pending”, and the translation is caught up on later',
+      'Under “Translations”, the fact sheet shows source, direction, time, model, prompt version and person of every translation',
+      'My profile: “Previous translations” shows when which model translated the CV in which direction. No texts are stored for this',
+    ],
+  },
+  {
+    version: '0.3.0',
+    date: '2026-12-31',
+    de: ['Der Sprachknopf DE/EN steht jetzt auch über den Projektreferenzen: Das ganze Fenster gibt es auf Deutsch und Englisch, mit Zahlen und Daten in der passenden Schreibweise'],
+    en: ['The DE/EN language button is now also available for the project references: the whole window comes in German and English, with numbers and dates written accordingly'],
+  },
+  {
     version: '0.2.2',
     date: '2026-12-30',
     de: ['Oben auf jeder Seite steht jetzt der Hinweis, dass firefly-ARC ein Prototyp ist und gerade nutzerzentrierte Tests laufen'],

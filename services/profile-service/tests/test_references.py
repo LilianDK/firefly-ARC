@@ -97,6 +97,9 @@ def test_dokument_auslesen(llm, monkeypatch):
         "name": "Portal", "von": "2024-03", "laufend": True, "volumenEUR": 5000, "themen": ["Trustworthy AI"]}}
     payload = json.loads(llm["calls"][-1].content)
     assert payload["format"] == document.SCHEMA and "Stadt" in payload["messages"][1]["content"]
+    assert "Schreibe auf Deutsch" in payload["messages"][0]["content"]
+    llm["client"].post("/api/dokument-auslesen", files={"file": ("a.pdf", b"x")}, headers={"X-Language": "en"})
+    assert "Schreibe auf Englisch" in json.loads(llm["calls"][-1].content)["messages"][0]["content"]
     assert llm["client"].post("/api/dokument-auslesen", files={"file": ("a.pdf", b"")}).status_code == 400
     llm["answer"] = lambda _request: httpx.Response(500)
     assert llm["client"].post("/api/dokument-auslesen", files={"file": ("a.pdf", b"x")}).status_code == 503
