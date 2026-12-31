@@ -23,26 +23,26 @@ def _end(m: str) -> str:
 
 
 class ReferenzIn(BaseModel):
-    name: str = Field(min_length=1, max_length=MAX_LAENGE["name"])
-    kunde: str = Field(min_length=1, max_length=MAX_LAENGE["kunde"])
-    von: str
-    bis: str = ""
-    laufend: bool = False
+    name: str = Field(min_length=1, max_length=MAX_LAENGE["name"])  # Projektname
+    kunde: str = Field(min_length=1, max_length=MAX_LAENGE["kunde"])  # Auftraggeber
+    von: str  # Beginn des Projekts als JJJJ-MM oder JJJJ
+    bis: str = ""  # Ende des Projekts als JJJJ-MM oder JJJJ, leer bei laufenden Projekten
+    laufend: bool = False  # Projekt läuft noch
     volumenPT: float | None = Field(default=None, ge=0)   # Personentage
     volumenEUR: float | None = Field(default=None, ge=0)  # Auftragswert in Euro
     # älteres Format (ein Wert plus Einheit), bei der Eingabe weiter erlaubt, z. B. aus einem alten JSON-Export
-    volumenWert: float | None = Field(default=None, ge=0, exclude=True)
-    volumenEinheit: Literal["PT", "EUR"] | None = Field(default=None, exclude=True)
-    klassifizierung: KlassifizierungT = STANDARD_KLASSIFIZIERUNG
-    beschreibung: str = Field(min_length=1, max_length=MAX_LAENGE["beschreibung"])
-    situation: str = Field(default="", max_length=MAX_LAENGE["situation"])
-    herausforderungen: str = Field(default="", max_length=MAX_LAENGE["herausforderungen"])
-    loesung: str = Field(default="", max_length=MAX_LAENGE["loesung"])
-    sonstiges: str = Field(default="", max_length=MAX_LAENGE["sonstiges"])
+    volumenWert: float | None = Field(default=None, ge=0, exclude=True)  # Volumen im älteren Format, die Einheit steht in volumenEinheit
+    volumenEinheit: Literal["PT", "EUR"] | None = Field(default=None, exclude=True)  # Einheit zu volumenWert: Personentage oder Euro
+    klassifizierung: KlassifizierungT = STANDARD_KLASSIFIZIERUNG  # Informationsklassifizierung nach Schutzbedarf
+    beschreibung: str = Field(min_length=1, max_length=MAX_LAENGE["beschreibung"])  # kurze Projektbeschreibung
+    situation: str = Field(default="", max_length=MAX_LAENGE["situation"])  # Ausgangssituation des Kunden
+    herausforderungen: str = Field(default="", max_length=MAX_LAENGE["herausforderungen"])  # Herausforderungen im Projekt
+    loesung: str = Field(default="", max_length=MAX_LAENGE["loesung"])  # Lösung, die im Projekt umgesetzt wurde
+    sonstiges: str = Field(default="", max_length=MAX_LAENGE["sonstiges"])  # weitere Angaben
     abteilung: str = Field(default="", max_length=MAX_LAENGE["abteilung"])     # Abteilungskürzel, im Formular Pflicht
     sharepoint: str = Field(default="", max_length=MAX_LAENGE["sharepoint"])  # Link zum SharePoint
-    kritis: KritisT = KEIN_KRITIS
-    themen: list[ThemaT] = Field(default_factory=list)
+    kritis: KritisT = KEIN_KRITIS  # KRITIS-Sektor, genau einer je Referenz
+    themen: list[ThemaT] = Field(default_factory=list)  # Themen des Projekts, mehrere möglich
 
     @field_validator(*MAX_LAENGE, "von", "bis", mode="before")
     @classmethod
@@ -80,16 +80,16 @@ class ReferenzIn(BaseModel):
 
 
 class Referenz(ReferenzIn):
-    id: str
-    refnr: str = ""
-    createdAt: str
-    updatedAt: str
+    id: str  # zufällige interne Kennung
+    refnr: str = ""  # lesbare Nummer, z. B. hornet-arc-0001, wird nie wiederverwendet
+    createdAt: str  # Zeitpunkt, zu dem die Referenz angelegt wurde
+    updatedAt: str  # Zeitpunkt der letzten Änderung
 
 
 class UmbenennenIn(BaseModel):
-    alt: str = Field(max_length=MAX_LAENGE["abteilung"])
-    neu: str = Field(min_length=1, max_length=MAX_LAENGE["abteilung"])
+    alt: str = Field(max_length=MAX_LAENGE["abteilung"])  # bisheriges Abteilungskürzel
+    neu: str = Field(min_length=1, max_length=MAX_LAENGE["abteilung"])  # neues Abteilungskürzel
 
 
 class AuswahlIn(BaseModel):
-    ids: list[str] = Field(min_length=1, max_length=500)
+    ids: list[str] = Field(min_length=1, max_length=500)  # Kennungen der ausgewählten Referenzen

@@ -84,8 +84,8 @@ $defs:
       - properties: { de: { $ref: "#/$defs/MitNamen" } }
       - properties: { en: { $ref: "#/$defs/MitNamen" } }
     properties:
-      _id: { $ref: "#/$defs/ObjectId" }
-      ownerId: { $ref: "#/$defs/Kennung" }
+      _id: { $ref: "#/$defs/ObjectId", description: "Kennung des Profils" }
+      ownerId: { $ref: "#/$defs/Kennung", description: "Person, der das Profil gehört. Jede Person hat genau eins." }
       versionName:
         type: string
         maxLength: 80
@@ -96,8 +96,8 @@ $defs:
         description: Was macht diese Version anders? Bei der Standardversion freiwillig.
       de: { $ref: "#/$defs/Lebenslauf", description: Deutsche Fassung }
       en: { $ref: "#/$defs/Lebenslauf", description: Englische Fassung }
-      createdAt: { $ref: "#/$defs/Zeitpunkt" }
-      updatedAt: { $ref: "#/$defs/Zeitpunkt" }
+      createdAt: { $ref: "#/$defs/Zeitpunkt", description: "Zeitpunkt, zu dem das Profil angelegt wurde" }
+      updatedAt: { $ref: "#/$defs/Zeitpunkt", description: "Zeitpunkt der letzten Änderung" }
 
   Profilversion:
     title: Weitere Version (Sammlung profile_versions)
@@ -108,8 +108,8 @@ $defs:
       - properties: { de: { $ref: "#/$defs/MitNamen" } }
       - properties: { en: { $ref: "#/$defs/MitNamen" } }
     properties:
-      _id: { $ref: "#/$defs/ObjectId" }
-      ownerId: { $ref: "#/$defs/Kennung" }
+      _id: { $ref: "#/$defs/ObjectId", description: "Kennung der Version" }
+      ownerId: { $ref: "#/$defs/Kennung", description: "Person, der die Version gehört" }
       name:
         type: string
         minLength: 1
@@ -125,8 +125,8 @@ $defs:
         description: Was macht diese Version anders? Pflichtangabe.
       de: { $ref: "#/$defs/Lebenslauf", description: Deutsche Fassung }
       en: { $ref: "#/$defs/Lebenslauf", description: Englische Fassung }
-      createdAt: { $ref: "#/$defs/Zeitpunkt" }
-      updatedAt: { $ref: "#/$defs/Zeitpunkt" }
+      createdAt: { $ref: "#/$defs/Zeitpunkt", description: "Zeitpunkt, zu dem die Version angelegt wurde" }
+      updatedAt: { $ref: "#/$defs/Zeitpunkt", description: "Zeitpunkt der letzten Änderung" }
 
   Projektreferenz:
     title: Projektreferenz (Sammlung project_references)
@@ -166,8 +166,8 @@ $defs:
         title: Themen
         type: array
         items: { type: string, enum: [Informationssicherheit, Softwareentwicklung, Trustworthy AI, Souveräne Cloud] }
-      createdAt: { $ref: "#/$defs/Zeitpunkt" }
-      updatedAt: { $ref: "#/$defs/Zeitpunkt" }
+      createdAt: { $ref: "#/$defs/Zeitpunkt", description: "Zeitpunkt, zu dem die Referenz angelegt wurde" }
+      updatedAt: { $ref: "#/$defs/Zeitpunkt", description: "Zeitpunkt der letzten Änderung" }
 
   # ================================================================ Lebenslauf
 
@@ -177,10 +177,10 @@ $defs:
     type: object
     additionalProperties: false
     properties:
-      personal: { $ref: "#/$defs/PersoenlicheInformationen" }
+      personal: { $ref: "#/$defs/PersoenlicheInformationen", description: "Angaben zur Person und Kontaktdaten" }
       work: { title: Berufserfahrung, type: array, items: { $ref: "#/$defs/Taetigkeit" } }
       education: { title: Schul- und Berufsbildung, type: array, items: { $ref: "#/$defs/Abschluss" } }
-      languages: { $ref: "#/$defs/Sprachkenntnisse" }
+      languages: { $ref: "#/$defs/Sprachkenntnisse", description: "Muttersprachen und weitere Sprachen" }
       digitalSkills:
         title: Digitale Kompetenzen
         type: object
@@ -292,8 +292,8 @@ $defs:
       to: { title: Bis, $ref: "#/$defs/Monat" }
       current: { title: Aktuell, $ref: "#/$defs/Laufend" }
       description: { title: Beschreibung, $ref: "#/$defs/Mehrzeilig" }
-      hornet: { $ref: "#/$defs/HornetVerknuepfung" }
-      star: { $ref: "#/$defs/Eigenleistung" }
+      hornet: { $ref: "#/$defs/HornetVerknuepfung", description: "Verknüpfung mit einer Projektreferenz" }
+      star: { $ref: "#/$defs/Eigenleistung", description: "eigener Beitrag zum Projekt" }
       cvTitle:
         title: Titel im Lebenslauf
         type: string

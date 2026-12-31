@@ -4,8 +4,8 @@ from pymongo.asynchronous.database import AsyncDatabase
 
 
 class Database:
-    client: AsyncMongoClient | None = None
-    db: AsyncDatabase | None = None
+    client: AsyncMongoClient | None = None  # Verbindung zum MongoDB-Server
+    db: AsyncDatabase | None = None  # Datenbank, in der die Sammlungen liegen
 
     async def connect(self, uri: str, name: str) -> None:
         self.client = AsyncMongoClient(uri, serverSelectionTimeoutMS=10_000, tz_aware=True)

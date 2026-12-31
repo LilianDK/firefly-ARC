@@ -22,8 +22,8 @@ _TOKEN = re.compile(r"[A-Za-z0-9_.-]{1,2000}")
 
 
 class User(NamedTuple):
-    name: str
-    admin: bool = False
+    name: str  # Anmeldename aus dem Portal
+    admin: bool = False  # hat im Portal Admin-Rechte
 
 
 _cache: dict[str, tuple[float, User]] = {}

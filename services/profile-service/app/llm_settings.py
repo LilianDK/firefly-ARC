@@ -15,10 +15,10 @@ from . import config
 class LlmSettings:
     provider: str          # "ollama" (eigene Ollama-API) oder "openai" (OpenAI-kompatibel)
     base_url: str          # Ollama: http://host:11434, OpenAI-kompatibel: …/v1
-    model: str
-    api_key: str = ""
+    model: str  # Name des Modells
+    api_key: str = ""  # Schlüssel für den Zugang, leer = ohne
     json_mode: bool = True  # Antwortformat erzwingen (response_format bzw. format bei Ollama)
-    verify_tls: bool = True
+    verify_tls: bool = True  # Zertifikat des Servers prüfen
 
     @property
     def response_format(self) -> str:
