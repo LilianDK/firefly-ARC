@@ -7,8 +7,10 @@ Modell anschließen. Weitere Anbieter lassen sich als eigene Funktion mit dersel
 wie ``_ask_ollama`` in ``PROVIDERS`` ergänzen.
 """
 
+import asyncio
 import json
 import logging
+import time
 from typing import Any, Awaitable, Callable
 
 import httpx
@@ -16,6 +18,7 @@ from fastapi import HTTPException
 
 from . import config, llm, llm_settings, tracing
 from .cv_schema import CV_SCHEMA, single_language_prompt
+from .json_schema import obj
 from .llm_settings import LlmSettings
 from .profiles import LANGUAGES
 
@@ -108,36 +111,112 @@ async def _ask_ollama(client: httpx.AsyncClient, s: LlmSettings, text: str, lang
 
 # ---------------------------------------------------------------- OpenAI-kompatibler Server
 
+# Bricht der Server die Anfrage für den ganzen Lebenslauf ab, geht es mit mehreren kürzeren Antworten weiter
+SECTION_GROUPS = (
+    ("personal", "languages", "digitalSkills", "misc"),
+    ("work",),
+    ("education", "certificates", "memberships"),
+    ("projects", "publications", "conferences"),
+)
 
-def _check_openai_status(resp: httpx.Response, s: LlmSettings, format_requested: bool) -> None:
-    if resp.status_code in (401, 403):
+
+class Interrupted(HTTPException):
+    """Der LLM-Server oder ein Proxy davor hat die Anfrage abgebrochen. Eine kürzere kann trotzdem gelingen."""
+
+
+def _check_openai_status(status: int, body: str, s: LlmSettings, format_requested: bool, seconds: float) -> None:
+    if status < 400:
+        return
+    log.error("LLM-Server-Fehler %s nach %.0f s für %s: %.300s", status, seconds, llm.chat_url(s), body)
+    if status in (401, 403):
         raise HTTPException(503, "Der LLM-Server lehnt den Zugriff ab. Bitte den API-Schlüssel (LLM_API_KEY) prüfen.")
-    if resp.status_code == 404:
-        log.error("LLM-Server 404 für %s: %.300s", llm.chat_url(s), resp.text)
+    if status == 404:
         raise HTTPException(503, f"Der LLM-Server kennt das Modell „{s.model}“ oder den Pfad /chat/completions nicht. Bitte LLM_MODEL und LLM_BASE_URL (mit /v1) prüfen.")
-    if resp.status_code >= 400:
-        log.error("LLM-Server-Fehler %s: %.300s", resp.status_code, resp.text)
-        hint = " Falls der Server kein response_format kennt: LLM_RESPONSE_FORMAT=none setzen." if resp.status_code in (400, 422) and format_requested else ""
-        raise HTTPException(502, "Der LLM-Server hat einen Fehler gemeldet." + hint)
+    if status == 429:
+        raise HTTPException(503, "Der LLM-Server ist ausgelastet (Fehler 429). Bitte später erneut versuchen.")
+    if status == 408 or status >= 500:
+        raise Interrupted(502, f"Der LLM-Server hat die Anfrage nach {seconds:.0f} Sekunden mit Fehler {status} abgebrochen.")
+    if "context length" in body or "context_length" in body:
+        raise HTTPException(502, f"Der Lebenslauf ist zu lang für das Modell (Fehler {status}). Bitte LLM_MAX_TOKENS verringern oder ein Modell mit größerem Kontext wählen.")
+    hint = " Falls der Server kein response_format kennt: LLM_RESPONSE_FORMAT=none setzen." if status in (400, 422) and format_requested else ""
+    raise HTTPException(502, f"Der LLM-Server hat einen Fehler gemeldet (Fehler {status})." + hint)
+
+
+async def _read_stream(resp: httpx.Response) -> dict:
+    """Gestreamte Antwort zu einer gewöhnlichen zusammensetzen."""
+    parts: list[str] = []
+    result: dict = {}
+    finish_reason, done = None, False
+    async for line in resp.aiter_lines():
+        if not line.startswith("data:"):
+            continue
+        data = line[5:].strip()
+        if data == "[DONE]":
+            done = True
+            break
+        chunk = json.loads(data)
+        if chunk.get("error"):
+            log.error("LLM-Server-Fehler in der Antwort: %.300s", data)
+            raise Interrupted(502, "Der LLM-Server hat die Antwort mit einem Fehler abgebrochen.")
+        result.update({key: chunk[key] for key in ("model", "usage") if chunk.get(key)})
+        for choice in chunk.get("choices") or []:
+            parts.append((choice.get("delta") or {}).get("content") or "")
+            finish_reason = choice.get("finish_reason") or finish_reason
+    if not done and not finish_reason:
+        raise Interrupted(502, "Der LLM-Server hat die Antwort vorzeitig beendet.")
+    return {**result, "choices": [{"message": {"content": "".join(parts)}, "finish_reason": finish_reason}]}
+
+
+async def _post_openai(client: httpx.AsyncClient, s: LlmSettings, payload: dict) -> dict:
+    """Antwort als Stream holen: Proxys brechen Verbindungen ab, auf denen lange nichts ankommt."""
+    started = time.monotonic()
+    connected = False
+    try:
+        async with client.stream("POST", llm.chat_url(s), json=payload, headers=llm_settings.headers(s)) as resp:
+            connected = True
+            if resp.status_code >= 400:
+                body = (await resp.aread()).decode(errors="replace")
+                _check_openai_status(resp.status_code, body, s, "response_format" in payload, time.monotonic() - started)
+            if "text/event-stream" in resp.headers.get("content-type", ""):
+                return await _read_stream(resp)
+            await resp.aread()   # Server ohne Streaming
+            return resp.json()
+    except httpx.TimeoutException:
+        raise HTTPException(504, "Das lokale Modell hat zu lange gebraucht. Bitte erneut versuchen oder LLM_TIMEOUT erhöhen.")
+    except httpx.HTTPError as exc:
+        seconds = time.monotonic() - started
+        log.error("Verbindung zum LLM-Server %s nach %.0f s fehlgeschlagen: %s %s", llm.chat_url(s), seconds, type(exc).__name__, exc)
+        if connected or isinstance(exc, (httpx.ReadError, httpx.RemoteProtocolError)):
+            raise Interrupted(502, f"Der LLM-Server hat die Verbindung nach {seconds:.0f} Sekunden abgebrochen.")
+        raise HTTPException(502, "Der LLM-Server ist nicht erreichbar. Bitte LLM_BASE_URL prüfen und ob der Server läuft.")
 
 
 async def _ask_openai(client: httpx.AsyncClient, s: LlmSettings, text: str, lang: str) -> dict:
-    system = single_language_prompt(lang)
+    try:
+        return await _ask_sections(client, s, text, lang)
+    except Interrupted as exc:
+        log.warning("Import (%s) in Abschnitten wiederholen: %s", lang, exc.detail)
+    parts = await asyncio.gather(*(_ask_sections(client, s, text, lang, group) for group in SECTION_GROUPS))
+    return {key: value for part in parts for key, value in part.items()}
+
+
+async def _ask_sections(client: httpx.AsyncClient, s: LlmSettings, text: str, lang: str, sections: tuple[str, ...] = ()) -> dict:
+    """Den ganzen Lebenslauf oder nur einzelne Abschnitte zuordnen lassen."""
+    system, schema = single_language_prompt(lang), CV_SCHEMA
+    if sections:
+        schema = obj({key: CV_SCHEMA["properties"][key] for key in sections})
+        system += f"\n\nFülle diesmal nur diese Abschnitte, das JSON-Objekt hat genau diese Schlüssel: {', '.join(sections)}. Inhalte, die in andere Abschnitte gehören, lässt du weg."
     if s.response_format != "json_schema":
         # ohne Schema-Zwang bekommt das Modell das Schema als Text
-        system += "\n\nDas JSON folgt genau diesem JSON-Schema:\n" + json.dumps(CV_SCHEMA, ensure_ascii=False)
+        system += "\n\nDas JSON folgt genau diesem JSON-Schema:\n" + json.dumps(schema, ensure_ascii=False)
     limits = {"temperature": 0, "max_tokens": config.LLM_MAX_TOKENS}
-    response_format = llm.response_format(s, "lebenslauf", CV_SCHEMA)
-    payload = {"model": s.model, **limits, "stream": False, "messages": _messages(system, text), **response_format}
+    payload = {"model": s.model, **limits, "stream": True, "messages": _messages(system, text), **llm.response_format(s, "lebenslauf", schema)}
+    if tracing.enabled():
+        payload["stream_options"] = {"include_usage": True}
     with _generation(s, lang, {**limits, "response_format": s.response_format}) as generation:
         generation.update(input=tracing.content(payload["messages"]))
-        resp = await _post(
-            client, s, payload, timeout_setting="LLM_TIMEOUT",
-            unreachable="Der LLM-Server ist nicht erreichbar. Bitte LLM_BASE_URL prüfen und ob der Server läuft.",
-        )
-        _check_openai_status(resp, s, bool(response_format))
         try:
-            body = resp.json()
+            body = await _post_openai(client, s, payload)
             choice = (body.get("choices") or [{}])[0]
             content = (choice.get("message") or {}).get("content") or ""
         except (ValueError, AttributeError, IndexError):
@@ -151,7 +230,12 @@ async def _ask_openai(client: httpx.AsyncClient, s: LlmSettings, text: str, lang
         )
         if finish_reason == "length":
             raise HTTPException(422, "Die Antwort des Modells wurde abgeschnitten. Bitte LLM_MAX_TOKENS erhöhen.")
-        return _read_cv(content, llm.parse_json_answer)
+        answer = _read_cv(content, llm.parse_json_answer)
+    if not sections:
+        return answer
+    if isinstance(answer.get(lang), dict):   # noch einmal unter dem Sprachkürzel verpackt
+        answer = answer[lang]
+    return {key: answer[key] for key in sections if key in answer}
 
 
 # ---------------------------------------------------------------- Auswahl

@@ -223,6 +223,7 @@ Further settings:
 - `LLM_API_KEY`: only if the server requires a key (sent as `Authorization: Bearer …`).
 - `LLM_RESPONSE_FORMAT`: default `json_schema`; the model then has to deliver exactly the profile schema. If the server reports an error because it does not know JSON Schema, set `json_object` or `none`; the schema is then in the prompt.
 - `LLM_TIMEOUT` (seconds per language pass, default 600) and `LLM_MAX_TOKENS` (default 8192).
+- The import requests the answer as a stream, so proxies in front of the LLM server do not cut idle connections. If a request is cut off anyway, the import repeats it in four shorter parts.
 - `LLM_VERIFY_TLS`: default `true`; `false` only for self-signed certificates in your own network.
 - As with Ollama, the import runs in two passes (German and English). Models with a thinking phase (`<think>…</think>`) are supported, and the thinking part is discarded.
 - If you then do not need the Ollama provided, start without Ollama and without downloading a model: `docker compose up -d --scale ollama=0 --scale ollama-pull=0`.

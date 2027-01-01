@@ -6,8 +6,10 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app import config, cv_schema, uploads
+from app import config, cv_llm, cv_schema, uploads
 from app.main import app
+
+REAL_CLIENT = httpx.AsyncClient
 
 DE = {
     "personal": {"title": "Dr.", "firstName": "Anna", "lastName": "Beispiel", "jobTitle": "Data Scientist",
@@ -260,3 +262,74 @@ def test_answer_without_known_sections(openai_server):
     openai_server(content_for=lambda d: '{"antwort": "kein Lebenslauf"}', LLM_RESPONSE_FORMAT="none")
     r = _import()
     assert r.status_code == 502 and "unerwartetes Format" in r.json()["detail"]
+
+
+# ---------------------------------------------------------------- Streaming und abgebrochene Anfragen
+
+
+def _sse(data, *, finished=True):
+    text = json.dumps(data)
+    chunks = [{"choices": [{"delta": {"content": text[i:i + 40]}}]} for i in range(0, len(text), 40)]
+    if finished:
+        chunks.append({"choices": [{"delta": {}, "finish_reason": "stop"}]})
+    lines = [f"data: {json.dumps(chunk)}\n\n" for chunk in chunks] + (["data: [DONE]\n\n"] if finished else [])
+    return httpx.Response(200, headers={"content-type": "text/event-stream"}, content="".join(lines).encode())
+
+
+@pytest.fixture()
+def stream_server(openai_server, monkeypatch):
+    """LLM-Server mit Streaming. ``whole`` beantwortet die Anfrage nach dem ganzen Lebenslauf."""
+    def setup(whole):
+        openai_server()
+        requests = []
+
+        def handler(request):
+            if request.url.path == "/extract":
+                return httpx.Response(200, json={"text": "Anna Beispiel Lebenslauf"})
+            body = json.loads(request.content)
+            requests.append(body)
+            keys = body["response_format"]["json_schema"]["schema"]["required"]
+            data = EN if "„en“" in body["messages"][0]["content"] else DE
+            if len(keys) == len(cv_schema.CV_SCHEMA["required"]):
+                return whole(data)
+            return _sse({key: data[key] for key in keys})
+
+        monkeypatch.setattr(uploads.httpx, "AsyncClient", lambda **kw: REAL_CLIENT(transport=httpx.MockTransport(handler), **kw))
+        return requests
+    return setup
+
+
+def test_openai_stream(stream_server):
+    requests = stream_server(_sse)
+    r = _import()
+    assert r.status_code == 200, r.text
+    assert len(requests) == 2 and all(body["stream"] for body in requests)
+    assert r.json()["de"]["work"][0]["employer"] == "Muster AG"
+
+
+def _connection_lost(_data):
+    raise httpx.RemoteProtocolError("peer closed connection")
+
+
+@pytest.mark.parametrize("whole", [
+    lambda data: httpx.Response(504, text="upstream request timeout"),
+    lambda data: _sse(data, finished=False),
+    _connection_lost,
+])
+def test_interrupted_request_is_repeated_in_sections(stream_server, whole):
+    requests = stream_server(whole)
+    r = _import()
+    assert r.status_code == 200, r.text
+    assert len(requests) == 2 * (1 + len(cv_llm.SECTION_GROUPS))
+    de = r.json()["de"]
+    assert de["work"][0]["employer"] == "Muster AG" and de["education"] and de["digitalSkills"] and de["misc"]
+
+
+def test_section_groups_cover_schema():
+    assert sorted(key for group in cv_llm.SECTION_GROUPS for key in group) == sorted(cv_schema.CV_SCHEMA["required"])
+
+
+@pytest.mark.parametrize("status, text", [(504, "Fehler 504"), (500, "Fehler 500"), (429, "ausgelastet"), (413, "Fehler 413")])
+def test_error_names_status(openai_server, status, text):
+    openai_server(status=status)
+    assert text in _import().json()["detail"]
