@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pymongo.errors import PyMongoError
 
-from . import config, tracing
+from . import config, jobs, tracing
 from .db import database
 from .hornet import takeover, uebersetzung
 from .routes import admin, linking, profile, references, status, versions, writing
@@ -50,6 +50,7 @@ async def lifespan(_app: FastAPI):
     yield
     uebersetzung.arbeiter.stop()
     takeover_task.cancel()
+    jobs.stop()
     tracing.shutdown()
     await database.close()
 
