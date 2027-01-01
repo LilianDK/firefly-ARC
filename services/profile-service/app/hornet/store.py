@@ -8,7 +8,7 @@ from pymongo import ReturnDocument
 
 from ..db import database
 from ..profiles import now_utc
-from . import uebersetzung
+from . import begriffe, uebersetzung
 from .models import ReferenzIn
 
 REF_PREFIX = "hornet-arc-"  # lesbare IDs: hornet-arc-0001, hornet-arc-0002, ...
@@ -19,10 +19,14 @@ SEARCH_FIELDS = ("refnr", "name", "kunde", "von", "bis", "beschreibung", "situat
                  "loesung", "sonstiges", "abteilung", "kritis", "themen")
 
 
+# Steht nur noch in älteren Dokumenten: Den Link zum SharePoint gibt es im Formular nicht mehr
+ENTFALLEN = ("sharepoint",)
+
+
 def out(doc: dict, lang: str = "de") -> dict:
     """Dokument aus MongoDB so, wie es die API ausgibt, mit den Texten in der Sprache ``lang``."""
     times = {key: doc[key].isoformat() for key in ("createdAt", "updatedAt")}
-    ref = {"id": doc["_id"], **{k: v for k, v in doc.items() if k not in ("_id", "translations")}, **times}
+    ref = {"id": doc["_id"], **{k: v for k, v in doc.items() if k not in ("_id", "translations", *ENTFALLEN)}, **times}
     return uebersetzung.in_sprache(ref, doc.get("translations") or {}, lang)
 
 
@@ -80,8 +84,9 @@ async def get(ref_id: str, lang: str = "de") -> dict | None:
 
 async def insert(data: ReferenzIn, created: datetime | None = None, lang: str = "de", user: str = "") -> dict:
     now = now_utc()
+    werte = (await begriffe.laden()).einsetzen(data.model_dump())
     doc = {"_id": uuid.uuid4().hex[:12], "refnr": await next_refnr(),
-           **uebersetzung.eingabe({}, data.model_dump(), lang, user),
+           **uebersetzung.eingabe({}, werte, lang, user),
            "createdAt": created or now, "updatedAt": now}
     await database.references.insert_one(doc)
     uebersetzung.arbeiter.wake()
@@ -91,7 +96,8 @@ async def insert(data: ReferenzIn, created: datetime | None = None, lang: str = 
 async def update(ref_id: str, data: ReferenzIn, lang: str = "de", user: str = "") -> dict | None:
     """Überschreibt eine Referenz, die Texte kommen in der Sprache ``lang``. None, wenn es die Kennung nicht gibt."""
     while old := await database.references.find_one({"_id": ref_id}):
-        new = uebersetzung.eingabe(old, data.model_dump(), lang, user, data.geaendert)
+        werte = (await begriffe.laden()).einsetzen(data.model_dump(), old)
+        new = uebersetzung.eingabe(old, werte, lang, user, data.geaendert)
         # Wird inzwischen eine Übersetzung fertig, passt „translations“ nicht mehr: mit dem neuen Stand noch einmal
         doc = await database.references.find_one_and_update(
             {"_id": ref_id, "translations": old.get("translations")}, {"$set": {**new, "updatedAt": now_utc()}},

@@ -180,6 +180,37 @@ body.importing .editor { opacity: .55; pointer-events: none; }
 .admin-table td:last-child { white-space: nowrap; }
 .admin-versions { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: var(--radius-pill); background: var(--accent-soft); font-size: var(--text-tiny); white-space: nowrap; }
 
+/* Menü „Admin“ in der Kopfzeile */
+.admin-menu { position: relative; }
+.admin-menu[hidden] { display: none; }
+.admin-menu summary { padding: var(--button-padding); border: var(--border-width) solid var(--topbar-button-line); border-radius: var(--radius-button); background: var(--topbar-button-bg); color: var(--topbar-ink); cursor: pointer; list-style: none; white-space: nowrap; }
+.admin-menu > summary::before { display: none; }
+.admin-menu summary::after { content: " ▾"; }
+.admin-menu summary:hover { background: var(--topbar-button-hover); }
+.admin-menu > div { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; display: grid; gap: 2px; min-width: max-content; padding: 6px; border: var(--border-width) solid var(--line); border-radius: var(--radius-card); background: var(--panel); box-shadow: 0 8px 24px #04102840; }
+.topbar .admin-menu button { border-color: transparent; background: transparent; color: var(--ink); text-align: left; }
+.topbar .admin-menu button:hover { background: var(--accent-soft); }
+
+/* Bezeichnungen und Auswahllisten (admin-terms.js): nur die Liste scrollt */
+.admin-terms { overflow: hidden; }
+.admin-terms .admin-content { display: flex; flex-direction: column; max-height: calc(86vh - 2px); }
+.terms-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.terms-tabs button[aria-pressed=true], .terms-tabs button[aria-pressed=true]:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.terms-body { overflow: auto; min-height: 0; }
+.terms-table { margin-bottom: 12px; }
+.terms-table :is(th, td) { overflow-wrap: normal; }
+.terms-table td { padding-block: 6px; }
+.terms-table input[type=text] { width: 100%; min-width: 130px; padding: var(--input-padding); border: var(--border-width) solid var(--line); border-radius: var(--radius-input); background: var(--field); }
+.terms-table input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); }
+.terms-table small { display: block; color: var(--muted); font-size: var(--text-tiny); }
+.terms-table .terms-section td { border-bottom-color: var(--accent); font-weight: var(--weight-bold); }
+.terms-table .terms-section:not(:first-child) td { padding-top: 22px; }
+.terms-number { font-variant-numeric: tabular-nums; }
+.terms-changed { margin: 14px 0 0; font-size: var(--text-small); }
+.admin-terms footer { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding-top: 14px; border-top: var(--border-width) solid var(--line); }
+.terms-message { margin-right: auto; font-size: var(--text-body); color: var(--muted); }
+.terms-message.error { color: var(--danger); }
+
 /* Datenmodell: ER-Diagramm (ganz oder in Originalgröße zum Verschieben) und YAML-Datei (data-model.js) */
 .data-model { width: min(1400px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: var(--border-width) solid var(--line); border-radius: var(--radius-card); background: var(--panel); color: var(--ink); overflow: hidden; }
 .data-model::backdrop { background: #04102899; }
@@ -395,7 +426,7 @@ details.item[open] > summary { border-bottom: var(--border-width) solid var(--li
 /* Unter 1600px: Kopfzeile enger, unter 1360px zweizeilig, damit alle Knöpfe Platz haben */
 @media (max-width: 1600px) {
   .toolbar { gap: 5px; }
-  .topbar button:not(.info-button) { padding-inline: 8px; font-size: var(--text-small); white-space: nowrap; }
+  .topbar button:not(.info-button), .admin-menu summary { padding-inline: 8px; font-size: var(--text-small); white-space: nowrap; }
 }
 @media (max-width: 1360px) {
   :root { --topbar-height: 92px; }
@@ -428,7 +459,7 @@ details.item[open] > summary { border-bottom: var(--border-width) solid var(--li
   .cv-header { flex-direction: column; }
   .admin-content, .data-model-content { padding: 16px; }
   .data-model-content h2 { flex-basis: 100%; }
-  .admin-table :is(th, td):is(:nth-child(2), :nth-child(3)) { display: none; } /* nur Name und Datum */
+  #admin .admin-table :is(th, td):is(:nth-child(2), :nth-child(3)) { display: none; } /* nur Name und Datum */
 }
 
 /* ---------- 10. Fliegendes Glühwürmchen ---------- */

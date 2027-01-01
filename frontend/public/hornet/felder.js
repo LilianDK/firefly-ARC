@@ -1,10 +1,10 @@
 // Eingabefelder des Formulars: füllen, auslesen, Fehler anzeigen, Abschnitte auf- und zuklappen.
 import { $, $$, el } from '../dom.js';
 import { esc } from '../html.js';
-import { KEIN_KRITIS, KLASSIFIZIERUNGEN, KRITIS, STANDARD_KLASSIFIZIERUNG, THEMEN } from './config.js';
+import { auswahl, wertOf } from './begriffe.js';
 
 const TEXT_FIELDS = ['name', 'kunde', 'von', 'bis', 'beschreibung', 'situation', 'herausforderungen', 'loesung',
-  'sonstiges', 'abteilung', 'sharepoint'];
+  'sonstiges', 'abteilung'];
 // Felder mit „Besser formulieren“, wie FELDER in services/profile-service/app/hornet/formulierung.py
 export const FORMULIERUNG_FIELDS = ['name', 'beschreibung', 'situation', 'herausforderungen', 'loesung', 'sonstiges'];
 export const KORREKTUR_FIELDS = [...FORMULIERUNG_FIELDS, 'kunde'];
@@ -19,6 +19,20 @@ export const input = (key) => $(`#f_${key}`);
 // ---------- Werte ----------
 const themaBoxes = () => $$('input[name="thema"]');
 const setThemen = (themen) => themaBoxes().forEach((box) => { box.checked = themen.includes(box.value); });
+
+function drawSelect(key, value) {
+  input(key).innerHTML = auswahl(key, [value]).map(([wert, text]) => `<option value="${esc(wert)}">${esc(text)}</option>`).join('');
+  input(key).value = value;
+}
+
+/** Auswahllisten neu aufbauen und diese Werte wählen. Was inzwischen ausgeblendet ist, bleibt für diese Referenz wählbar. */
+export function drawAuswahl(r) {
+  for (const key of ['klassifizierung', 'kritis']) drawSelect(key, wertOf(key, r[key]));
+  const themen = (r.themen || []).map((thema) => wertOf('themen', thema));
+  input('themen').innerHTML = auswahl('themen', themen).map(([wert, text]) => `<label class="ref-check">
+    <input type="checkbox" name="thema" value="${esc(wert)}"> ${esc(text)}</label>`).join('');
+  setThemen(themen);
+}
 
 function setLaufend(on) {
   input('laufend').checked = on;
@@ -36,9 +50,7 @@ export function fillForm(r) {
   TEXT_FIELDS.forEach((key) => { input(key).value = r[key] || ''; });
   for (const [key, selector] of Object.entries(VOLUME_INPUTS)) $(selector).value = r[key] ?? '';
   setLaufend(!!r.laufend);
-  input('klassifizierung').value = r.klassifizierung || STANDARD_KLASSIFIZIERUNG;
-  input('kritis').value = r.kritis || KEIN_KRITIS;
-  setThemen(r.themen || []);
+  drawAuswahl(r);
   drawCounter();
 }
 
@@ -70,8 +82,8 @@ export function formValues() {
     bis: laufend ? '' : texts.bis,
     volumenPT: readVolume(VOLUME_INPUTS.volumenPT),
     volumenEUR: readVolume(VOLUME_INPUTS.volumenEUR),
-    klassifizierung: input('klassifizierung').value || STANDARD_KLASSIFIZIERUNG,
-    kritis: input('kritis').value || KEIN_KRITIS,
+    klassifizierung: input('klassifizierung').value,
+    kritis: input('kritis').value,
     themen: themaBoxes().filter((box) => box.checked).map((box) => box.value),
   };
 }
@@ -99,14 +111,7 @@ export function showErrors(errors) {
 }
 
 // ---------- Aufbau ----------
-const options = (values, selected) => values
-  .map((value) => `<option${value === selected ? ' selected' : ''}>${esc(value)}</option>`).join('');
-
 export function initFelder() {
-  input('kritis').innerHTML = options(KRITIS, KEIN_KRITIS);
-  input('klassifizierung').innerHTML = options(KLASSIFIZIERUNGEN, STANDARD_KLASSIFIZIERUNG);
-  input('themen').innerHTML = THEMEN.map((thema) => `<label class="ref-check">
-    <input type="checkbox" name="thema" value="${esc(thema)}"> ${esc(thema)}</label>`).join('');
   input('laufend').addEventListener('change', (e) => setLaufend(e.target.checked));
   input('beschreibung').addEventListener('input', drawCounter);
   $('#refForm').addEventListener('click', (e) => {

@@ -9,6 +9,20 @@ import { $, closeable, el } from './dom.js';
 
 const RELEASES = [
   {
+    version: '0.5.0',
+    date: '2027-01-01',
+    de: [
+      'Admins haben in der Kopfzeile ein eigenes Menü „Admin“. Unter „Bezeichnungen und Listen“ pflegen sie die Feldnamen der Projektreferenzen sowie Klassifizierungen, Themen und KRITIS-Sektoren auf Deutsch und Englisch',
+      'Wird ein Listeneintrag umbenannt, ändert er sich in allen Referenzen. Einträge lassen sich hinzufügen, sortieren und ausblenden',
+      'Projektreferenzen: Den SharePoint-Link gibt es nicht mehr',
+    ],
+    en: [
+      'Admins have their own menu “Admin” in the header. Under “Labels and lists” they maintain the field names of the project references as well as classifications, topics and critical infrastructure sectors in German and English',
+      'When a list entry is renamed, it changes in all references. Entries can be added, sorted and hidden',
+      'Project references: the SharePoint link no longer exists',
+    ],
+  },
+  {
     version: '0.4.2',
     date: '2027-01-01',
     de: ['Projektreferenzen: Wird das Formular während des Auslesens eines Dokuments geschlossen oder gewechselt, landet das Ergebnis nicht mehr in einer anderen Referenz und damit auch nicht in verknüpften Profilen'],

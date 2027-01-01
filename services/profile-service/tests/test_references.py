@@ -11,7 +11,7 @@ import httpx
 import pytest
 
 from app import config, uploads
-from app.hornet import document, labels, takeover
+from app.hornet import begriffe, document, labels, takeover
 
 
 def test_anlegen_aendern_loeschen(references):
@@ -28,7 +28,7 @@ def test_anlegen_aendern_loeschen(references):
 
 
 @pytest.mark.parametrize("values", [
-    {"von": "2024-13"}, {"bis": "2020"}, {"bis": ""}, {"volumenPT": None, "volumenEUR": None}, {"sharepoint": "ftp://x"},
+    {"von": "2024-13"}, {"bis": "2020"}, {"bis": ""}, {"volumenPT": None, "volumenEUR": None},
     {"kritis": "Unbekannt"}, {"name": " "}, {"beschreibung": "x" * 1501},
 ])
 def test_ungueltige_eingaben(references, reference, values):
@@ -96,7 +96,7 @@ def test_dokument_auslesen(llm, monkeypatch):
     assert response.json() == {"felder": {
         "name": "Portal", "von": "2024-03", "laufend": True, "volumenEUR": 5000, "themen": ["Trustworthy AI"]}}
     payload = json.loads(llm["calls"][-1].content)
-    assert payload["format"] == document.SCHEMA and "Stadt" in payload["messages"][1]["content"]
+    assert payload["format"] == document.schema(begriffe.Begriffe({})) and "Stadt" in payload["messages"][1]["content"]
     assert "Schreibe auf Deutsch" in payload["messages"][0]["content"]
     llm["client"].post("/api/dokument-auslesen", files={"file": ("a.pdf", b"x")}, headers={"X-Language": "en"})
     assert "Schreibe auf Englisch" in json.loads(llm["calls"][-1].content)["messages"][0]["content"]
@@ -181,16 +181,11 @@ def test_uebernahme_wird_wiederholt(old_hornet, monkeypatch, response):
     assert len(client.get("/api/referenzen").json()) == 2
 
 
-# ---------------------------------------------------------------- Auswahllisten
+# ---------------------------------------------------------------- Feldlängen
 
 
-def test_auswahllisten_der_oberflaeche():
-    """labels.py und die Oberfläche müssen dieselben Listen haben."""
-    public = Path(__file__).parents[3] / "frontend" / "public"
-    config_js = (public / "hornet" / "config.js").read_text(encoding="utf-8")
-    for name in ("KRITIS", "THEMEN", "KLASSIFIZIERUNGEN"):
-        values = re.search(rf"export const {name} = (\[.*?\]);", config_js, re.S)[1]
-        assert tuple(json.loads(values)) == getattr(labels, name)
-    html = (public / "index.html").read_text(encoding="utf-8")
+def test_feldlaengen_der_oberflaeche():
+    """labels.py und die Eingabefelder müssen dieselben Grenzen haben."""
+    html = (Path(__file__).parents[3] / "frontend" / "public" / "index.html").read_text(encoding="utf-8")
     for field, length in labels.MAX_LAENGE.items():
         assert re.search(rf'id="f_{field}"[^>]*maxlength="{length}"', html), field

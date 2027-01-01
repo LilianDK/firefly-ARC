@@ -2,20 +2,19 @@
 import { $, saveFile } from '../dom.js';
 import { esc } from '../html.js';
 import { api } from './api.js';
+import { idOf, name, textOf } from './begriffe.js';
 import { fmtDuration, fmtRange, fmtVol, newBadge } from './format.js';
 import { SAVE_FAILED, notice, toast } from './meldungen.js';
 import { isMarked, setMarks } from './merkliste.js';
-import { klasseOf, kritisOf, select, selectedItem, state } from './zustand.js';
+import { select, selectedItem, state } from './zustand.js';
 
+// Freitext -> Schlüssel der Überschrift
 const SECTIONS = {
-  beschreibung: 'Projektbeschreibung',
-  situation: 'Ausgangssituation des Kunden',
-  herausforderungen: 'Herausforderungen',
-  loesung: 'Lösung',
-  sonstiges: 'Sonstiges',
+  beschreibung: 'beschreibung_kurz', situation: 'situation', herausforderungen: 'herausforderungen', loesung: 'loesung', sonstiges: 'sonstiges',
 };
 
 // ---------- Darstellung ----------
+const label = (key) => `<span translate="no">${esc(name(key))}</span>`;
 const button = (action, label, cls = '', attrs = '') => `<button class="btn${cls && ` ${cls}`}" type="button" data-act="${action}"${attrs && ` ${attrs}`}>${label}</button>`;
 
 const placeholder = (title, text, action = '') => `<div class="placeholder">
@@ -27,12 +26,12 @@ const placeholder = (title, text, action = '') => `<div class="placeholder">
 const nothingSelected = () => (state.items.length
   ? placeholder('Referenz auswählen', 'Wählen Sie links eine Referenz, um den Steckbrief zu sehen.')
   : placeholder('Noch keine Referenz ausgewählt',
-    'Hier erscheint der Steckbrief einer Referenz mit Zeitraum, Volumen, Ausgangssituation, Herausforderungen und Lösung. Legen Sie mit „Neue Referenz“ den ersten Eintrag an.',
+    'Hier erscheint der Steckbrief der gewählten Referenz. Legen Sie mit „Neue Referenz“ den ersten Eintrag an.',
     button('new', '+ Neue Referenz', 'primary')));
 
-const labels = (r) => `<span class="labels">
-  <span class="lab kritis" title="KRITIS-Sektor">${esc(kritisOf(r))}</span>
-  ${(r.themen || []).map((thema) => `<span class="lab">${esc(thema)}</span>`).join('')}
+const labels = (r) => `<span class="labels" translate="no">
+  <span class="lab kritis" title="${esc(name('kritis'))}">${esc(textOf('kritis', r.kritis))}</span>
+  ${(r.themen || []).map((thema) => `<span class="lab">${esc(textOf('themen', thema))}</span>`).join('')}
 </span>`;
 
 function head(r) {
@@ -59,15 +58,15 @@ const confirmDelete = (r) => `<div class="confirm">
   ${button('del-no', 'Abbrechen')}
 </div>`;
 
-const fact = (label, html) => `<div class="fact"><span class="k">${label}</span><span class="v">${html}</span></div>`;
+const fact = (title, html) => `<div class="fact"><span class="k">${title}</span><span class="v">${html}</span></div>`;
 
 function facts(r) {
-  const klasse = esc(klasseOf(r));
+  const klasse = ['klassifizierung', r.klassifizierung];
   return `<div class="facts">
-    ${fact('Zeitraum', esc(fmtRange(r)))}
+    ${fact(label('zeitraum'), esc(fmtRange(r)))}
     ${fact('Dauer', esc(fmtDuration(r)))}
-    ${fact('Volumen', esc(fmtVol(r)))}
-    ${fact('Klassifizierung', `<span class="cls" data-cls="${klasse}">${klasse}</span>`)}
+    ${fact(label('volumen'), esc(fmtVol(r)))}
+    ${fact(label('klassifizierung_kurz'), `<span class="cls" data-cls="${esc(idOf(...klasse))}" translate="no">${esc(textOf(...klasse))}</span>`)}
   </div>`;
 }
 
@@ -82,13 +81,10 @@ function section(title, text, translation) {
   return `<div class="sec${given ? '' : ' na'}"><h3>${title}${given ? translationState(translation) : ''}</h3><p${given ? ' translate="no"' : ''}>${given ? esc(text) : 'Keine Angabe'}</p></div>`;
 }
 
-const sharepoint = (url) => (/^https?:\/\//i.test(url || '')
-  ? `<div class="splink"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">↗ Im SharePoint öffnen</a></div>` : '');
-
 function meta(r) {
-  const source = r.abteilung ? `<strong translate="no">${esc(r.abteilung)}</strong>` : 'nicht angegeben';
+  const source = r.abteilung ? `<strong translate="no">${esc(r.abteilung)}</strong>` : '<span>nicht angegeben</span>';
   const updated = r.updatedAt && new Date(r.updatedAt).toLocaleString(Lang.locale, { dateStyle: 'medium', timeStyle: 'short' });
-  return `<div class="meta">Informationsquelle: ${source}${updated ? ` · Zuletzt geändert am ${esc(updated)}` : ''}</div>`;
+  return `<div class="meta">${label('abteilung')}: ${source}${updated ? ` · Zuletzt geändert am ${esc(updated)}` : ''}</div>`;
 }
 
 export function renderDetail() {
@@ -98,8 +94,7 @@ export function renderDetail() {
     head(r),
     state.confirmDelete ? confirmDelete(r) : '',
     facts(r),
-    ...Object.entries(SECTIONS).map(([key, title]) => section(title, r[key], r.uebersetzung?.[key])),
-    sharepoint(r.sharepoint),
+    ...Object.entries(SECTIONS).map(([key, title]) => section(label(title), r[key], r.uebersetzung?.[key])),
     meta(r),
     translationLog(r),
   ].join('');
@@ -114,7 +109,7 @@ function logEntry(e) {
   const at = new Date(e.at).toLocaleString(Lang.locale, { dateStyle: 'medium', timeStyle: 'short' });
   const user = e.user ? ` · <span>Eingegeben von</span> <span translate="no">${esc(e.user)}</span>` : '';
   return `<details>
-    <summary><span>${SECTIONS[e.feld] || esc(e.feld)}</span> <span translate="no">${from.toUpperCase()} → ${to.toUpperCase()} · ${esc(at)}</span></summary>
+    <summary>${label(SECTIONS[e.feld] || e.feld)} <span translate="no">${from.toUpperCase()} → ${to.toUpperCase()} · ${esc(at)}</span></summary>
     <p class="meta"><span>Modell</span> <span translate="no">${esc(e.model)}</span> · <span>Anweisung Version</span> <span translate="no">${esc(e.prompt_version)}</span>${user}</p>
     <div class="pair"><p lang="${from}" translate="no">${esc(e[from])}</p><p lang="${to}" translate="no">${esc(e[to])}</p></div>
   </details>`;

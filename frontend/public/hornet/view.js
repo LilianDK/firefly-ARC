@@ -1,10 +1,11 @@
 // Fenster „Projektreferenzen“ (hornet): lädt die Referenzen und verbindet die einzelnen Teile der Ansicht.
 import { $ } from '../dom.js';
 import { api } from './api.js';
+import { drawNamen, setBegriffe } from './begriffe.js';
 import { MOBILE_QUERY, REFRESH_MS } from './config.js';
 import { initDatenpflege } from './datenpflege.js';
-import { fillYears } from './filter.js';
-import { initFormular, openForm, submitForm } from './formular.js';
+import { fillFilters } from './filter.js';
+import { initFormular, openForm, redrawForm, submitForm } from './formular.js';
 import { notice } from './meldungen.js';
 import { initMerkliste, pruneMarks } from './merkliste.js';
 import { initPanels } from './panels.js';
@@ -20,7 +21,14 @@ const LOAD_FAILED = 'Die Referenzen konnten nicht geladen werden. Läuft der Die
 let started = false;
 const isVisible = () => !$('#hornet').hidden;
 
+/** Bezeichnungen und Listen einsetzen: nach einer Änderung durch Admins und nach einem Sprachwechsel. */
+function drawBegriffe() {
+  drawNamen();
+  redrawForm();
+}
+
 function render() {
+  fillFilters();
   renderList();
   renderDetail();
 }
@@ -28,13 +36,13 @@ function render() {
 /** Lädt alle Referenzen neu und zeichnet Tabelle und Steckbrief. */
 async function refresh() {
   try {
-    const [items, pending] = await Promise.all([api.list(), api.takeoverPending()]);
+    const [items, pending, begriffe] = await Promise.all([api.list(), api.takeoverPending(), api.begriffe()]);
+    if (setBegriffe(begriffe)) drawBegriffe();
     state.items = items;
     notice(pending ? TAKEOVER_PENDING : '');
     // Vor der Übernahme die Merkliste nicht aufräumen, die Referenzen kommen noch
     if (!pending) pruneMarks(hasItem);
     if (!hasItem(state.selectedId)) state.selectedId = null;
-    fillYears();
     render();
   } catch (err) {
     notice(err.status === 401 ? NOT_SIGNED_IN : LOAD_FAILED, true);
@@ -58,7 +66,8 @@ function start() {
   initPanels(isVisible);
   setInterval(refreshVisible, REFRESH_MS);
   window.addEventListener('focus', refreshVisible);
-  document.addEventListener('lang:change', () => { render(); refreshVisible(); });   // Zahlen in der neuen Schreibweise, Texte in der neuen Sprache
+  document.addEventListener('begriffe:change', refreshVisible);   // gerade gespeichert, siehe admin-terms.js
+  document.addEventListener('lang:change', () => { drawBegriffe(); render(); refreshVisible(); });   // Zahlen in der neuen Schreibweise, Texte in der neuen Sprache
 }
 
 /** Ansicht wurde geöffnet: beim ersten Mal aufbauen, danach nur neu laden. */

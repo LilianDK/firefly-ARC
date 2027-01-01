@@ -47,6 +47,11 @@ class Database:
         return self._collection("project_references")
 
     @property
+    def reference_settings(self) -> AsyncCollection:
+        """Bezeichnungen und Auswahllisten der Projektreferenzen, soweit Admins sie geändert haben."""
+        return self._collection("reference_settings")
+
+    @property
     def translation_log(self) -> AsyncCollection:
         """Herkunft der Übersetzungen von Projektreferenzen: Quelle, Übersetzung, Richtung, Zeit, Modell, Person."""
         return self._collection("translation_log")

@@ -8,15 +8,16 @@ import asyncio
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pymongo.errors import PyMongoError
 
 from . import config, jobs, tracing
 from .db import database
-from .hornet import takeover, uebersetzung
-from .routes import admin, linking, profile, references, status, versions, writing
+from .hornet import begriffe, takeover, uebersetzung
+from .routes import admin, begriffe as begriffe_routes, linking, profile, references, status, versions, writing
 
 log = logging.getLogger("profile-service")
 # uvicorn richtet nur seine eigenen Logger ein, ohne Handler gingen INFO-Meldungen verloren
@@ -44,6 +45,7 @@ async def _connect_database() -> None:
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     await _connect_database()
+    await begriffe.abgleichen()
     tracing.init()
     takeover_task = asyncio.create_task(takeover.run())
     uebersetzung.start()
@@ -65,8 +67,14 @@ if config.CORS_ORIGINS:
         allow_headers=["*"],
     )
 
-for module in (status, profile, versions, admin, writing, linking, references):
+for module in (status, profile, versions, admin, writing, linking, references, begriffe_routes):
     app.include_router(module.router)
+
+
+@app.exception_handler(begriffe.UngueltigerWert)
+async def invalid_value(_request: Request, exc: begriffe.UngueltigerWert) -> JSONResponse:
+    return JSONResponse({"detail": str(exc)}, 422)
+
 
 # Zuletzt: fängt alle Pfade ab, die kein Endpunkt sind
 if config.STATIC_DIR:

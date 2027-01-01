@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" lang="de" width="1970" height="1896" viewBox="0 0 1970 1896" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" lang="de" width="1970" height="2396" viewBox="0 0 1970 2396" font-family="Inter, 'Segoe UI', Arial, sans-serif">
 <title>Datenmodell firefly-ARC</title>
 <style>.line{fill:none;stroke:#33485c;stroke-width:1.6}.ring{fill:#fff;stroke:#33485c;stroke-width:1.6}.key{font-size:13.5px;fill:#111a2e}</style>
 <rect width="100%" height="100%" fill="#f7f9fc"/>
@@ -88,6 +88,19 @@
 <circle cx="1543" cy="788.0" r="5" class="ring"/>
 <path d="M1642 796.0L1642 780.0" class="line"/>
 <circle cx="1631" cy="788.0" r="5" class="ring"/>
+<path d="M1785.0 1284L1785.0 1364" class="line" stroke-dasharray="7 5"/>
+<path d="M1785.0 1297L1793.0 1284" class="line"/>
+<path d="M1785.0 1297L1777.0 1284" class="line"/>
+<circle cx="1785.0" cy="1307" r="5" class="ring"/>
+<path d="M1785.0 1351L1777.0 1364" class="line"/>
+<path d="M1785.0 1351L1793.0 1364" class="line"/>
+<path d="M1793.0 1345L1777.0 1345" class="line"/>
+<path d="M1785.0 1538L1785.0 1608" class="line"/>
+<path d="M1777.0 1546L1793.0 1546" class="line"/>
+<path d="M1777.0 1553L1793.0 1553" class="line"/>
+<path d="M1785.0 1595L1777.0 1608" class="line"/>
+<path d="M1785.0 1595L1793.0 1608" class="line"/>
+<path d="M1793.0 1589L1777.0 1589" class="line"/>
 <path d="M320 216.0L850 216.0" class="line" stroke-dasharray="7 5"/>
 <path d="M328 208.0L328 224.0" class="line"/>
 <circle cx="339" cy="216.0" r="5" class="ring"/>
@@ -412,9 +425,9 @@
 <text x="1508" y="1072.5" font-size="12.5" fill="#55657a" text-anchor="end">Text, mehrzeilig</text>
 <text x="1262" y="1096.5" font-size="13.5" fill="#111a2e">result</text>
 <text x="1508" y="1096.5" font-size="12.5" fill="#55657a" text-anchor="end">Text, mehrzeilig</text>
-<rect x="1650" y="726" width="270" height="582" rx="6" fill="#fff"/>
+<rect x="1650" y="726" width="270" height="558" rx="6" fill="#fff"/>
 <path d="M1650 772V732a6 6 0 0 1 6 -6H1914a6 6 0 0 1 6 6V772Z" fill="#041a42"/>
-<rect x="1650" y="726" width="270" height="582" rx="6" fill="none" stroke="#33485c" stroke-width="1.5"/>
+<rect x="1650" y="726" width="270" height="558" rx="6" fill="none" stroke="#33485c" stroke-width="1.5"/>
 <text x="1662" y="746" font-size="15" font-weight="700" fill="#ffffff">Projektreferenz (hornet)</text>
 <text x="1662" y="763" font-size="12" fill="#b9cdec">Sammlung project_references</text>
 <text x="1662" y="792.5" font-size="13.5" fill="#111a2e" font-weight="700">_id<tspan dx="7" font-size="11" fill="#a34d00">PK</tspan></text>
@@ -436,7 +449,7 @@
 <text x="1662" y="984.5" font-size="13.5" fill="#111a2e">volumenEUR</text>
 <text x="1908" y="984.5" font-size="12.5" fill="#55657a" text-anchor="end">Zahl</text>
 <text x="1662" y="1008.5" font-size="13.5" fill="#111a2e">klassifizierung</text>
-<text x="1908" y="1008.5" font-size="12.5" fill="#55657a" text-anchor="end">Auswahl</text>
+<text x="1908" y="1008.5" font-size="12.5" fill="#55657a" text-anchor="end">Text</text>
 <text x="1662" y="1032.5" font-size="13.5" fill="#111a2e">beschreibung</text>
 <text x="1908" y="1032.5" font-size="12.5" fill="#55657a" text-anchor="end">Text</text>
 <text x="1662" y="1056.5" font-size="13.5" fill="#111a2e">situation</text>
@@ -449,49 +462,92 @@
 <text x="1908" y="1128.5" font-size="12.5" fill="#55657a" text-anchor="end">Text</text>
 <text x="1662" y="1152.5" font-size="13.5" fill="#111a2e">abteilung</text>
 <text x="1908" y="1152.5" font-size="12.5" fill="#55657a" text-anchor="end">Text</text>
-<text x="1662" y="1176.5" font-size="13.5" fill="#111a2e">sharepoint</text>
-<text x="1908" y="1176.5" font-size="12.5" fill="#55657a" text-anchor="end">URL</text>
-<text x="1662" y="1200.5" font-size="13.5" fill="#111a2e">kritis</text>
-<text x="1908" y="1200.5" font-size="12.5" fill="#55657a" text-anchor="end">Auswahl</text>
-<text x="1662" y="1224.5" font-size="13.5" fill="#111a2e">themen</text>
-<text x="1908" y="1224.5" font-size="12.5" fill="#55657a" text-anchor="end">Liste von Texten</text>
-<text x="1662" y="1248.5" font-size="13.5" fill="#111a2e">createdAt</text>
+<text x="1662" y="1176.5" font-size="13.5" fill="#111a2e">kritis</text>
+<text x="1908" y="1176.5" font-size="12.5" fill="#55657a" text-anchor="end">Text</text>
+<text x="1662" y="1200.5" font-size="13.5" fill="#111a2e">themen</text>
+<text x="1908" y="1200.5" font-size="12.5" fill="#55657a" text-anchor="end">Liste von Texten</text>
+<text x="1662" y="1224.5" font-size="13.5" fill="#111a2e">createdAt</text>
+<text x="1908" y="1224.5" font-size="12.5" fill="#55657a" text-anchor="end">Datum/Zeit</text>
+<text x="1662" y="1248.5" font-size="13.5" fill="#111a2e">updatedAt</text>
 <text x="1908" y="1248.5" font-size="12.5" fill="#55657a" text-anchor="end">Datum/Zeit</text>
-<text x="1662" y="1272.5" font-size="13.5" fill="#111a2e">updatedAt</text>
-<text x="1908" y="1272.5" font-size="12.5" fill="#55657a" text-anchor="end">Datum/Zeit</text>
-<text x="1662" y="1296.5" font-size="13.5" fill="#111a2e">translations</text>
-<text x="1908" y="1296.5" font-size="12.5" fill="#55657a" text-anchor="end">eingebettet</text>
-<text x="1650" y="1368" font-size="15" font-weight="700" fill="#111a2e">Legende</text>
-<path d="M1650 1396H1710" class="line"/><path d="M1710 1385V1407" stroke="#33485c" stroke-width="4"/>
-<path d="M1702 1404L1702 1388" class="line"/>
-<path d="M1695 1404L1695 1388" class="line"/>
-<text x="1728" y="1401" class="key">genau eins</text>
-<path d="M1650 1426H1710" class="line"/><path d="M1710 1415V1437" stroke="#33485c" stroke-width="4"/>
-<path d="M1702 1434L1702 1418" class="line"/>
-<circle cx="1691" cy="1426" r="5" class="ring"/>
-<text x="1728" y="1431" class="key">null oder eins</text>
-<path d="M1650 1456H1710" class="line"/><path d="M1710 1445V1467" stroke="#33485c" stroke-width="4"/>
-<path d="M1697 1456L1710 1448" class="line"/>
-<path d="M1697 1456L1710 1464" class="line"/>
-<path d="M1691 1464L1691 1448" class="line"/>
-<text x="1728" y="1461" class="key">eins oder mehrere</text>
-<path d="M1650 1486H1710" class="line"/><path d="M1710 1475V1497" stroke="#33485c" stroke-width="4"/>
-<path d="M1697 1486L1710 1478" class="line"/>
-<path d="M1697 1486L1710 1494" class="line"/>
-<circle cx="1687" cy="1486" r="5" class="ring"/>
-<text x="1728" y="1491" class="key">null, eins oder mehrere</text>
-<path d="M1650 1516H1710" class="line" stroke-dasharray="7 5"/>
-<text x="1728" y="1521" class="key">Verweis über Kennung</text>
-<rect x="1650" y="1537" width="60" height="18" rx="4" fill="#041a42" stroke="#33485c"/>
-<text x="1728" y="1551" class="key">eigene MongoDB-Sammlung</text>
-<rect x="1650" y="1567" width="60" height="18" rx="4" fill="#dce8f8" stroke="#33485c"/>
-<text x="1728" y="1581" class="key">eingebettet im Profil</text>
-<text x="1650" y="1613" class="key" font-weight="700">PK</text>
-<text x="1680" y="1613" class="key">Primärschlüssel</text>
-<text x="1650" y="1635" class="key" font-weight="700">FK</text>
-<text x="1680" y="1635" class="key">Verweis</text>
-<text x="1650" y="1657" class="key" font-weight="700">UK</text>
-<text x="1680" y="1657" class="key">eindeutig; bei Versionen</text>
-<text x="1650" y="1679" class="key" font-weight="700"></text>
-<text x="1680" y="1679" class="key">ownerId und nameKey zusammen</text>
+<text x="1662" y="1272.5" font-size="13.5" fill="#111a2e">translations</text>
+<text x="1908" y="1272.5" font-size="12.5" fill="#55657a" text-anchor="end">eingebettet</text>
+<rect x="1650" y="1364" width="270" height="174" rx="6" fill="#fff"/>
+<path d="M1650 1410V1370a6 6 0 0 1 6 -6H1914a6 6 0 0 1 6 6V1410Z" fill="#041a42"/>
+<rect x="1650" y="1364" width="270" height="174" rx="6" fill="none" stroke="#33485c" stroke-width="1.5"/>
+<text x="1662" y="1384" font-size="15" font-weight="700" fill="#ffffff">Auswahlliste</text>
+<text x="1662" y="1401" font-size="12" fill="#b9cdec">Sammlung reference_settings</text>
+<text x="1662" y="1430.5" font-size="13.5" fill="#111a2e" font-weight="700">_id<tspan dx="7" font-size="11" fill="#a34d00">PK</tspan></text>
+<text x="1908" y="1430.5" font-size="12.5" fill="#55657a" text-anchor="end">Auswahl</text>
+<text x="1662" y="1454.5" font-size="13.5" fill="#111a2e">eintraege</text>
+<text x="1908" y="1454.5" font-size="12.5" fill="#55657a" text-anchor="end">Liste</text>
+<text x="1662" y="1478.5" font-size="13.5" fill="#111a2e">revision</text>
+<text x="1908" y="1478.5" font-size="12.5" fill="#55657a" text-anchor="end">Zahl</text>
+<text x="1662" y="1502.5" font-size="13.5" fill="#111a2e">updatedAt</text>
+<text x="1908" y="1502.5" font-size="12.5" fill="#55657a" text-anchor="end">Datum/Zeit</text>
+<text x="1662" y="1526.5" font-size="13.5" fill="#111a2e">updatedBy</text>
+<text x="1908" y="1526.5" font-size="12.5" fill="#55657a" text-anchor="end">Text</text>
+<rect x="1650" y="1608" width="270" height="174" rx="6" fill="#fff"/>
+<path d="M1650 1654V1614a6 6 0 0 1 6 -6H1914a6 6 0 0 1 6 6V1654Z" fill="#dce8f8"/>
+<rect x="1650" y="1608" width="270" height="174" rx="6" fill="none" stroke="#33485c" stroke-width="1.5"/>
+<text x="1662" y="1628" font-size="15" font-weight="700" fill="#111a2e">Eintrag einer Auswahlliste</text>
+<text x="1662" y="1645" font-size="12" fill="#4d607c">eintraege[ ]</text>
+<text x="1662" y="1674.5" font-size="13.5" fill="#111a2e">id</text>
+<text x="1908" y="1674.5" font-size="12.5" fill="#55657a" text-anchor="end">Text</text>
+<text x="1662" y="1698.5" font-size="13.5" fill="#111a2e">de</text>
+<text x="1908" y="1698.5" font-size="12.5" fill="#55657a" text-anchor="end">Text</text>
+<text x="1662" y="1722.5" font-size="13.5" fill="#111a2e">en</text>
+<text x="1908" y="1722.5" font-size="12.5" fill="#55657a" text-anchor="end">Text</text>
+<text x="1662" y="1746.5" font-size="13.5" fill="#111a2e">aktiv</text>
+<text x="1908" y="1746.5" font-size="12.5" fill="#55657a" text-anchor="end">ja / nein</text>
+<text x="1662" y="1770.5" font-size="13.5" fill="#111a2e">frueher</text>
+<text x="1908" y="1770.5" font-size="12.5" fill="#55657a" text-anchor="end">Liste von Texten</text>
+<rect x="1650" y="1816" width="270" height="174" rx="6" fill="#fff"/>
+<path d="M1650 1862V1822a6 6 0 0 1 6 -6H1914a6 6 0 0 1 6 6V1862Z" fill="#041a42"/>
+<rect x="1650" y="1816" width="270" height="174" rx="6" fill="none" stroke="#33485c" stroke-width="1.5"/>
+<text x="1662" y="1836" font-size="15" font-weight="700" fill="#ffffff">Geänderte Bezeichnungen</text>
+<text x="1662" y="1853" font-size="12" fill="#b9cdec">Sammlung reference_settings</text>
+<text x="1662" y="1882.5" font-size="13.5" fill="#111a2e" font-weight="700">_id<tspan dx="7" font-size="11" fill="#a34d00">PK</tspan></text>
+<text x="1908" y="1882.5" font-size="12.5" fill="#55657a" text-anchor="end">Text</text>
+<text x="1662" y="1906.5" font-size="13.5" fill="#111a2e">eintraege</text>
+<text x="1908" y="1906.5" font-size="12.5" fill="#55657a" text-anchor="end">eingebettet</text>
+<text x="1662" y="1930.5" font-size="13.5" fill="#111a2e">revision</text>
+<text x="1908" y="1930.5" font-size="12.5" fill="#55657a" text-anchor="end">Zahl</text>
+<text x="1662" y="1954.5" font-size="13.5" fill="#111a2e">updatedAt</text>
+<text x="1908" y="1954.5" font-size="12.5" fill="#55657a" text-anchor="end">Datum/Zeit</text>
+<text x="1662" y="1978.5" font-size="13.5" fill="#111a2e">updatedBy</text>
+<text x="1908" y="1978.5" font-size="12.5" fill="#55657a" text-anchor="end">Text</text>
+<text x="1650" y="2050" font-size="15" font-weight="700" fill="#111a2e">Legende</text>
+<path d="M1650 2078H1710" class="line"/><path d="M1710 2067V2089" stroke="#33485c" stroke-width="4"/>
+<path d="M1702 2086L1702 2070" class="line"/>
+<path d="M1695 2086L1695 2070" class="line"/>
+<text x="1728" y="2083" class="key">genau eins</text>
+<path d="M1650 2108H1710" class="line"/><path d="M1710 2097V2119" stroke="#33485c" stroke-width="4"/>
+<path d="M1702 2116L1702 2100" class="line"/>
+<circle cx="1691" cy="2108" r="5" class="ring"/>
+<text x="1728" y="2113" class="key">null oder eins</text>
+<path d="M1650 2138H1710" class="line"/><path d="M1710 2127V2149" stroke="#33485c" stroke-width="4"/>
+<path d="M1697 2138L1710 2130" class="line"/>
+<path d="M1697 2138L1710 2146" class="line"/>
+<path d="M1691 2146L1691 2130" class="line"/>
+<text x="1728" y="2143" class="key">eins oder mehrere</text>
+<path d="M1650 2168H1710" class="line"/><path d="M1710 2157V2179" stroke="#33485c" stroke-width="4"/>
+<path d="M1697 2168L1710 2160" class="line"/>
+<path d="M1697 2168L1710 2176" class="line"/>
+<circle cx="1687" cy="2168" r="5" class="ring"/>
+<text x="1728" y="2173" class="key">null, eins oder mehrere</text>
+<path d="M1650 2198H1710" class="line" stroke-dasharray="7 5"/>
+<text x="1728" y="2203" class="key">Verweis über Kennung</text>
+<rect x="1650" y="2219" width="60" height="18" rx="4" fill="#041a42" stroke="#33485c"/>
+<text x="1728" y="2233" class="key">eigene MongoDB-Sammlung</text>
+<rect x="1650" y="2249" width="60" height="18" rx="4" fill="#dce8f8" stroke="#33485c"/>
+<text x="1728" y="2263" class="key">eingebettet im Profil</text>
+<text x="1650" y="2295" class="key" font-weight="700">PK</text>
+<text x="1680" y="2295" class="key">Primärschlüssel</text>
+<text x="1650" y="2317" class="key" font-weight="700">FK</text>
+<text x="1680" y="2317" class="key">Verweis</text>
+<text x="1650" y="2339" class="key" font-weight="700">UK</text>
+<text x="1680" y="2339" class="key">eindeutig; bei Versionen</text>
+<text x="1650" y="2361" class="key" font-weight="700"></text>
+<text x="1680" y="2361" class="key">ownerId und nameKey zusammen</text>
 </svg>

@@ -1,30 +1,31 @@
 // Referenztabelle mit Spaltenköpfen, Merk-Häkchen und Seitenwechsel.
 import { $, $$ } from '../dom.js';
 import { esc } from '../html.js';
+import { idOf, name, textOf } from './begriffe.js';
 import { PAGE_SIZE } from './config.js';
 import { drawFilters, filterActive, filtered, initFilter, sort, sortBy } from './filter.js';
 import { fmtRange, fmtVol, newBadge, plural } from './format.js';
 import { isMarked, setMarks } from './merkliste.js';
-import { hasItem, klasseOf, kritisOf, state } from './zustand.js';
+import { hasItem, state } from './zustand.js';
 
-// Spalten nach dem Merk-Häkchen: [CSS-Klasse, Überschrift, Sortierschlüssel]
+// Spalten nach dem Merk-Häkchen: [CSS-Klasse, Schlüssel der Überschrift (begriffe.js), Sortierschlüssel]
 const COLUMNS = [
-  ['c-id', 'ID', 'refnr'],
-  ['c-name', 'Titel', 'name'],
-  ['c-kunde', 'Auftraggeber', 'kunde'],
-  ['c-sek', 'Sektor', 'kritis'],
-  ['c-zeit', 'Laufzeit', 'von'],
-  ['c-vol', 'Volumen', 'vol'],
-  ['c-cls', 'Klassifizierung', 'cls'],
+  ['c-id', '', 'refnr'],
+  ['c-name', 'name_kurz', 'name'],
+  ['c-kunde', 'kunde', 'kunde'],
+  ['c-sek', 'kritis_kurz', 'kritis'],
+  ['c-zeit', 'zeitraum_kurz', 'von'],
+  ['c-vol', 'volumen', 'vol'],
+  ['c-cls', 'klassifizierung_kurz', 'cls'],
 ];
 
 let page = 1;
 
 // ---------- Tabelle ----------
-function columnHead([cls, title, key]) {
+function columnHead([cls, label, key]) {
   let [order, arrow] = ['none', ''];
   if (key === sort.key) [order, arrow] = sort.dir > 0 ? ['ascending', '▲'] : ['descending', '▼'];
-  return `<th class="${cls}" data-sort="${key}" aria-sort="${order}" tabindex="0">${title}<span class="ar">${arrow}</span></th>`;
+  return `<th class="${cls}" data-sort="${key}" aria-sort="${order}" tabindex="0"><span translate="no">${label ? esc(name(label)) : 'ID'}</span><span class="ar">${arrow}</span></th>`;
 }
 
 const tableHead = (allMarked) => `<tr>
@@ -33,17 +34,16 @@ const tableHead = (allMarked) => `<tr>
 </tr>`;
 
 function tableRow(r) {
-  const klasse = esc(klasseOf(r));
-  const themen = (r.themen || []).map((x) => `<span>${esc(x)}</span>`).join(' | ');
+  const themen = (r.themen || []).map((x) => `<span translate="no">${esc(textOf('themen', x))}</span>`).join(' | ');
   return `<tr data-id="${esc(r.id)}" tabindex="0" aria-selected="${r.id === state.selectedId}">
     <td class="c-mark"><input type="checkbox" data-mark="${esc(r.id)}" ${isMarked(r.id) ? 'checked' : ''} aria-label="${esc(r.name)} merken" title="Merken"></td>
     <td class="c-id">${esc(r.refnr)}</td>
     <td class="c-name"><span class="t"><span translate="no">${esc(r.name)}</span>${newBadge(r)}</span>${themen && `<span class="th">${themen}</span>`}</td>
     <td class="c-kunde" translate="no">${esc(r.kunde)}</td>
-    <td class="c-sek">${esc(kritisOf(r))}</td>
+    <td class="c-sek" translate="no">${esc(textOf('kritis', r.kritis))}</td>
     <td class="c-zeit">${esc(fmtRange(r))}</td>
     <td class="c-vol">${esc(fmtVol(r))}</td>
-    <td class="c-cls"><span class="cls" data-cls="${klasse}">${klasse}</span></td>
+    <td class="c-cls"><span class="cls" data-cls="${esc(idOf('klassifizierung', r.klassifizierung))}" translate="no">${esc(textOf('klassifizierung', r.klassifizierung))}</span></td>
   </tr>`;
 }
 
