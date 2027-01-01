@@ -9,7 +9,7 @@ import { $, closeable, el } from './dom.js';
 
 const RELEASES = [
   {
-    version: '0.7.0',
+    version: '0.8.0',
     date: '2027-01-01',
     de: [
       'Datenpflege der Projektreferenzen: Weitere Abteilungskürzel lassen sich anlegen, auch wenn noch keine Referenz sie verwendet. Sie stehen dann im Formular zur Wahl. Unbenutzte Kürzel lassen sich löschen',
@@ -19,6 +19,12 @@ const RELEASES = [
       'Data maintenance of the project references: additional department codes can be added even if no reference uses them yet. They are then available in the form. Unused codes can be deleted',
       'Admins can now change the name of the field “Information source” directly in the data maintenance, in German and English',
     ],
+  },
+  {
+    version: '0.6.1',
+    date: '2027-01-01',
+    de: ['Mein Profil: Für die Übersetzung gibt es jetzt zwei Knöpfe, auf Deutsch und auf Englisch, unabhängig von der oben rechts gewählten Sprache. Vorhandene Angaben werden erst nach Rückfrage ersetzt'],
+    en: ['My profile: there are now two buttons for the translation, to German and to English, regardless of the language selected at the top right. Existing content is only replaced after you confirm'],
   },
   {
     version: '0.6.0',
