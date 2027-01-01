@@ -23,6 +23,12 @@ const RELEASES = [
     ],
   },
   {
+    version: '0.4.2',
+    date: '2027-01-01',
+    de: ['Projektreferenzen: Wird das Formular während des Auslesens eines Dokuments geschlossen oder gewechselt, landet das Ergebnis nicht mehr in einer anderen Referenz und damit auch nicht in verknüpften Profilen'],
+    en: ['Project references: if the form is closed or switched while a document is being read, the result no longer ends up in another reference, and so no longer in linked profiles'],
+  },
+  {
     version: '0.4.1',
     date: '2027-01-01',
     de: ['Der Import eines Lebenslaufs und das Auslesen von Dokumenten brechen nicht mehr mit „Fehler 504“ ab, wenn das Sprachmodell länger braucht'],

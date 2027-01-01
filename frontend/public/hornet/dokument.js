@@ -3,7 +3,7 @@ import { $ } from '../dom.js';
 import { api } from './api.js';
 import { state } from './zustand.js';
 
-let busy = false;
+let run = null;   // laufendes Auslesen; gehört zu dem Formular, in dem es gestartet wurde
 
 function setMessage(text, kind = '') {
   const node = $('#dropMsg');
@@ -11,30 +11,37 @@ function setMessage(text, kind = '') {
   node.className = kind ? `st ${kind}` : 'st';
 }
 
-export const clearUploadMessage = () => setMessage('');
+function setRun(next) {
+  run = next;
+  $('#drop').classList.toggle('busy', !!next);
+}
 
-function setBusy(on) {
-  busy = on;
-  $('#drop').classList.toggle('busy', on);
+/** Das Formular zeigt eine andere Referenz oder wird geschlossen: Ein noch laufendes Ergebnis darf dort nicht mehr landen. */
+export function resetDokument() {
+  setRun(null);
+  setMessage('');
 }
 
 async function readDocument(file, applyFields) {
-  if (busy || !file) return;
+  if (run || !file) return;
   if (!/\.(pdf|docx)$/i.test(file.name)) {
     setMessage('Bitte eine PDF- oder Word-Datei (.docx) wählen.', 'err');
     return;
   }
-  setBusy(true);
+  const current = {};
+  setRun(current);
   setMessage(`„${file.name}“ wird ausgelesen … das kann einige Minuten dauern.`);
   try {
     const { felder } = await api.dokument(file, state.formLanguage);
+    if (run !== current) return;   // Formular inzwischen gewechselt
     const count = applyFields(felder || {});
     if (count) setMessage(`${count} Felder aus „${file.name}“ vorausgefüllt. Bitte prüfen und dann speichern.`, 'ok');
     else setMessage('Im Dokument wurden keine passenden Angaben gefunden.', 'err');
   } catch (err) {
+    if (run !== current) return;
     setMessage(err.detail || 'Das Dokument konnte nicht ausgelesen werden.', 'err');
   } finally {
-    setBusy(false);
+    if (run === current) setRun(null);
   }
 }
 
