@@ -12,7 +12,7 @@ from ..auth import current_user
 from ..hornet import begriffe, document, store, takeover, uebersetzung
 from ..hornet.export import csv_response, json_response, word_response
 from ..hornet.formatierung import slug
-from ..hornet.models import AuswahlIn, Referenz, ReferenzIn, UmbenennenIn
+from ..hornet.models import AbteilungIn, AuswahlIn, Referenz, ReferenzIn, UmbenennenIn
 from ..hornet.steckbrief_docx import steckbriefe_docx
 
 log = logging.getLogger("profile-service")
@@ -97,7 +97,25 @@ async def download_references(data: AuswahlIn):
 
 @router.get("/api/pflege/abteilungen")
 async def list_departments():
-    """Alle verwendeten Abteilungskürzel mit der Zahl der Referenzen."""
+    """Alle verwendeten oder angelegten Abteilungskürzel mit der Zahl der Referenzen."""
+    return await store.count_abteilungen()
+
+
+@router.post("/api/pflege/abteilungen", status_code=201)
+async def add_department(data: AbteilungIn, user: str = Depends(current_user)):
+    """Ein Abteilungskürzel anlegen, auch wenn es noch keine Referenz verwendet."""
+    if not await store.add_abteilung(data.kuerzel):
+        raise HTTPException(409, f"Das Kürzel „{data.kuerzel}“ gibt es schon.")
+    log.info("%s legt das Abteilungskürzel „%s“ an", user, data.kuerzel)
+    return await store.count_abteilungen()
+
+
+@router.delete("/api/pflege/abteilungen")
+async def delete_department(kuerzel: str, user: str = Depends(current_user)):
+    """Ein Abteilungskürzel löschen, das keine Referenz verwendet."""
+    if not await store.delete_abteilung(kuerzel):
+        raise HTTPException(409, f"Das Kürzel „{kuerzel}“ steht noch in Referenzen.")
+    log.info("%s löscht das Abteilungskürzel „%s“", user, kuerzel)
     return await store.count_abteilungen()
 
 

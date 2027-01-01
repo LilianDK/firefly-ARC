@@ -144,7 +144,9 @@ Locally with the portal: start `python server/server.py` in the portal repositor
 | GET | `/api/referenzen/{id}/steckbrief.docx` | One reference as a Word file |
 | POST | `/api/steckbriefe.docx` | Several references in one Word file, body `{ids}` |
 | POST | `/api/dokument-auslesen` | Suggest form values from PDF/Word (multipart, field `file`), answer `{felder}` or 202 as with the CV import, stores nothing |
-| GET | `/api/pflege/abteilungen` | Department codes with their number |
+| GET | `/api/pflege/abteilungen` | Department codes, used or added, with the number of references |
+| POST | `/api/pflege/abteilungen` | Add a code, body `{kuerzel}`, 409 if it already exists |
+| DELETE | `/api/pflege/abteilungen?kuerzel=…` | Delete a code that no reference uses, otherwise 409 |
 | POST | `/api/pflege/abteilung-umbenennen` | Change a code in all references, body `{alt, neu}` |
 | GET | `/api/export.csv`, `/api/export.json` | All references as a file |
 | POST | `/api/import` | Create references in the format of the JSON export; they get new numbers |
@@ -159,7 +161,7 @@ hornet used to be a separate application and is now the second window of firefly
 - **Maintain references:** create, edit, delete, search by keywords, filter, sort. A PDF or Word file prefills the form, and nothing is saved until you have checked it. Suggested corrections work as in the profile.
 - **Improve wording:** Project name, description, initial situation, challenges, solution and other information can be filled in roughly. “✦ Improve wording” at the field then suggests up to three versions (concise, factual, professional) that suit the purpose of the field. The text only changes with “Apply”, and your own text can be restored. Numbers that are not in the notes are marked. What belongs in which field is written as an instruction in `app/hornet/formulierung.py`.
 - **Pass on:** individual or bookmarked references as Word fact sheets, all of them as CSV or JSON through the API.
-- **Data maintenance:** rename a department code in all references.
+- **Data maintenance:** add department codes, rename a code in all references, delete unused codes. Admins can also change the name of the field here, in German and English.
 - **Who may do what?** Everyone who is signed in sees, changes and deletes all references, including confidential ones. Without the app portal there is no sign-in, and this then applies to everyone who can reach firefly.
 - **Link to the profile:** The project entry in the profile contains the identifier of the reference, a copy of the information for the CV and your own contribution (`star`). When the profile is loaded and when you switch back to the profile, the information is refreshed; if the reference has been deleted, the last state remains.
 - **Confidential projects:** For “Confidential” or “Strictly confidential”, client and description are neither stored in the profile nor shown in the CV. The title can then be changed for the CV.

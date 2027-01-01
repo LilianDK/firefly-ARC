@@ -378,6 +378,10 @@
 .hornet .pt td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: middle }
 .hornet .pt input { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface) }
 .hornet .group > .hint { margin: 0 }
+.hornet .pt td:last-child { white-space: nowrap }
+.hornet .pflege-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px }
+.hornet .pflege-row[hidden] { display: none }
+.hornet .pflege-row .ref-field { flex: 1 1 180px }
 
 /* ---------- Meldungen ---------- */
 .hornet .notice { padding: 10px 14px; border-radius: var(--radius-card); background: var(--accent-soft); font-size: var(--fs-md) }
@@ -398,6 +402,8 @@
 }
 @media (max-width: 820px) {
   .hornet #panel { width: 100% }                          /* Formular über die ganze Breite */
+  .hornet .pt td:last-child { white-space: normal }       /* Datenpflege: „Löschen“ unter „Umbenennen“ */
+  .hornet .pt td:last-child .btn { width: 100%; margin: 2px 0 }
   .hornet .main.split { grid-template-columns: 1fr }      /* Steckbrief unter der Tabelle */
   .hornet .main.split > .detail { grid-column: 1; grid-row: 4 }
   .hornet .rt .c-kunde, .hornet .rt .c-vol { display: none }

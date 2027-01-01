@@ -28,10 +28,12 @@ let onSaved = async () => {};
 
 const setMessage = (text) => { $('#formMsg').textContent = text; };
 
-/** Bereits verwendete Abteilungskürzel als Vorschläge. */
-function fillAbteilungen() {
-  const used = new Set(state.items.map((r) => r.abteilung).filter(Boolean));
-  $('#abtList').innerHTML = [...used].sort().map((name) => `<option value="${esc(name)}">`).join('');
+/** Abteilungskürzel als Vorschläge: die verwendeten sofort, die in der Datenpflege angelegten kommen vom Dienst. */
+async function fillAbteilungen() {
+  const draw = (names) => { $('#abtList').innerHTML = names.map((name) => `<option value="${esc(name)}">`).join(''); };
+  draw([...new Set(state.items.map((r) => r.abteilung).filter(Boolean))].sort());
+  const rows = await api.abteilungen().catch(() => null);
+  if (rows) draw(rows.map((row) => row.kuerzel).filter(Boolean));
 }
 
 /** Formular öffnen: mit einer Referenz zum Bearbeiten, ohne für eine neue. */

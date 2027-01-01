@@ -81,6 +81,27 @@ def test_abteilung_umbenennen(references):
     assert client.post(path, json={"alt": "SEC", "neu": " "}).status_code == 422
 
 
+def test_abteilung_anlegen_und_loeschen(references):
+    client, add = references
+    add()
+    path, rename = "/api/pflege/abteilungen", "/api/pflege/abteilung-umbenennen"
+    assert client.post(path, json={"kuerzel": " CT/A "}).json() == [{"kuerzel": "CT/A", "anzahl": 0}, {"kuerzel": "ISEC", "anzahl": 1}]
+    for known in ("ct/a", "isec"):
+        assert client.post(path, json={"kuerzel": known}).status_code == 409
+    for invalid in (" ", "x" * 41):
+        assert client.post(path, json={"kuerzel": invalid}).status_code == 422
+    # Umbenennen wirkt auch ohne Referenz, auf denselben Namen ändert es nichts
+    for neu in ("CT & B", "CT & B"):
+        assert client.post(rename, json={"alt": client.get(path).json()[0]["kuerzel"], "neu": neu}).json() == {"geaendert": 0}
+        assert client.get(path).json()[0] == {"kuerzel": "CT & B", "anzahl": 0}
+    # Ein angelegtes Kürzel bleibt, wenn die letzte Referenz damit gelöscht wird
+    ref = add(abteilung="CT & B")
+    assert client.delete(path, params={"kuerzel": "CT & B"}).status_code == 409
+    client.delete(f"/api/referenzen/{ref['id']}")
+    assert client.get(path).json()[0] == {"kuerzel": "CT & B", "anzahl": 0}
+    assert client.delete(path, params={"kuerzel": "CT & B"}).json() == [{"kuerzel": "ISEC", "anzahl": 1}]
+
+
 # ---------------------------------------------------------------- Dokument auslesen
 
 

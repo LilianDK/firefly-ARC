@@ -13,6 +13,7 @@ from .models import ReferenzIn
 
 REF_PREFIX = "hornet-arc-"  # lesbare IDs: hornet-arc-0001, hornet-arc-0002, ...
 COUNTER = "refnr"
+ABTEILUNGEN = "abteilungen"   # Dokument in reference_settings mit den in der Datenpflege angelegten Kürzeln
 
 # Felder, in denen die Stichwortsuche sucht
 SEARCH_FIELDS = ("refnr", "name", "kunde", "von", "bis", "beschreibung", "situation", "herausforderungen",
@@ -115,14 +116,36 @@ async def delete(ref_id: str) -> bool:
 
 
 async def count_abteilungen() -> list[dict]:
-    """Alle verwendeten Abteilungskürzel mit der Zahl der Referenzen."""
-    rows = await database.references.aggregate([
-        {"$group": {"_id": "$abteilung", "anzahl": {"$sum": 1}}}, {"$sort": {"_id": 1}},
-    ])
-    return [{"kuerzel": row["_id"], "anzahl": row["anzahl"]} async for row in rows]
+    """Alle verwendeten oder angelegten Abteilungskürzel mit der Zahl der Referenzen."""
+    angelegt = await database.reference_settings.find_one({"_id": ABTEILUNGEN}) or {}
+    anzahl = dict.fromkeys(angelegt.get("kuerzel", []), 0)
+    async for row in await database.references.aggregate([{"$group": {"_id": "$abteilung", "anzahl": {"$sum": 1}}}]):
+        anzahl[row["_id"]] = row["anzahl"]
+    return [{"kuerzel": k, "anzahl": anzahl[k]} for k in sorted(anzahl, key=lambda k: ((k or "").casefold(), k or ""))]
+
+
+async def add_abteilung(kuerzel: str) -> bool:
+    """Legt ein Kürzel an, das noch keine Referenz verwendet. False, wenn es das schon gibt, auch in anderer Schreibweise."""
+    if kuerzel.casefold() in ((a["kuerzel"] or "").casefold() for a in await count_abteilungen()):
+        return False
+    await database.reference_settings.update_one({"_id": ABTEILUNGEN}, {"$addToSet": {"kuerzel": kuerzel}}, upsert=True)
+    return True
+
+
+async def delete_abteilung(kuerzel: str) -> bool:
+    """Löscht ein angelegtes Kürzel. False, wenn es noch in Referenzen steht."""
+    if await database.references.count_documents({"abteilung": kuerzel}, limit=1):
+        return False
+    await database.reference_settings.update_one({"_id": ABTEILUNGEN}, {"$pull": {"kuerzel": kuerzel}})
+    return True
 
 
 async def rename_abteilung(alt: str, neu: str) -> int:
-    """Benennt ein Kürzel in allen Referenzen um und gibt zurück, wie viele es waren."""
+    """Benennt ein Kürzel überall um und gibt zurück, in wie vielen Referenzen es stand."""
     result = await database.references.update_many({"abteilung": alt}, {"$set": {"abteilung": neu, "updatedAt": now_utc()}})
+    if alt != neu:
+        # Erst ergänzen, dann entfernen: in einem Schritt erlaubt MongoDB das für dasselbe Feld nicht
+        angelegt = await database.reference_settings.update_one({"_id": ABTEILUNGEN, "kuerzel": alt}, {"$addToSet": {"kuerzel": neu}})
+        if angelegt.matched_count:
+            await database.reference_settings.update_one({"_id": ABTEILUNGEN}, {"$pull": {"kuerzel": alt}})
     return result.matched_count

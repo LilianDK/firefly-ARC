@@ -2,7 +2,7 @@
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from .labels import MAX_EINTRAEGE, MAX_LAENGE, MAX_NAME, MONTH
 from .uebersetzung import FELDER
@@ -90,6 +90,12 @@ class Referenz(ReferenzIn):
     createdAt: str  # Zeitpunkt, zu dem die Referenz angelegt wurde
     updatedAt: str  # Zeitpunkt der letzten Änderung
     uebersetzung: dict[str, dict[str, str]] = {}  # je Textfeld: source (Sprache der Quelle) und state (pending, translated, same)
+
+
+class AbteilungIn(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    kuerzel: str = Field(min_length=1, max_length=MAX_LAENGE["abteilung"])  # neues Abteilungskürzel
 
 
 class UmbenennenIn(BaseModel):
