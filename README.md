@@ -131,7 +131,7 @@ Locally with the portal: start `python server/server.py` in the portal repositor
 | PUT | `/api/admin/begriffe/bezeichnungen` | Admins only: change labels, body `{revision, eintraege: {key: {de, en}}}`, 409 if someone else has saved in the meantime |
 | PUT | `/api/admin/begriffe/{klassifizierung\|themen\|kritis}` | Admins only: change a selection list, body `{revision, eintraege: [{id, de, en, aktiv}]}`. Renames an entry in all references |
 | POST | `/api/me/import` | Upload a CV (multipart, field `file`), answer: draft profile `{de, en}`, stores nothing. If it takes longer than 5 seconds: 202 with `{auftrag: id}` |
-| GET | `/api/auftraege/{id}` | Fetch the result of your own job (CV import, reading a document), 202 while it is still running |
+| GET | `/api/auftraege/{id}` | Fetch the result of your own job (CV import, reading a document, translation, wording, corrections), 202 while it is still running |
 | POST | `/api/translate` | Translate the texts of a section, body `{lang, texts: {name: text}, source, run}` with `lang` as the target language, answer `{texts}`. Stores no text, only the lineage, one entry per `run` |
 | GET | `/api/translations` | Lineage of the translations of your own CV: `{source, target, count, model, prompt_version, at, user}`, without texts |
 | POST | `/api/formulierungen` | Turn notes for a field of a project reference into proper wording, body `{feld, text}`, answer `{vorschlaege: [{fassung, text, neueZahlen}]}`, stores nothing |
@@ -299,7 +299,7 @@ For operation in the cluster there is the Helm chart [`charts/firefly-arc`](char
 
 [`argocd/application.yaml`](argocd/application.yaml) is the same as YAML. The images are public, so no pull secret is needed.
 
-**Making it reachable:** As with the app portal, the platform creates the HTTPRoute; the target is the service `firefly-arc-frontend`, port 80. If the route expects a different name (currently `firefly-arc-firefly-arc`), `service.aliases` creates an additional service with this name. Uploads run as a job in the background and the interface asks for the result, so the timeout of the route only has to be longer than 5 seconds for them. Translations and wording suggestions are still single requests that wait for the language model, so allow at least one to two minutes. Alternatively, the chart creates the route itself (`httpRoute.enabled`, `parentRefs`, `hostnames`).
+**Making it reachable:** As with the app portal, the platform creates the HTTPRoute; the target is the service `firefly-arc-frontend`, port 80. If the route expects a different name (currently `firefly-arc-firefly-arc`), `service.aliases` creates an additional service with this name. Everything that waits for the language model runs as a job in the background and the interface asks for the result, so the timeout of the route only has to be longer than 5 seconds. Alternatively, the chart creates the route itself (`httpRoute.enabled`, `parentRefs`, `hostnames`).
 
 **Adding it to the app portal:** firefly-ARC is already in `charts/app-portal/values-prod.yaml` there (area ARC). As soon as the address is fixed, only change `url` of the tile `firefly` to it.
 

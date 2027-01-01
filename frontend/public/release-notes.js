@@ -21,6 +21,12 @@ const RELEASES = [
     ],
   },
   {
+    version: '0.6.2',
+    date: '2027-01-01',
+    de: ['Korrekturvorschläge, Übersetzung und „Besser formulieren“ brechen nicht mehr ab, wenn das Sprachmodell länger braucht, zum Beispiel weil gerade ein Lebenslauf importiert wird'],
+    en: ['Correction suggestions, translation and “Besser formulieren” no longer fail when the language model takes longer, for example because a CV is being imported'],
+  },
+  {
     version: '0.6.1',
     date: '2027-01-01',
     de: ['Mein Profil: Für die Übersetzung gibt es jetzt zwei Knöpfe, auf Deutsch und auf Englisch, unabhängig von der oben rechts gewählten Sprache. Vorhandene Angaben werden erst nach Rückfrage ersetzt'],

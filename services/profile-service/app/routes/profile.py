@@ -3,7 +3,7 @@
 import logging
 from typing import Any
 
-from fastapi import APIRouter, Body, Depends, HTTPException, UploadFile
+from fastapi import APIRouter, Body, Depends, HTTPException, Request, UploadFile
 
 from .. import cv_import, jobs, llm_settings, tracing, uploads
 from ..auth import current_user
@@ -43,9 +43,9 @@ async def import_cv(file: UploadFile, user: str = Depends(current_user)):
 
 
 @router.get("/api/auftraege/{job_id}")
-async def get_job(job_id: str, user: str = Depends(current_user)):
+async def get_job(request: Request, job_id: str, user: str = Depends(current_user)):
     """Ergebnis eines eigenen Auftrags abholen, 202 solange er läuft."""
-    return await jobs.result(user, job_id)
+    return await jobs.result(user, job_id, request)
 
 
 async def _import_cv(content: bytes, filename: str | None, content_type: str | None, user: str) -> dict:
