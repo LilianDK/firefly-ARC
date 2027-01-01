@@ -276,6 +276,7 @@ onUnauthorized(showSession);   // Hinweis mit Link zur Anmeldung
 initTranslate({
   data: () => data,
   blocked: () => saving || importing || versionsBusy(),
+  show: switchLang,
   apply: (lang, profile) => {
     data[lang] = profile;
     dirty = true;
