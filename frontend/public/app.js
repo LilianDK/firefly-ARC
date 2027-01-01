@@ -15,6 +15,7 @@ import { initProofread } from './proofread.js';
 import { initFirefly } from './firefly.js';
 import { initDataModel } from './data-model.js';
 import { initReleaseNotes } from './release-notes.js';
+import { initEuropass } from './europass.js';
 import { currentView, drawTitle, initViews } from './views.js';
 import { saveReference, showReferences } from './hornet/view.js';
 import { linkedItem, refreshLinked } from './linked-projects.js';
@@ -293,6 +294,7 @@ showSession();
 initFirefly();
 initDataModel();
 initReleaseNotes();
+initEuropass();
 // Nach Änderungen an den Referenzen zeigt das Profil beim Zurückwechseln den neuen Stand
 initViews({ profil: syncHornet, referenzen: showReferences });
 load();

@@ -1,8 +1,28 @@
 // Englische Texte der Oberfläche: deutscher Text im Code -> englische Entsprechung.
 // Auch Meldungen des Profil-Service stehen hier, sie kommen auf Deutsch an.
 export const EN = {
-  'firefly-ARC dient dazu, Mitarbeiterprofile im Europass-Format zu pflegen. Hier bearbeiten Sie Ihr eigenes Profil auf Deutsch und Englisch, rechts entsteht der Lebenslauf live zum Drucken oder als PDF. Andere Mitarbeitende sehen Ihr Profil nicht. Admins können alle Profile lesen und sehen, wann sie zuletzt gepflegt wurden. Beim Import eines bisherigen Lebenslaufs (PDF oder Word) liest ein internes Sprachmodell das Dokument und füllt die Felder vor. Bitte prüfen Sie das Ergebnis vor dem Speichern. firefly-ARC ist ein Prototyp. Funktionen und gespeicherte Daten können sich noch ändern, deshalb ist ein langfristig stabiler Betrieb nicht garantiert. Die Anwendung läuft auf unserer internen Infrastruktur und unterliegt damit denselben Informationssicherheitsfreigaben wie unsere übrigen internen Anwendungen. Eine Anbindung an eine Public Cloud, wie beispielsweise an Copilot, besteht nicht.':
-    'firefly-ARC is used to maintain employee profiles in the Europass format. Here you edit your own profile in German and English, while the CV builds live on the right for printing or as a PDF. Other employees cannot see your profile. Admins can read all profiles and see when they were last updated. When you import an existing CV (PDF or Word), an internal language model reads the document and pre-fills the fields. Please check the result before saving. firefly-ARC is a prototype. Features and stored data may still change, so long-term stable operation is not guaranteed. The application runs on our internal infrastructure and is therefore subject to the same information security approvals as our other internal applications. There is no connection to a public cloud, such as Copilot.',
+  'firefly-ARC dient dazu, Mitarbeiterprofile im ':
+    'firefly-ARC is used to maintain employee profiles in the ',
+  'Europass-Format':
+    'Europass format',
+  ' zu pflegen. Hier bearbeiten Sie Ihr eigenes Profil auf Deutsch und Englisch, rechts entsteht der Lebenslauf live zum Drucken oder als PDF. Andere Mitarbeitende sehen Ihr Profil nicht. Admins können alle Profile lesen und sehen, wann sie zuletzt gepflegt wurden. Beim Import eines bisherigen Lebenslaufs (PDF oder Word) liest ein internes Sprachmodell das Dokument und füllt die Felder vor. Bitte prüfen Sie das Ergebnis vor dem Speichern. firefly-ARC ist ein Prototyp. Funktionen und gespeicherte Daten können sich noch ändern, deshalb ist ein langfristig stabiler Betrieb nicht garantiert. Die Anwendung läuft auf unserer internen Infrastruktur und unterliegt damit denselben Informationssicherheitsfreigaben wie unsere übrigen internen Anwendungen. Eine Anbindung an eine Public Cloud, wie beispielsweise an Copilot, besteht nicht.':
+    '. Here you edit your own profile in German and English, while the CV builds live on the right for printing or as a PDF. Other employees cannot see your profile. Admins can read all profiles and see when they were last updated. When you import an existing CV (PDF or Word), an internal language model reads the document and pre-fills the fields. Please check the result before saving. firefly-ARC is a prototype. Features and stored data may still change, so long-term stable operation is not guaranteed. The application runs on our internal infrastructure and is therefore subject to the same information security approvals as our other internal applications. There is no connection to a public cloud, such as Copilot.',
+  'Was ist Europass?':
+    'What is Europass?',
+  'Europass ist ein kostenloser Service der Europäischen Union, mit dem sich Ausbildung, Berufserfahrung und Kompetenzen europaweit einheitlich darstellen lassen. Es gibt ihn seit 2005. Am bekanntesten ist der Europass-Lebenslauf mit festen Abschnitten, zum Beispiel für Berufserfahrung, Bildung und Sprachkenntnisse nach den Niveaus A1 bis C2.':
+    'Europass is a free service of the European Union for presenting education, work experience and skills in a consistent way across Europe. It has existed since 2005. Its best-known part is the Europass CV with fixed sections, for example for work experience, education and language skills at levels A1 to C2.',
+  'Warum ist das gut?':
+    'Why is it useful?',
+  'Umfangreich: Europass deckt den beruflichen Werdegang breit ab, von Ausbildung und Berufserfahrung bis zu Sprachen, Zertifikaten und Veröffentlichungen.':
+    'Comprehensive: Europass covers a career broadly, from education and work experience to languages, certificates and publications.',
+  'Genau: Jede Angabe wird gezielt in einem eigenen Feld abgefragt. So fehlt weniger, und Profile sind besser vergleichbar.':
+    'Precise: each piece of information is asked for in its own field. Less gets left out, and profiles are easier to compare.',
+  'Gute Grundlage für andere Formate: Andere Lebenslauf-Formate brauchen in der Regel weniger Angaben als Europass. Aus einem vollständigen Profil lassen sie sich deshalb ableiten, ohne alles neu zu erfassen.':
+    'A good basis for other formats: other CV formats usually need less information than Europass. They can therefore be derived from a complete profile without entering everything again.',
+  'firefly-ARC orientiert sich am Aufbau des Europass-Lebenslaufs. Ihr Profil wird nicht an das Europass-Portal übertragen.':
+    'firefly-ARC follows the structure of the Europass CV. Your profile is not sent to the Europass portal.',
+  'Zur offiziellen Europass-Seite':
+    'Go to the official Europass website',
   'DIES IST EIN PROTOTYP UND KEINE VOLLWERTIGE ANWENDUNG. GEGENWÄRTIG FÜHREN WIR GERADE NUTZERZENTRIERTE TESTS DURCH.':
     'THIS IS A PROTOTYPE AND NOT A FULL APPLICATION. WE ARE CURRENTLY RUNNING USER-CENTRED TESTS.',
   'Hell/Dunkel umschalten': 'Toggle light/dark mode',

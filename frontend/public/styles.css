@@ -236,6 +236,16 @@ body.importing .editor { opacity: .55; pointer-events: none; }
 .release ul { margin: 0; padding-left: 20px; font-size: var(--text-body); line-height: var(--leading-intro); }
 .release li + li { margin-top: 4px; }
 
+/* Erklärung zu Europass (europass.js), Fenster wie bei den Release Notes */
+button.term-button { display: inline; padding: 0; border: 0; border-radius: 2px; background: none; color: inherit; font: inherit; font-weight: var(--weight-bold); text-decoration: underline dotted var(--accent) 2px; text-underline-offset: 3px; cursor: pointer; }
+button.term-button:hover:not(:disabled) { background: none; text-decoration-style: solid; }
+button.term-button:focus-visible { outline: var(--focus-ring-width) solid currentColor; outline-offset: 2px; }
+.europass p, .europass ul { margin: 12px 0 0; font-size: var(--text-body); line-height: var(--leading-intro); }
+.europass ul { padding-left: 20px; }
+.europass li + li { margin-top: 6px; }
+.europass h3 { margin: 18px 0 0; font-size: var(--text-section-title); }
+.europass a { color: inherit; }
+
 /* ---------- 5. Formular ---------- */
 .form { display: flex; flex-direction: column; gap: var(--form-gap); }
 
