@@ -180,16 +180,16 @@ body.importing .editor { opacity: .55; pointer-events: none; }
 .admin-table td:last-child { white-space: nowrap; }
 .admin-versions { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: var(--radius-pill); background: var(--accent-soft); font-size: var(--text-tiny); white-space: nowrap; }
 
-/* Menü „Admin“ in der Kopfzeile */
-.admin-menu { position: relative; }
-.admin-menu[hidden] { display: none; }
-.admin-menu summary { padding: var(--button-padding); border: var(--border-width) solid var(--topbar-button-line); border-radius: var(--radius-button); background: var(--topbar-button-bg); color: var(--topbar-ink); cursor: pointer; list-style: none; white-space: nowrap; }
-.admin-menu > summary::before { display: none; }
-.admin-menu summary::after { content: " ▾"; }
-.admin-menu summary:hover { background: var(--topbar-button-hover); }
-.admin-menu > div { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; display: grid; gap: 2px; min-width: max-content; padding: 6px; border: var(--border-width) solid var(--line); border-radius: var(--radius-card); background: var(--panel); box-shadow: 0 8px 24px #04102840; }
-.topbar .admin-menu button { border-color: transparent; background: transparent; color: var(--ink); text-align: left; }
-.topbar .admin-menu button:hover { background: var(--accent-soft); }
+/* Menüs „Admin“ und „Herunterladen“ in der Kopfzeile */
+.topbar-menu { position: relative; }
+.topbar-menu[hidden] { display: none; }
+.topbar-menu summary { padding: var(--button-padding); border: var(--border-width) solid var(--topbar-button-line); border-radius: var(--radius-button); background: var(--topbar-button-bg); color: var(--topbar-ink); cursor: pointer; list-style: none; white-space: nowrap; }
+.topbar-menu > summary::before { display: none; }
+.topbar-menu summary::after { content: " ▾"; }
+.topbar-menu summary:hover { background: var(--topbar-button-hover); }
+.topbar-menu > div { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; display: grid; gap: 2px; min-width: max-content; padding: 6px; border: var(--border-width) solid var(--line); border-radius: var(--radius-card); background: var(--panel); box-shadow: 0 8px 24px #04102840; }
+.topbar .topbar-menu button { border-color: transparent; background: transparent; color: var(--ink); text-align: left; }
+.topbar .topbar-menu button:hover { background: var(--accent-soft); }
 
 /* Bezeichnungen und Auswahllisten (admin-terms.js): nur die Liste scrollt */
 .admin-terms { overflow: hidden; }
@@ -436,7 +436,7 @@ details.item[open] > summary { border-bottom: var(--border-width) solid var(--li
 /* Unter 1600px: Kopfzeile enger, unter 1360px zweizeilig, damit alle Knöpfe Platz haben */
 @media (max-width: 1600px) {
   .toolbar { gap: 5px; }
-  .topbar button:not(.info-button), .admin-menu summary { padding-inline: 8px; font-size: var(--text-small); white-space: nowrap; }
+  .topbar button:not(.info-button), .topbar-menu summary { padding-inline: 8px; font-size: var(--text-small); white-space: nowrap; }
 }
 @media (max-width: 1360px) {
   :root { --topbar-height: 92px; }

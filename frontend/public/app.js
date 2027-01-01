@@ -1,11 +1,12 @@
 // Einstieg: hält das geöffnete Profil, zeigt Formular und Vorschau, lädt, speichert und importiert.
 import { api, onUnauthorized, upload, userId } from './api.js';
-import { $, $$ } from './dom.js';
+import { $, $$, closeableMenu } from './dom.js';
 import { store } from './storage.js';
 import { LANGS, t, setLang, getLang, otherLang } from './i18n.js';
 import { copyShared, emptyProfile, fillShared, hasOwnContent, isLinked, normalize, serialize } from './profile.js';
 import { renderForm } from './form.js';
 import { renderPreview } from './preview.js';
+import { downloadCv } from './cv-document.js';
 import { drawTranslate, forgetTranslation, initTranslate, translating } from './translate.js';
 import { initVersions, loadVersions, setVersion, versionPath, versionsBusy, drawVersions } from './versions.js';
 import { showReadiness } from './status.js';
@@ -215,6 +216,27 @@ async function runImport(file) {
   }
 }
 
+// ---------- Lebenslauf herunterladen ----------
+// Wie beim Drucken zählt der Stand der Vorschau, auch wenn er noch nicht gespeichert ist
+let downloading = false;
+async function startDownload(format) {
+  if (downloading) return;
+  if (!hasOwnContent(cv())) {
+    setStatus(t(getLang() === 'en' ? 'Die englische Fassung ist noch leer.' : 'Die deutsche Fassung ist noch leer.'), 'warn');
+    return;
+  }
+  downloading = true;
+  setStatus(t('Lebenslauf wird erstellt …'));
+  try {
+    await downloadCv(cv(), format);
+    setStatus(t('Lebenslauf heruntergeladen ✓'), 'ok');
+  } catch (err) {
+    setStatus(`${t('Lebenslauf konnte nicht heruntergeladen werden')}: ${t(err.message)}`, 'error');
+  } finally {
+    downloading = false;
+  }
+}
+
 // ---------- Events ----------
 $('#btn-import').addEventListener('click', startImport);
 $('#import-file').addEventListener('change', (e) => {
@@ -224,6 +246,10 @@ $('#import-file').addEventListener('change', (e) => {
 });
 $('#btn-save').addEventListener('click', save);
 $('#btn-print').addEventListener('click', () => window.print());
+$$('#download-menu [data-format]').forEach((b) => {
+  b.addEventListener('click', () => startDownload(b.dataset.format));
+});
+closeableMenu($('#download-menu'));
 $$('.lang-switch [data-lang]').forEach((b) => {
   b.addEventListener('click', () => switchLang(b.dataset.lang));
 });
