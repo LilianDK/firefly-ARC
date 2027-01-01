@@ -4,7 +4,7 @@ import { esc } from '../html.js';
 import { store } from '../storage.js';
 import { api } from './api.js';
 import { STORAGE } from './config.js';
-import { clearUploadMessage, initDokument } from './dokument.js';
+import { initDokument, resetDokument } from './dokument.js';
 import {
   FORMULIERUNG_FIELDS, KORREKTUR_FIELDS, TRANSLATED_FIELDS, applySuggestion, fillForm, formValues, initFelder, input, openAllGroups, showErrors,
 } from './felder.js';
@@ -46,7 +46,7 @@ export function openForm(r) {
   fillAbteilungen();
   showErrors([]);
   setMessage('');
-  clearUploadMessage();
+  resetDokument();
   openAllGroups();
   showLlmHint();
   panel.open();
@@ -99,6 +99,7 @@ export function initFormular(callbacks) {
   onSaved = callbacks.onSaved;
   panel = createPanel('#panel', ['#btnClose', '#btnCancel'], () => {
     editingId = null;
+    resetDokument();
     resetFormulierung();
   });
   initFelder();
