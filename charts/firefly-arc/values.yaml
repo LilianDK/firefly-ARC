@@ -30,6 +30,7 @@ frontend:
 # Profil-Service (FastAPI): Profile lesen/speichern, Lebenslauf importieren
 profileService:
   tag: profile-service
+  # Nur 1: laufende Importe liegen im Arbeitsspeicher des Pods (app/jobs.py)
   replicaCount: 1
   # Maximale Größe eines hochgeladenen Lebenslaufs
   maxUploadMb: 15

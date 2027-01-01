@@ -7,7 +7,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, UploadFile
 from pydantic import ValidationError
 
-from .. import bilingual, llm_settings, tracing, uploads
+from .. import bilingual, jobs, llm_settings, tracing, uploads
 from ..auth import current_user
 from ..hornet import document, store, takeover, uebersetzung
 from ..hornet.export import csv_response, json_response, word_response
@@ -148,17 +148,21 @@ async def takeover_state():
 
 @router.post("/api/dokument-auslesen")
 async def read_document(file: UploadFile, lang: str = Depends(text_language), user: str = Depends(current_user)):
-    """PDF/Word lesen und Formularwerte vorschlagen lassen: {felder}. Gespeichert wird nichts."""
+    """PDF/Word lesen und Formularwerte vorschlagen lassen: {felder}. Gespeichert wird nichts. Dauert es länger: 202, siehe ``jobs.py``."""
     content = await uploads.read(file)
+    return await jobs.start(user, _read_document(content, file.filename, file.content_type, lang, user))
+
+
+async def _read_document(content: bytes, filename: str | None, content_type: str | None, lang: str, user: str) -> dict:
     settings = llm_settings.current()
     with tracing.trace(
         "referenz-dokument",
         user_id=user,
         tags=["hornet", settings.provider],
-        input=tracing.content({"filename": file.filename}),
-        metadata={"bytes": len(content), "contentType": file.content_type},
+        input=tracing.content({"filename": filename}),
+        metadata={"bytes": len(content), "contentType": content_type},
     ) as span:
-        text = await uploads.extract_text(file.filename or "upload", content, file.content_type)
+        text = await uploads.extract_text(filename or "upload", content, content_type)
         fields = await document.suggest(text, settings, lang)
         span.update(output=tracing.content(fields))
     return {"felder": fields}

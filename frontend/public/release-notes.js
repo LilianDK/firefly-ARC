@@ -9,6 +9,12 @@ import { $, closeable, el } from './dom.js';
 
 const RELEASES = [
   {
+    version: '0.4.1',
+    date: '2027-01-01',
+    de: ['Der Import eines Lebenslaufs und das Auslesen von Dokumenten brechen nicht mehr mit „Fehler 504“ ab, wenn das Sprachmodell länger braucht'],
+    en: ['Importing a CV and reading documents no longer fail with “Fehler 504” when the language model takes longer'],
+  },
+  {
     version: '0.4.0',
     date: '2026-12-31',
     de: [

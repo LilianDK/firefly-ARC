@@ -126,7 +126,8 @@ Locally with the portal: start `python server/server.py` in the portal repositor
 | GET | `/api/session` | Who is signed in? Answer `{user, admin, loginUrl}`, without a sign-in `user: null` |
 | GET | `/api/admin/profiles` | Admins only: `{profiles: [{ownerId, name, jobTitle, updatedAt, versions}]}`, most recently maintained first |
 | GET | `/api/admin/profiles/{ownerId}` | Admins only: version of a person maintained last, read-only |
-| POST | `/api/me/import` | Upload a CV (multipart, field `file`), answer: draft profile `{de, en}`, stores nothing |
+| POST | `/api/me/import` | Upload a CV (multipart, field `file`), answer: draft profile `{de, en}`, stores nothing. If it takes longer than 5 seconds: 202 with `{auftrag: id}` |
+| GET | `/api/auftraege/{id}` | Fetch the result of your own job (CV import, reading a document), 202 while it is still running |
 | POST | `/api/translate` | Translate the texts of a section, body `{lang, texts: {name: text}, source, run}` with `lang` as the target language, answer `{texts}`. Stores no text, only the lineage, one entry per `run` |
 | GET | `/api/translations` | Lineage of the translations of your own CV: `{source, target, count, model, prompt_version, at, user}`, without texts |
 | POST | `/api/formulierungen` | Turn notes for a field of a project reference into proper wording, body `{feld, text}`, answer `{vorschlaege: [{fassung, text, neueZahlen}]}`, stores nothing |
@@ -138,7 +139,7 @@ Locally with the portal: start `python server/server.py` in the portal repositor
 | GET | `/api/referenzen/{id}/uebersetzungen` | Lineage of the translations of a reference, newest first |
 | GET | `/api/referenzen/{id}/steckbrief.docx` | One reference as a Word file |
 | POST | `/api/steckbriefe.docx` | Several references in one Word file, body `{ids}` |
-| POST | `/api/dokument-auslesen` | Suggest form values from PDF/Word (multipart, field `file`), answer `{felder}`, stores nothing |
+| POST | `/api/dokument-auslesen` | Suggest form values from PDF/Word (multipart, field `file`), answer `{felder}` or 202 as with the CV import, stores nothing |
 | GET | `/api/pflege/abteilungen` | Department codes with their number |
 | POST | `/api/pflege/abteilung-umbenennen` | Change a code in all references, body `{alt, neu}` |
 | GET | `/api/export.csv`, `/api/export.json` | All references as a file |
@@ -282,7 +283,7 @@ For operation in the cluster there is the Helm chart [`charts/firefly-arc`](char
 
 [`argocd/application.yaml`](argocd/application.yaml) is the same as YAML. The images are public, so no pull secret is needed.
 
-**Making it reachable:** As with the app portal, the platform creates the HTTPRoute; the target is the service `firefly-arc-frontend`, port 80. If the route expects a different name (currently `firefly-arc-firefly-arc`), `service.aliases` creates an additional service with this name. The import can take several minutes, so set a generous timeout for the route. Alternatively, the chart creates the route itself (`httpRoute.enabled`, `parentRefs`, `hostnames`).
+**Making it reachable:** As with the app portal, the platform creates the HTTPRoute; the target is the service `firefly-arc-frontend`, port 80. If the route expects a different name (currently `firefly-arc-firefly-arc`), `service.aliases` creates an additional service with this name. Uploads run as a job in the background and the interface asks for the result, so the timeout of the route only has to be longer than 5 seconds for them. Translations and wording suggestions are still single requests that wait for the language model, so allow at least one to two minutes. Alternatively, the chart creates the route itself (`httpRoute.enabled`, `parentRefs`, `hostnames`).
 
 **Adding it to the app portal:** firefly-ARC is already in `charts/app-portal/values-prod.yaml` there (area ARC). As soon as the address is fixed, only change `url` of the tile `firefly` to it.
 
@@ -424,6 +425,7 @@ services/profile-service/    Python microservice (FastAPI + PyMongo Async)
   app/llm_settings.py        AI connection: values from the environment, check reachability
   app/llm.py                 shared code for LLM requests, text requests for the writing aids
   app/json_schema.py         building blocks for the answer schemas of the LLM
+  app/jobs.py                long-running uploads as background jobs, in memory only
   app/uploads.py             check uploaded files and have their text extracted
   app/cv_import.py           CV import: prepare the result of the LLM
   app/cv_llm.py              CV import: request to Ollama or OpenAI-compatible servers
