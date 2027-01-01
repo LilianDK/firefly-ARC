@@ -1,4 +1,4 @@
-// Ganzes Profil übersetzen: Der Knopf über dem Formular füllt die oben rechts gewählte
+// Ganzes Profil übersetzen: Zwei Knöpfe über dem Formular füllen die deutsche oder die englische
 // Fassung mit einem ersten Vorschlag aus der anderen. Gespeichert wird nichts von selbst.
 import { api } from './api.js';
 import { $, el } from './dom.js';
@@ -26,14 +26,27 @@ function keepOwn(next, target) {
 // Übersetzt wird aus der anderen Fassung. Ist sie leer, stehen die Angaben vermutlich in der falschen
 const sourceLang = (lang) => (hasOwnContent(app.data()[otherLang(lang)]) ? otherLang(lang) : lang);
 
-async function start() {
-  if (run || app.blocked()) return;
-  const lang = getLang();
+// Vorhandene Angaben nur nach Rückfrage ersetzen
+function mayReplace(lang) {
+  if (!hasOwnContent(app.data()[lang])) return true;
+  if (sourceLang(lang) === lang) {
+    return confirm(t(lang === 'de'
+      ? 'Die englische Fassung ist leer. Deshalb werden die Angaben in der deutschen Fassung selbst ins Deutsche übersetzt und ersetzt. Fortfahren?'
+      : 'Die deutsche Fassung ist leer. Deshalb werden die Angaben in der englischen Fassung selbst ins Englische übersetzt und ersetzt. Fortfahren?'));
+  }
+  return confirm(t(lang === 'de'
+    ? 'Die deutsche Fassung enthält schon Angaben. Sollen sie durch eine Übersetzung der englischen Fassung ersetzt werden?'
+    : 'Die englische Fassung enthält schon Angaben. Sollen sie durch eine Übersetzung der deutschen Fassung ersetzt werden?'));
+}
+
+async function start(lang) {
+  if (run || app.blocked() || !mayReplace(lang)) return;
   const controller = new AbortController();
   const current = { lang, controller, done: 0, total: 0 };
   run = current;
   error = null;
   result = null;
+  app.show(lang);   // dort erscheint der Vorschlag
   app.changed();
   try {
     const next = normalize(serialize(app.data()[sourceLang(lang)]));
@@ -86,10 +99,9 @@ function content(lang) {
     ];
   }
   const nodes = [
-    el('button', { type: 'button', class: 'primary', onclick: start }, t('Profil auf Deutsch übersetzen')),
-    el('span', {}, sourceLang(lang) === lang
-      ? t('Übersetzt die Angaben in dieser Fassung. Für eine englische Fassung oben rechts EN wählen.')
-      : t('Erstellt einen ersten Vorschlag aus der englischen Fassung.')),
+    el('button', { type: 'button', class: 'primary', onclick: () => start('de') }, t('Profil auf Deutsch übersetzen')),
+    el('button', { type: 'button', class: 'primary', onclick: () => start('en') }, t('Profil auf Englisch übersetzen')),
+    el('span', {}, t('Erstellt einen ersten Vorschlag aus der jeweils anderen Fassung.')),
   ];
   if (error?.lang === lang) nodes.push(el('p', { class: 'translate-error', text: t(error.message) }));
   if (result?.lang === lang) {
@@ -152,6 +164,7 @@ export function drawTranslate() {
  * @param {object} hooks
  *   data()                 beide Fassungen {de, en}
  *   blocked()              läuft gerade ein Import, Speichern oder Versionswechsel?
+ *   show(lang)             zu dieser Fassung wechseln
  *   apply(lang, profile)   Fassung ersetzen (ungespeichert) und anzeigen
  *   changed()              Übersetzung hat begonnen oder geendet: Bedienelemente neu zeichnen
  */

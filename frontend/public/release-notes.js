@@ -15,6 +15,12 @@ const RELEASES = [
     en: ['My profile: under “Download” at the top right, the CV can be saved directly as PDF or ODT (LibreOffice, Word). “Print” is now there as well'],
   },
   {
+    version: '0.6.1',
+    date: '2027-01-01',
+    de: ['Mein Profil: Für die Übersetzung gibt es jetzt zwei Knöpfe, auf Deutsch und auf Englisch, unabhängig von der oben rechts gewählten Sprache. Vorhandene Angaben werden erst nach Rückfrage ersetzt'],
+    en: ['My profile: there are now two buttons for the translation, to German and to English, regardless of the language selected at the top right. Existing content is only replaced after you confirm'],
+  },
+  {
     version: '0.6.0',
     date: '2027-01-01',
     de: ['Mein Profil: Ein Klick auf „Europass-Format“ in der Einleitung erklärt, was Europass ist und welche Vorteile das Format hat'],
