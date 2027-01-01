@@ -1,6 +1,7 @@
 // Lebenslauf herunterladen: liest die Vorschau (preview.js) aus und lässt den Service daraus eine Datei machen.
 // So steht in PDF und ODT genau das, was die Vorschau zeigt. Aufbau der Daten: app/lebenslauf/models.py.
 import { download } from './api.js';
+import { cvData } from './cv-data.js';
 import { saveFile } from './dom.js';
 import { getLang, t } from './i18n.js';
 import { renderPreview } from './preview.js';
@@ -91,7 +92,14 @@ export function cvDocument(profile) {
   };
 }
 
-/** @param {'pdf' | 'odt'} format */
+/** Für YAML: die Angaben selbst. Titel und Name stehen im Dateinamen. */
+function cvYaml(profile) {
+  const { title, name } = cvDocument(profile);
+  return { title, name, lebenslauf: cvData(profile) };
+}
+
+/** @param {'pdf' | 'odt' | 'yaml'} format */
 export async function downloadCv(profile, format) {
-  saveFile(await download(`/lebenslauf.${format}`, { method: 'POST', body: JSON.stringify(cvDocument(profile)) }));
+  const body = format === 'yaml' ? cvYaml(profile) : cvDocument(profile);
+  saveFile(await download(`/lebenslauf.${format}`, { method: 'POST', body: JSON.stringify(body) }));
 }

@@ -9,6 +9,18 @@ import { $, closeable, el } from './dom.js';
 
 const RELEASES = [
   {
+    version: '0.9.0',
+    date: '2027-01-01',
+    de: [
+      'Projektreferenzen: Unter „Alle exportieren“ lassen sich alle Referenzen als Tabelle (ODS für LibreOffice und Excel) oder als YAML herunterladen',
+      'Mein Profil: Den Lebenslauf gibt es unter „Herunterladen“ jetzt auch als YAML, zum Weiterverarbeiten mit anderen Programmen. Das Foto ist darin nicht enthalten',
+    ],
+    en: [
+      'Project references: under “Export all”, all references can be downloaded as a spreadsheet (ODS for LibreOffice and Excel) or as YAML',
+      'My profile: under “Download”, the CV is now also available as YAML for processing in other programs. It does not contain the photo',
+    ],
+  },
+  {
     version: '0.8.0',
     date: '2027-01-01',
     de: [

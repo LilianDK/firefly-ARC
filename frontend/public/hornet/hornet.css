@@ -117,8 +117,17 @@
 
 /* ---------- Suche und Filter ---------- */
 .hornet .ref-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch }
-.hornet .ref-toolbar > .btn, .hornet .search input { height: var(--control-height) }
+.hornet .ref-toolbar > .btn, .hornet .menu > .btn, .hornet .search input { height: var(--control-height) }
 .hornet .ref-toolbar > .btn { white-space: nowrap }
+.hornet .menu { position: relative }
+.hornet .menu > .btn { list-style: none; white-space: nowrap }
+.hornet .menu > .btn::before { display: none }
+.hornet .menu > .btn::after { content: "▾" }
+.hornet .menu > div {
+  position: absolute; left: 0; top: calc(100% + 6px); z-index: 20; display: grid; min-width: max-content; padding: 6px;
+  border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--panel); box-shadow: 0 8px 24px #04102840;
+}
+.hornet .menu > div .btn:hover { background: var(--accent-soft) }
 .hornet .search { flex: 1 1 260px; min-width: 200px; position: relative }
 .hornet .search input { width: 100%; padding: 9px 12px 9px 34px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface) }
 .hornet .search svg { position: absolute; z-index: 1; left: 11px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; stroke: var(--muted); fill: none }

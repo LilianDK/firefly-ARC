@@ -1,4 +1,4 @@
-"""Lebenslauf als ODT und PDF. Braucht keine MongoDB."""
+"""Lebenslauf als ODT, PDF und YAML. Braucht keine MongoDB."""
 
 import base64
 import io
@@ -6,6 +6,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 import pytest
+import yaml
 from fastapi.testclient import TestClient
 from PIL import Image
 from pypdf import PdfReader
@@ -137,3 +138,13 @@ def test_raster_fuellt_verbundene_zellen():
     grid = Table(**document()["sections"][1]["blocks"][0]).grid()
     assert [[cell and cell.text for cell in line] for line in grid] == [
         ["", "Verstehen", None], [None, "Hören", "Lesen"], ["Englisch", "C1", "B2"], ["", "TOEFL", None]]
+
+
+def test_yaml_enthaelt_die_angaben_unveraendert(client):
+    daten = {"language": "de", "personal": {"lastName": "Müller", "nationality": ["no"]},
+             "work": [{"position": "Ärztin: Chefin", "from": "2024-01", "current": True, "description": "Eins\nZwei \x0b\n- Drei"}]}
+    response = client.post("/api/lebenslauf.yaml", json={"title": "Lebenslauf", "name": "Łucja Müller", "lebenslauf": daten})
+    assert response.status_code == 200, response.text
+    assert "Lebenslauf-%C5%81ucja-M%C3%BCller.yaml" in response.headers["content-disposition"]
+    assert "lastName: Müller" in response.text
+    assert yaml.safe_load(response.content) == daten

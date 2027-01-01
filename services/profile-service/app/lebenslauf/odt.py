@@ -4,22 +4,13 @@ Bewusst einfach aufgebaut, damit er sich in LibreOffice und Word gut weiterbearb
 Absatzvorlagen, der Zeitraum steht per Tabulator vor dem Eintrag.
 """
 
-import io
-import zipfile
 from datetime import datetime, timezone
 from xml.sax.saxutils import escape, quoteattr
 
+from ..opendocument import NAMESPACES, XML_HEAD, package
 from . import models, photo
 
 MIME = "application/vnd.oasis.opendocument.text"
-NAMESPACES = " ".join(f'xmlns:{prefix}="{uri}"' for prefix, uri in {
-    **{p: f"urn:oasis:names:tc:opendocument:xmlns:{n}:1.0" for p, n in {
-        "office": "office", "style": "style", "text": "text", "table": "table", "draw": "drawing", "meta": "meta",
-        "fo": "xsl-fo-compatible", "svg": "svg-compatible"}.items()},
-    "xlink": "http://www.w3.org/1999/xlink",
-    "dc": "http://purl.org/dc/elements/1.1/",
-}.items())
-XML_HEAD = '<?xml version="1.0" encoding="UTF-8"?>'
 
 ACCENT = "#0d55b8"
 DATE_COLUMN = 3.9   # cm
@@ -228,13 +219,6 @@ def _meta(doc: models.Document) -> str:
             "</office:meta></office:document-meta>")
 
 
-def _manifest(files: dict[str, bytes | str]) -> str:
-    types = {"xml": "text/xml", "jpg": "image/jpeg"}
-    entries = "".join(f'<manifest:file-entry manifest:full-path="{name}" manifest:media-type="{types[name.rsplit(".", 1)[1]]}"/>' for name in files)
-    return (f'{XML_HEAD}<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.3">'
-            f'<manifest:file-entry manifest:full-path="/" manifest:version="1.3" manifest:media-type="{MIME}"/>{entries}</manifest:manifest>')
-
-
 def render(doc: models.Document) -> bytes:
     picture = photo.jpeg(doc.photo)
     writer = _Writer()
@@ -248,11 +232,4 @@ def render(doc: models.Document) -> bytes:
     }
     if picture:
         files["Pictures/foto.jpg"] = picture
-    buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-        # Muss als Erstes und unkomprimiert in der Datei stehen
-        z.writestr("mimetype", MIME, zipfile.ZIP_STORED)
-        for name, content in files.items():
-            z.writestr(name, content)
-        z.writestr("META-INF/manifest.xml", _manifest(files))
-    return buf.getvalue()
+    return package(MIME, files)
