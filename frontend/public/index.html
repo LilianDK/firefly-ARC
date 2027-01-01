@@ -36,7 +36,7 @@
       <button id="btn-import" data-only="profil" data-i18n="Lebenslauf importieren" data-i18n-title="PDF oder Word-Datei hochladen und das Profil automatisch befüllen" title="PDF oder Word-Datei hochladen und das Profil automatisch befüllen">Lebenslauf importieren</button>
       <input id="import-file" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
       <button id="btn-save" class="primary" data-only="profil" data-i18n="Speichern" data-i18n-title="Speichern (Strg+S)" title="Speichern (Strg+S)">Speichern</button>
-      <details id="admin-menu" class="admin-menu" hidden>
+      <details id="admin-menu" class="topbar-menu" hidden>
         <summary data-i18n="Admin">Admin</summary>
         <div>
           <button type="button" id="btn-admin" data-i18n="Alle Profile" aria-haspopup="dialog">Alle Profile</button>
@@ -44,7 +44,14 @@
         </div>
       </details>
       <button type="button" id="btn-data-model" data-i18n="Datenmodell" aria-haspopup="dialog" data-i18n-title="Datenmodell ansehen: ER-Diagramm und YAML" title="Datenmodell ansehen: ER-Diagramm und YAML">Datenmodell</button>
-      <button id="btn-print" data-only="profil" data-i18n="Drucken / PDF" data-i18n-title="Lebenslauf drucken oder als PDF speichern" title="Lebenslauf drucken oder als PDF speichern">Drucken / PDF</button>
+      <details id="download-menu" class="topbar-menu" data-only="profil">
+        <summary data-i18n="Herunterladen" data-i18n-title="Lebenslauf herunterladen oder drucken" title="Lebenslauf herunterladen oder drucken">Herunterladen</summary>
+        <div>
+          <button type="button" data-format="pdf" data-i18n="Als PDF">Als PDF</button>
+          <button type="button" data-format="odt" data-i18n="Als ODT (LibreOffice, Word)">Als ODT (LibreOffice, Word)</button>
+          <button type="button" id="btn-print" data-i18n="Drucken">Drucken</button>
+        </div>
+      </details>
     </div>
   </header>
 
@@ -57,7 +64,7 @@
     <section class="editor" data-i18n-aria="Profil bearbeiten" aria-label="Profil bearbeiten">
       <header class="page-intro">
         <h1 data-i18n="Mein Profil">Mein Profil</h1>
-        <p><span data-i18n="firefly-ARC dient dazu, Mitarbeiterprofile im ">firefly-ARC dient dazu, Mitarbeiterprofile im </span><button type="button" id="btn-europass" class="term-button" aria-haspopup="dialog" data-i18n="Europass-Format" data-i18n-title="Was ist Europass?" title="Was ist Europass?">Europass-Format</button><span data-i18n=" zu pflegen. Hier bearbeiten Sie Ihr eigenes Profil auf Deutsch und Englisch, rechts entsteht der Lebenslauf live zum Drucken oder als PDF. Andere Mitarbeitende sehen Ihr Profil nicht. Admins können alle Profile lesen und sehen, wann sie zuletzt gepflegt wurden. Beim Import eines bisherigen Lebenslaufs (PDF oder Word) liest ein internes Sprachmodell das Dokument und füllt die Felder vor. Bitte prüfen Sie das Ergebnis vor dem Speichern. firefly-ARC ist ein Prototyp. Funktionen und gespeicherte Daten können sich noch ändern, deshalb ist ein langfristig stabiler Betrieb nicht garantiert. Die Anwendung läuft auf unserer internen Infrastruktur und unterliegt damit denselben Informationssicherheitsfreigaben wie unsere übrigen internen Anwendungen. Eine Anbindung an eine Public Cloud, wie beispielsweise an Copilot, besteht nicht."> zu pflegen. Hier bearbeiten Sie Ihr eigenes Profil auf Deutsch und Englisch, rechts entsteht der Lebenslauf live zum Drucken oder als PDF. Andere Mitarbeitende sehen Ihr Profil nicht. Admins können alle Profile lesen und sehen, wann sie zuletzt gepflegt wurden. Beim Import eines bisherigen Lebenslaufs (PDF oder Word) liest ein internes Sprachmodell das Dokument und füllt die Felder vor. Bitte prüfen Sie das Ergebnis vor dem Speichern. firefly-ARC ist ein Prototyp. Funktionen und gespeicherte Daten können sich noch ändern, deshalb ist ein langfristig stabiler Betrieb nicht garantiert. Die Anwendung läuft auf unserer internen Infrastruktur und unterliegt damit denselben Informationssicherheitsfreigaben wie unsere übrigen internen Anwendungen. Eine Anbindung an eine Public Cloud, wie beispielsweise an Copilot, besteht nicht.</span></p>
+        <p><span data-i18n="firefly-ARC dient dazu, Mitarbeiterprofile im ">firefly-ARC dient dazu, Mitarbeiterprofile im </span><button type="button" id="btn-europass" class="term-button" aria-haspopup="dialog" data-i18n="Europass-Format" data-i18n-title="Was ist Europass?" title="Was ist Europass?">Europass-Format</button><span data-i18n=" zu pflegen. Hier bearbeiten Sie Ihr eigenes Profil auf Deutsch und Englisch, rechts entsteht der Lebenslauf live zum Herunterladen als PDF oder ODT und zum Drucken. Andere Mitarbeitende sehen Ihr Profil nicht. Admins können alle Profile lesen und sehen, wann sie zuletzt gepflegt wurden. Beim Import eines bisherigen Lebenslaufs (PDF oder Word) liest ein internes Sprachmodell das Dokument und füllt die Felder vor. Bitte prüfen Sie das Ergebnis vor dem Speichern. firefly-ARC ist ein Prototyp. Funktionen und gespeicherte Daten können sich noch ändern, deshalb ist ein langfristig stabiler Betrieb nicht garantiert. Die Anwendung läuft auf unserer internen Infrastruktur und unterliegt damit denselben Informationssicherheitsfreigaben wie unsere übrigen internen Anwendungen. Eine Anbindung an eine Public Cloud, wie beispielsweise an Copilot, besteht nicht."> zu pflegen. Hier bearbeiten Sie Ihr eigenes Profil auf Deutsch und Englisch, rechts entsteht der Lebenslauf live zum Herunterladen als PDF oder ODT und zum Drucken. Andere Mitarbeitende sehen Ihr Profil nicht. Admins können alle Profile lesen und sehen, wann sie zuletzt gepflegt wurden. Beim Import eines bisherigen Lebenslaufs (PDF oder Word) liest ein internes Sprachmodell das Dokument und füllt die Felder vor. Bitte prüfen Sie das Ergebnis vor dem Speichern. firefly-ARC ist ein Prototyp. Funktionen und gespeicherte Daten können sich noch ändern, deshalb ist ein langfristig stabiler Betrieb nicht garantiert. Die Anwendung läuft auf unserer internen Infrastruktur und unterliegt damit denselben Informationssicherheitsfreigaben wie unsere übrigen internen Anwendungen. Eine Anbindung an eine Public Cloud, wie beispielsweise an Copilot, besteht nicht.</span></p>
       </header>
       <p id="ready" class="ready" aria-live="polite" hidden></p>
       <div id="login-hint" class="lang-banner" role="alert" hidden>

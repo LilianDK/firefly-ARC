@@ -9,6 +9,12 @@ import { $, closeable, el } from './dom.js';
 
 const RELEASES = [
   {
+    version: '0.7.0',
+    date: '2027-01-01',
+    de: ['Mein Profil: Der Lebenslauf lässt sich oben rechts unter „Herunterladen“ direkt als PDF oder ODT (LibreOffice, Word) speichern. Auch „Drucken“ steht jetzt dort'],
+    en: ['My profile: under “Download” at the top right, the CV can be saved directly as PDF or ODT (LibreOffice, Word). “Print” is now there as well'],
+  },
+  {
     version: '0.6.0',
     date: '2027-01-01',
     de: ['Mein Profil: Ein Klick auf „Europass-Format“ in der Einleitung erklärt, was Europass ist und welche Vorteile das Format hat'],

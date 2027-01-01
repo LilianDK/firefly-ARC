@@ -27,6 +27,17 @@ export function closeable(dialog, button) {
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
 }
 
+/** Menü in der Kopfzeile (<details>) schließen: nach der Auswahl, mit einem Klick daneben und mit Esc. */
+export function closeableMenu(menu) {
+  const summary = menu.querySelector('summary');
+  document.addEventListener('click', (e) => { if (!summary.contains(e.target)) menu.open = false; });
+  menu.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    menu.open = false;
+    summary.focus();
+  });
+}
+
 /** Knopf neben einem Eingabefeld: Der Fokus bleibt im Feld, sonst springt auf dem Handy die Tastatur. */
 export function fieldButton(cls, text, onclick, attrs = {}) {
   return el('button', { type: 'button', class: cls, onclick, onmousedown: (e) => e.preventDefault(), ...attrs }, text);
