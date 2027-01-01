@@ -96,7 +96,7 @@ Configuration through environment variables: `MONGODB_URI`, `MONGODB_DB`, `STATI
 - **Link projects from hornet:** In the section “Projects” you search for the project in the project references and link it. Title, client, period and description come from there; you only fill in your own contribution following STAR (situation, task, action, result).
 - **Maintain project references:** see “Project references (hornet)”.
 - **Suggested corrections while typing:** After a short pause in typing, the language model checks the changed line for typing mistakes and grammar, in German or English depending on the version. Suggestions are shown below the field and can be applied (Ctrl+Z works) or discarded; nothing is changed automatically. Fields with several lines and fields with `proof: true` in `schema.js` are checked, so no names, companies or places. For nationality and mother tongue this also applies to entries already confirmed with Enter (without Ctrl+Z there). It can be switched off with the checkbox above the form (per browser).
-- **Print / PDF** through the print dialogue of the browser (only the CV is printed).
+- **Download the CV as PDF or ODT:** The menu “Download” at the top right creates the file in the selected language, with the content of the preview, including changes that are not saved yet. The ODT file can be edited further in LibreOffice and Word. “Print” in the same menu opens the print dialogue of the browser (only the CV is printed).
 - **View the data model:** “Data model” in the header shows the ER diagram in crow's foot notation (a click enlarges it) and the matching YAML file, also for download. The YAML file is a JSON Schema against which data can be checked, e.g. before an initial load. After changes to `frontend/public/datenmodell.yaml`, create the diagram again with `python docs/er-diagramm.py`.
 - **Release notes:** The info icon next to the version number opens the news of every version. They are maintained in German and English in `frontend/public/release-notes.js`; the topmost entry also determines the version number in the header.
 - Save with **Ctrl+S**; warning about unsaved changes.
@@ -130,6 +130,7 @@ Locally with the portal: start `python server/server.py` in the portal repositor
 | GET | `/api/admin/begriffe` | Admins only: additionally revision, delivered labels and how often an entry is used |
 | PUT | `/api/admin/begriffe/bezeichnungen` | Admins only: change labels, body `{revision, eintraege: {key: {de, en}}}`, 409 if someone else has saved in the meantime |
 | PUT | `/api/admin/begriffe/{klassifizierung\|themen\|kritis}` | Admins only: change a selection list, body `{revision, eintraege: [{id, de, en, aktiv}]}`. Renames an entry in all references |
+| POST | `/api/lebenslauf.pdf`, `/api/lebenslauf.odt` | Create the CV as a file from the content of the preview (format: `app/lebenslauf/models.py`), stores nothing |
 | POST | `/api/me/import` | Upload a CV (multipart, field `file`), answer: draft profile `{de, en}`, stores nothing. If it takes longer than 5 seconds: 202 with `{auftrag: id}` |
 | GET | `/api/auftraege/{id}` | Fetch the result of your own job (CV import, reading a document, translation, wording, corrections), 202 while it is still running |
 | POST | `/api/translate` | Translate the texts of a section, body `{lang, texts: {name: text}, source, run}` with `lang` as the target language, answer `{texts}`. Stores no text, only the lineage, one entry per `run` |
@@ -425,6 +426,7 @@ frontend/                    interface (static, no build step) + nginx
   public/dom.js              helpers for building DOM elements (html.js: insert text into HTML)
   public/status.js           status line: text extractor and LLM reachable?
   public/preview.js          CV preview
+  public/cv-document.js      reads the preview for the download as PDF or ODT
   public/i18n.js             language, date formats (static-text.js: labels in index.html)
   public/en.js               English labels for form and CV
   public/lang.js             applies the English texts to the window “Project references”
@@ -438,6 +440,7 @@ services/profile-service/    Python microservice (FastAPI + PyMongo Async)
   app/auth.py                sign-in through the app portal, roles
   app/profiles.py            validation, output and saving of a profile
   app/db.py                  MongoDB connection
+  app/lebenslauf/            CV as a PDF (ReportLab, font Open Sans under the OFL) and ODT file
   app/hornet/                project references: validation, saving, Word/CSV, reading documents, wording suggestions, takeover
   app/llm_settings.py        AI connection: values from the environment, check reachability
   app/llm.py                 shared code for LLM requests, text requests for the writing aids
@@ -452,7 +455,7 @@ services/profile-service/    Python microservice (FastAPI + PyMongo Async)
   app/translate.py           translation of the texts of a section (German/English)
   app/demo.py                load and remove dummy data (data in demo_data.json)
   app/tracing.py             Langfuse tracing (optional)
-  tests/                     API tests (pytest, need a running MongoDB; test_lang.py does not)
+  tests/                     API tests (pytest, need a running MongoDB; test_lang.py and test_lebenslauf.py do not)
 services/text-extractor/     Python microservice: text from PDF/.docx (POST /extract)
 ```
 

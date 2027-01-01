@@ -4,7 +4,7 @@ import { api } from './api.js';
 import { normalize } from './profile.js';
 import { renderPreview } from './preview.js';
 import { t, getLang, locale, otherLang } from './i18n.js';
-import { $, closeable, el } from './dom.js';
+import { $, closeable, closeableMenu, el } from './dom.js';
 
 function formatDate(iso) {
   if (!iso) return '–';
@@ -63,14 +63,7 @@ export function initAdmin() {
     });
   }
 
-  // Menü schließen: nach der Auswahl, mit einem Klick daneben und mit Esc
-  const menu = $('#admin-menu');
-  document.addEventListener('click', (e) => { if (!e.target.closest('#admin-menu summary')) menu.open = false; });
-  menu.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    menu.open = false;
-    menu.querySelector('summary').focus();
-  });
+  closeableMenu($('#admin-menu'));
   $('#btn-admin').addEventListener('click', () => { dialog.showModal(); showList(); });
   $('#btn-admin-back').addEventListener('click', showList);
   closeable(dialog, $('#btn-admin-close'));

@@ -17,7 +17,7 @@ from pymongo.errors import PyMongoError
 from . import config, jobs, tracing
 from .db import database
 from .hornet import begriffe, takeover, uebersetzung
-from .routes import admin, begriffe as begriffe_routes, linking, profile, references, status, versions, writing
+from .routes import admin, begriffe as begriffe_routes, lebenslauf, linking, profile, references, status, versions, writing
 
 log = logging.getLogger("profile-service")
 # uvicorn richtet nur seine eigenen Logger ein, ohne Handler gingen INFO-Meldungen verloren
@@ -67,7 +67,7 @@ if config.CORS_ORIGINS:
         allow_headers=["*"],
     )
 
-for module in (status, profile, versions, admin, writing, linking, references, begriffe_routes):
+for module in (status, profile, versions, lebenslauf, admin, writing, linking, references, begriffe_routes):
     app.include_router(module.router)
 
 
