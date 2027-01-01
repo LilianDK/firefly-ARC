@@ -50,6 +50,7 @@
         <div>
           <button type="button" data-format="pdf" data-i18n="Als PDF">Als PDF</button>
           <button type="button" data-format="odt" data-i18n="Als ODT (LibreOffice, Word)">Als ODT (LibreOffice, Word)</button>
+          <button type="button" data-format="yaml" data-i18n="Als YAML (Daten ohne Foto)">Als YAML (Daten ohne Foto)</button>
           <button type="button" id="btn-print" data-i18n="Drucken">Drucken</button>
         </div>
       </details>
@@ -65,7 +66,7 @@
     <section class="editor" data-i18n-aria="Profil bearbeiten" aria-label="Profil bearbeiten">
       <header class="page-intro">
         <h1 data-i18n="Mein Profil">Mein Profil</h1>
-        <p><span data-i18n="firefly-ARC dient dazu, Mitarbeiterprofile im ">firefly-ARC dient dazu, Mitarbeiterprofile im </span><button type="button" id="btn-europass" class="term-button" aria-haspopup="dialog" data-i18n="Europass-Format" data-i18n-title="Was ist Europass?" title="Was ist Europass?">Europass-Format</button><span data-i18n=" zu pflegen. Hier bearbeiten Sie Ihr eigenes Profil auf Deutsch und Englisch, rechts entsteht der Lebenslauf live zum Herunterladen als PDF oder ODT und zum Drucken. Andere Mitarbeitende sehen Ihr Profil nicht. Admins können alle Profile lesen und sehen, wann sie zuletzt gepflegt wurden. Beim Import eines bisherigen Lebenslaufs (PDF oder Word) liest ein internes Sprachmodell das Dokument und füllt die Felder vor. Bitte prüfen Sie das Ergebnis vor dem Speichern. firefly-ARC ist ein Prototyp. Funktionen und gespeicherte Daten können sich noch ändern, deshalb ist ein langfristig stabiler Betrieb nicht garantiert. Die Anwendung läuft auf unserer internen Infrastruktur und unterliegt damit denselben Informationssicherheitsfreigaben wie unsere übrigen internen Anwendungen. Eine Anbindung an eine Public Cloud, wie beispielsweise an Copilot, besteht nicht."> zu pflegen. Hier bearbeiten Sie Ihr eigenes Profil auf Deutsch und Englisch, rechts entsteht der Lebenslauf live zum Herunterladen als PDF oder ODT und zum Drucken. Andere Mitarbeitende sehen Ihr Profil nicht. Admins können alle Profile lesen und sehen, wann sie zuletzt gepflegt wurden. Beim Import eines bisherigen Lebenslaufs (PDF oder Word) liest ein internes Sprachmodell das Dokument und füllt die Felder vor. Bitte prüfen Sie das Ergebnis vor dem Speichern. firefly-ARC ist ein Prototyp. Funktionen und gespeicherte Daten können sich noch ändern, deshalb ist ein langfristig stabiler Betrieb nicht garantiert. Die Anwendung läuft auf unserer internen Infrastruktur und unterliegt damit denselben Informationssicherheitsfreigaben wie unsere übrigen internen Anwendungen. Eine Anbindung an eine Public Cloud, wie beispielsweise an Copilot, besteht nicht.</span></p>
+        <p><span data-i18n="firefly-ARC dient dazu, Mitarbeiterprofile im ">firefly-ARC dient dazu, Mitarbeiterprofile im </span><button type="button" id="btn-europass" class="term-button" aria-haspopup="dialog" data-i18n="Europass-Format" data-i18n-title="Was ist Europass?" title="Was ist Europass?">Europass-Format</button><span data-i18n=" zu pflegen. Hier bearbeiten Sie Ihr eigenes Profil auf Deutsch und Englisch, rechts entsteht der Lebenslauf live zum Herunterladen als PDF, ODT oder YAML und zum Drucken. Andere Mitarbeitende sehen Ihr Profil nicht. Admins können alle Profile lesen und sehen, wann sie zuletzt gepflegt wurden. Beim Import eines bisherigen Lebenslaufs (PDF oder Word) liest ein internes Sprachmodell das Dokument und füllt die Felder vor. Bitte prüfen Sie das Ergebnis vor dem Speichern. firefly-ARC ist ein Prototyp. Funktionen und gespeicherte Daten können sich noch ändern, deshalb ist ein langfristig stabiler Betrieb nicht garantiert. Die Anwendung läuft auf unserer internen Infrastruktur und unterliegt damit denselben Informationssicherheitsfreigaben wie unsere übrigen internen Anwendungen. Eine Anbindung an eine Public Cloud, wie beispielsweise an Copilot, besteht nicht."> zu pflegen. Hier bearbeiten Sie Ihr eigenes Profil auf Deutsch und Englisch, rechts entsteht der Lebenslauf live zum Herunterladen als PDF, ODT oder YAML und zum Drucken. Andere Mitarbeitende sehen Ihr Profil nicht. Admins können alle Profile lesen und sehen, wann sie zuletzt gepflegt wurden. Beim Import eines bisherigen Lebenslaufs (PDF oder Word) liest ein internes Sprachmodell das Dokument und füllt die Felder vor. Bitte prüfen Sie das Ergebnis vor dem Speichern. firefly-ARC ist ein Prototyp. Funktionen und gespeicherte Daten können sich noch ändern, deshalb ist ein langfristig stabiler Betrieb nicht garantiert. Die Anwendung läuft auf unserer internen Infrastruktur und unterliegt damit denselben Informationssicherheitsfreigaben wie unsere übrigen internen Anwendungen. Eine Anbindung an eine Public Cloud, wie beispielsweise an Copilot, besteht nicht.</span></p>
       </header>
       <p id="ready" class="ready" aria-live="polite" hidden></p>
       <div id="login-hint" class="lang-banner" role="alert" hidden>
@@ -114,6 +115,13 @@
         <svg viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" type="search" placeholder="In allen Angaben suchen …" aria-label="Referenzen durchsuchen">
       </div>
+      <details class="menu" id="exportMenu">
+        <summary class="btn" title="Alle Referenzen als Datei herunterladen, unabhängig von Suche und Filtern">Alle exportieren</summary>
+        <div>
+          <button class="btn ghost" type="button" data-export="ods">Als ODS (LibreOffice, Excel)</button>
+          <button class="btn ghost" type="button" data-export="yaml">Als YAML</button>
+        </div>
+      </details>
       <button class="btn" id="btnPflege" type="button">Datenpflege</button>
     </div>
 

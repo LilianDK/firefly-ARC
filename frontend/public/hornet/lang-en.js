@@ -38,6 +38,12 @@ window.LANG_EN = {
   "{n} PT": "{n} person-days",
   "{n} PT · {a}": "{n} person-days · {a}",
   "Die Referenzen konnten nicht geladen werden. Läuft der Dienst?": "The references could not be loaded. Is the service running?",
+  // Export
+  "Alle Referenzen als Datei herunterladen, unabhängig von Suche und Filtern": "Download all references as a file, regardless of search and filters",
+  "Alle exportieren": "Export all",
+  "Als ODS (LibreOffice, Excel)": "As ODS (LibreOffice, Excel)",
+  "Als YAML": "As YAML",
+  "Alle Referenzen heruntergeladen": "All references downloaded",
   // Merkliste
   "Alle gemerkten Steckbriefe als eine Word-Datei herunterladen": "Download all bookmarked fact sheets as one Word file",
   "Gemerkte herunterladen (0)": "Download bookmarked (0)",

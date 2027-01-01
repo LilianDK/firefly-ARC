@@ -4,9 +4,10 @@ from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, Response
 
+from .. import yaml_datei
 from ..auth import current_user
 from ..lebenslauf import odt, pdf
-from ..lebenslauf.models import Document
+from ..lebenslauf.models import Daten, Document
 
 router = APIRouter(dependencies=[Depends(current_user)])
 
@@ -28,3 +29,9 @@ def download_odt(doc: Document):
 def download_pdf(doc: Document):
     """Lebenslauf als PDF. Gespeichert wird nichts."""
     return _attachment(pdf.render(doc), "application/pdf", doc.filename("pdf"))
+
+
+@router.post("/api/lebenslauf.yaml")
+def download_yaml(daten: Daten):
+    """Angaben des Lebenslaufs als YAML, zum Weiterverarbeiten mit anderen Programmen. Gespeichert wird nichts."""
+    return _attachment(yaml_datei.dump(daten.lebenslauf), yaml_datei.MIME, daten.filename("yaml"))

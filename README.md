@@ -96,7 +96,7 @@ Configuration through environment variables: `MONGODB_URI`, `MONGODB_DB`, `STATI
 - **Link projects from hornet:** In the section “Projects” you search for the project in the project references and link it. Title, client, period and description come from there; you only fill in your own contribution following STAR (situation, task, action, result).
 - **Maintain project references:** see “Project references (hornet)”.
 - **Suggested corrections while typing:** After a short pause in typing, the language model checks the changed line for typing mistakes and grammar, in German or English depending on the version. Suggestions are shown below the field and can be applied (Ctrl+Z works) or discarded; nothing is changed automatically. Fields with several lines and fields with `proof: true` in `schema.js` are checked, so no names, companies or places. For nationality and mother tongue this also applies to entries already confirmed with Enter (without Ctrl+Z there). It can be switched off with the checkbox above the form (per browser).
-- **Download the CV as PDF or ODT:** The menu “Download” at the top right creates the file in the selected language, with the content of the preview, including changes that are not saved yet. The ODT file can be edited further in LibreOffice and Word. “Print” in the same menu opens the print dialogue of the browser (only the CV is printed).
+- **Download the CV as PDF, ODT or YAML:** The menu “Download” at the top right creates the file in the selected language, with the content of the preview, including changes that are not saved yet. The ODT file can be edited further in LibreOffice and Word. The YAML file contains the same information as data, with the field names of the data model, without the photo and without internal details of linked project references. “Print” in the same menu opens the print dialogue of the browser (only the CV is printed).
 - **View the data model:** “Data model” in the header shows the ER diagram in crow's foot notation (a click enlarges it) and the matching YAML file, also for download. The YAML file is a JSON Schema against which data can be checked, e.g. before an initial load. After changes to `frontend/public/datenmodell.yaml`, create the diagram again with `python docs/er-diagramm.py`.
 - **Release notes:** The info icon next to the version number opens the news of every version. They are maintained in German and English in `frontend/public/release-notes.js`; the topmost entry also determines the version number in the header.
 - Save with **Ctrl+S**; warning about unsaved changes.
@@ -149,7 +149,7 @@ Locally with the portal: start `python server/server.py` in the portal repositor
 | POST | `/api/pflege/abteilungen` | Add a code, body `{kuerzel}`, 409 if it already exists |
 | DELETE | `/api/pflege/abteilungen?kuerzel=…` | Delete a code that no reference uses, otherwise 409 |
 | POST | `/api/pflege/abteilung-umbenennen` | Change a code in all references, body `{alt, neu}` |
-| GET | `/api/export.csv`, `/api/export.json` | All references as a file |
+| GET | `/api/export.ods`, `/api/export.yaml`, `/api/export.csv`, `/api/export.json` | All references as a file |
 | POST | `/api/import` | Create references in the format of the JSON export; they get new numbers |
 | GET | `/api/uebernahme` | Is the takeover from the former hornet still pending? Answer `{offen}` |
 | GET | `/api/status` | Text extractor and LLM reachable? Answer `{ok, extractor, llm}` |
@@ -161,7 +161,7 @@ hornet used to be a separate application and is now the second window of firefly
 
 - **Maintain references:** create, edit, delete, search by keywords, filter, sort. A PDF or Word file prefills the form, and nothing is saved until you have checked it. Suggested corrections work as in the profile.
 - **Improve wording:** Project name, description, initial situation, challenges, solution and other information can be filled in roughly. “✦ Improve wording” at the field then suggests up to three versions (concise, factual, professional) that suit the purpose of the field. The text only changes with “Apply”, and your own text can be restored. Numbers that are not in the notes are marked. What belongs in which field is written as an instruction in `app/hornet/formulierung.py`.
-- **Pass on:** individual or bookmarked references as Word fact sheets, all of them as CSV or JSON through the API.
+- **Pass on:** individual or bookmarked references as Word fact sheets, all of them as a spreadsheet (ODS for LibreOffice and Excel) or YAML under “Export all”, regardless of search and filters. CSV and JSON are available through the API. ODS and CSV use the maintained field names as column headings, YAML and JSON the fixed field names of the data model.
 - **Data maintenance:** add department codes, rename a code in all references, delete unused codes. Admins can also change the name of the field here, in German and English.
 - **Who may do what?** Everyone who is signed in sees, changes and deletes all references, including confidential ones. Without the app portal there is no sign-in, and this then applies to everyone who can reach firefly.
 - **Link to the profile:** The project entry in the profile contains the identifier of the reference, a copy of the information for the CV and your own contribution (`star`). When the profile is loaded and when you switch back to the profile, the information is refreshed; if the reference has been deleted, the last state remains.
@@ -427,6 +427,7 @@ frontend/                    interface (static, no build step) + nginx
   public/status.js           status line: text extractor and LLM reachable?
   public/preview.js          CV preview
   public/cv-document.js      reads the preview for the download as PDF or ODT
+  public/cv-data.js          information of the CV for the download as YAML
   public/i18n.js             language, date formats (static-text.js: labels in index.html)
   public/en.js               English labels for form and CV
   public/lang.js             applies the English texts to the window “Project references”
@@ -440,8 +441,8 @@ services/profile-service/    Python microservice (FastAPI + PyMongo Async)
   app/auth.py                sign-in through the app portal, roles
   app/profiles.py            validation, output and saving of a profile
   app/db.py                  MongoDB connection
-  app/lebenslauf/            CV as a PDF (ReportLab, font Open Sans under the OFL) and ODT file
-  app/hornet/                project references: validation, saving, Word/CSV, reading documents, wording suggestions, takeover
+  app/lebenslauf/            CV as a PDF (ReportLab, font Open Sans under the OFL) and ODT file, download as YAML
+  app/hornet/                project references: validation, saving, Word/ODS/YAML/CSV, reading documents, wording suggestions, takeover
   app/llm_settings.py        AI connection: values from the environment, check reachability
   app/llm.py                 shared code for LLM requests, text requests for the writing aids
   app/json_schema.py         building blocks for the answer schemas of the LLM

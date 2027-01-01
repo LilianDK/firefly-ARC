@@ -4,11 +4,13 @@ import csv
 import io
 import json
 import re
+import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
 import httpx
 import pytest
+import yaml
 
 from app import config, uploads
 from app.hornet import begriffe, document, labels, takeover
@@ -54,6 +56,36 @@ def test_export_und_import(references):
     assert (result["importiert"], [e["index"] for e in result["fehler"]]) == (1, [1])
     first, second = client.get("/api/referenzen").json()
     assert first["createdAt"] == second["createdAt"] and first["refnr"] != second["refnr"]
+
+
+def test_export_ods(references):
+    client, add = references
+    add(name="=1+1", volumenPT=1234.5, volumenEUR=None, themen=["Trustworthy AI", "Souveräne Cloud"], situation="Zeile 1 & <b>\n  Zeile\x0b 2")
+    response = client.get("/api/export.ods")
+    assert re.search(r"filename\*=UTF-8''projektreferenzen-[\d-]+\.ods", response.headers["content-disposition"])
+    archive = zipfile.ZipFile(io.BytesIO(response.content))
+    assert (archive.infolist()[0].filename, archive.infolist()[0].compress_type) == ("mimetype", zipfile.ZIP_STORED)
+    for name in archive.namelist()[1:]:
+        ET.fromstring(archive.read(name))
+    ns = "{urn:oasis:names:tc:opendocument:xmlns:%s:1.0}"
+    rows = [row.findall(f"{ns % 'table'}table-cell") for row in ET.fromstring(archive.read("content.xml")).iter(f"{ns % 'table'}table-row")]
+    assert len(rows) == 2
+    row = dict(zip(["".join(cell.itertext()) for cell in rows[0]], rows[1], strict=True))
+    value = f"{ns % 'office'}value"
+    assert (row["Volumen PT"].get(value), row["Volumen EUR"].get(value)) == ("1234.5", None)
+    assert row["Projektname"].get(f"{ns % 'office'}value-type") == "string" and "".join(row["Projektname"].itertext()) == "=1+1"
+    assert "".join(row["Themen"].itertext()) == "Trustworthy AI; Souveräne Cloud"
+    assert [p.text for p in row["Ausgangssituation"]] == ["Zeile 1 & <b>", None]   # zwei Absätze, der zweite beginnt mit <text:s>
+
+
+def test_export_yaml(references):
+    client, add = references
+    ref = add(von="2024", situation="Zeile 1\nZeile 2: ü", abteilung="no", themen=["Trustworthy AI"])
+    response = client.get("/api/export.yaml")
+    assert "Zeile 2: ü" in response.text
+    exported, = yaml.safe_load(response.text)
+    assert exported == {k: v for k, v in ref.items() if k not in ("id", "uebersetzung")}
+    assert client.post("/api/import", json=[exported]).json()["importiert"] == 1
 
 
 def test_word_steckbriefe(references):

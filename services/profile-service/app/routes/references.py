@@ -10,7 +10,7 @@ from pydantic import ValidationError
 from .. import bilingual, jobs, llm_settings, tracing, uploads
 from ..auth import current_user
 from ..hornet import begriffe, document, store, takeover, uebersetzung
-from ..hornet.export import csv_response, json_response, word_response
+from ..hornet.export import csv_response, json_response, ods_response, word_response, yaml_response
 from ..hornet.formatierung import slug
 from ..hornet.models import AbteilungIn, AuswahlIn, Referenz, ReferenzIn, UmbenennenIn
 from ..hornet.steckbrief_docx import steckbriefe_docx
@@ -143,6 +143,17 @@ async def import_references(items: list[dict]):
             continue
         imported += 1
     return {"importiert": imported, "fehler": errors}
+
+
+@router.get("/api/export.ods")
+async def export_ods():
+    """Alle Referenzen als OpenDocument-Tabelle, z. B. für LibreOffice und Excel."""
+    return ods_response(await store.find(), (await begriffe.laden()).name)
+
+
+@router.get("/api/export.yaml")
+async def export_yaml():
+    return yaml_response(await store.find())
 
 
 @router.get("/api/export.csv")

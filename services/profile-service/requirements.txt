@@ -6,3 +6,4 @@ httpx==0.28.1
 langfuse==5.3.0
 reportlab==5.2.0
 pillow==13.0.0
+PyYAML==6.0.3

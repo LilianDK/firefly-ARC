@@ -20,6 +20,7 @@ export const api = {
   remove: (id) => request(one(id), { method: 'DELETE' }),
   word: (id) => download(`${one(id)}/steckbrief.docx`),
   wordBulk: (ids) => download('/steckbriefe.docx', json('POST', { ids })),
+  exportieren: (format) => download(`/export.${format}`),
   dokument: (file, lang) => upload('/dokument-auslesen', file, inLanguage(lang).headers),
   formulierungen: (feld, text, lang, signal) => request('/formulierungen', json('POST', { feld, text }, { signal, ...inLanguage(lang) })),
   abteilungen: () => request('/pflege/abteilungen'),

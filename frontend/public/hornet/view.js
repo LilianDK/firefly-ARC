@@ -4,6 +4,7 @@ import { api } from './api.js';
 import { drawNamen, setBegriffe } from './begriffe.js';
 import { MOBILE_QUERY, REFRESH_MS } from './config.js';
 import { initDatenpflege } from './datenpflege.js';
+import { initExport } from './export.js';
 import { fillFilters } from './filter.js';
 import { initFormular, openForm, redrawForm, submitForm } from './formular.js';
 import { notice } from './meldungen.js';
@@ -62,6 +63,7 @@ function start() {
   initSteckbrief({ openForm, render, refresh });
   initMerkliste({ onChange: render });
   initFormular({ onSaved: refresh });
+  initExport();
   initDatenpflege({ onRenamed: refresh });
   initPanels(isVisible);
   setInterval(refreshVisible, REFRESH_MS);

@@ -192,7 +192,7 @@ def test_entfallener_sharepoint_link_erscheint_nirgends(admin, reference):
     ref = add(sharepoint="https://neu.example")
     client.portal.call(database.references.update_one, {"_id": ref["id"]}, {"$set": {"sharepoint": "https://alt.example"}})
     client.put(f"/api/referenzen/{ref['id']}", json=reference)
-    for path in ("/api/referenzen", "/api/export.json", "/api/export.csv"):
+    for path in ("/api/referenzen", "/api/export.json", "/api/export.csv", "/api/export.yaml"):
         assert "alt.example" not in client.get(path).text and "sharepoint" not in client.get(path).text.lower()
     # Gelöscht ist der gespeicherte Link damit nicht
     assert client.portal.call(database.references.find_one, {"_id": ref["id"]})["sharepoint"] == "https://alt.example"
@@ -227,4 +227,4 @@ def test_schluessel_der_oberflaeche():
     assert keys <= set(labels.BEZEICHNUNGEN)
     used = json.dumps([file.read_text(encoding="utf-8") for file in (public / "hornet").glob("*.js")], ensure_ascii=False)
     indirect = {key for key in labels.BEZEICHNUNGEN if f"'{key}'" in used} | {f"{liste}_kurz" for liste in labels.LISTEN}
-    assert set(labels.BEZEICHNUNGEN) - keys - indirect == {"situation_kurz"}   # nur im CSV-Export
+    assert set(labels.BEZEICHNUNGEN) - keys - indirect == {"situation_kurz"}   # nur im ODS- und CSV-Export

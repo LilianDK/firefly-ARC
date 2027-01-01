@@ -3,7 +3,7 @@
 import re
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field, JsonValue
 
 # In XML und damit in ODT verboten, gelangt aber per Kopieren und Einfügen in Formulare
 _CONTROL = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
@@ -105,16 +105,25 @@ class Section(BaseModel):
     blocks: list[Block] = Field(max_length=500)
 
 
-class Document(BaseModel):
-    lang: Literal["de", "en"] = "de"
+class _Datei(BaseModel):
     title: Text   # „Lebenslauf“ oder „Curriculum vitae“, für Dateiname und Eigenschaften
     name: Text = ""
-    job: Text = ""
-    facts: list[Runs] = Field([], max_length=20)
-    photo: Annotated[str, Field(max_length=14_000_000)] = ""   # data:image/…;base64,…
-    sections: list[Section] = Field([], max_length=30)
 
     def filename(self, extension: str) -> str:
         """„Lebenslauf-Erika-Mustermann.pdf“."""
         stem = re.sub(r"[^\w]+", "-", f"{self.title} {self.name}").strip("-_")[:100]
         return f"{stem or 'Lebenslauf'}.{extension}"
+
+
+class Daten(_Datei):
+    """Für YAML: die Angaben selbst statt ihrer Darstellung. Den Aufbau bestimmt ``cv-data.js``."""
+
+    lebenslauf: dict[str, JsonValue]
+
+
+class Document(_Datei):
+    lang: Literal["de", "en"] = "de"
+    job: Text = ""
+    facts: list[Runs] = Field([], max_length=20)
+    photo: Annotated[str, Field(max_length=14_000_000)] = ""   # data:image/…;base64,…
+    sections: list[Section] = Field([], max_length=30)
