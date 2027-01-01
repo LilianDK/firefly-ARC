@@ -6,7 +6,7 @@ import { api } from './api.js';
 import { STORAGE } from './config.js';
 import { clearUploadMessage, initDokument } from './dokument.js';
 import {
-  FORMULIERUNG_FIELDS, KORREKTUR_FIELDS, TRANSLATED_FIELDS, applySuggestion, fillForm, formValues, initFelder, input, openAllGroups, showErrors,
+  FORMULIERUNG_FIELDS, KORREKTUR_FIELDS, TRANSLATED_FIELDS, applySuggestion, drawAuswahl, fillForm, formValues, initFelder, input, openAllGroups, showErrors,
 } from './felder.js';
 import { initFormulierung, resetFormulierung } from './formulierung.js';
 import { initKorrektur, resetKorrektur, showLlmHint } from './korrektur.js';
@@ -82,11 +82,16 @@ async function save(event) {
     toast(editingId ? 'Änderungen gespeichert' : 'Referenz angelegt');
     panel.close();
     await onSaved();
-  } catch {
-    setMessage(SAVE_FAILED);
+  } catch (err) {
+    setMessage(err.detail || SAVE_FAILED);
   } finally {
     $('#btnSave').disabled = false;
   }
+}
+
+/** Listen oder Sprache haben sich geändert: Auswahl im offenen Formular neu aufbauen, Eingaben bleiben. */
+export function redrawForm() {
+  if (panel.isOpen()) drawAuswahl(formValues());
 }
 
 /** Strg+S: das offene Formular speichern. */

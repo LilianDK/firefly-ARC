@@ -1,5 +1,5 @@
 // Admin-Sicht: Liste aller Profile mit letzter Pflege, ein Klick zeigt den Lebenslauf (nur lesen).
-// Ob jemand Admin ist, entscheidet der Profil-Service; hier wird nur der Knopf ein- oder ausgeblendet.
+// Dazu das Menü „Admin“ in der Kopfzeile. Ob jemand Admin ist, entscheidet der Profil-Service; hier wird nur das Menü ein- oder ausgeblendet.
 import { api } from './api.js';
 import { normalize } from './profile.js';
 import { renderPreview } from './preview.js';
@@ -63,16 +63,24 @@ export function initAdmin() {
     });
   }
 
+  // Menü schließen: nach der Auswahl, mit einem Klick daneben und mit Esc
+  const menu = $('#admin-menu');
+  document.addEventListener('click', (e) => { if (!e.target.closest('#admin-menu summary')) menu.open = false; });
+  menu.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    menu.open = false;
+    menu.querySelector('summary').focus();
+  });
   $('#btn-admin').addEventListener('click', () => { dialog.showModal(); showList(); });
   $('#btn-admin-back').addEventListener('click', showList);
   closeable(dialog, $('#btn-admin-close'));
 }
 
-// Knopf für Admins und Hinweis für nicht Angemeldete. Fehler meldet schon das Laden des Profils.
+// Menü für Admins und Hinweis für nicht Angemeldete. Fehler meldet schon das Laden des Profils.
 export async function showSession() {
   const s = await api('/session').catch(() => null);
   if (!s) return;
-  $('#btn-admin').hidden = !s.admin;
+  $('#admin-menu').hidden = !s.admin;
   $('#login-link').href = s.loginUrl;
   $('#login-hint').hidden = Boolean(s.user) || !s.loginUrl;
 }

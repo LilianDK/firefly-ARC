@@ -108,7 +108,7 @@ Every identifier has its own profile with one or more versions, and nobody can c
 - **With the app portal (`PORTAL_URL` set):** The sign-in at the [app portal](https://github.com/LilianDK/app-portal) applies. The browser sends its session cookie, and the profile service uses it to ask the portal (`GET /api/me`) for name and role. The identifier cannot be chosen in the browser; `?user=` and `X-User-Id` are ignored. Without a valid sign-in the service answers with 401, and with 503 if the portal is not reachable. Portal and firefly must be on the same domain (e.g. `/` and `/firefly`). Changes to users take effect after at most 30 seconds.
 - **Without a sign-in (default, only for trying things out):** The identifier comes unchecked from the header `X-User-Id` (name can be changed with `USER_HEADER`), otherwise from `DEFAULT_USER_ID` (default: `mitarbeiter`). To try out several employees: <http://localhost:3000/?user=anna>; the browser remembers the identifier. There are no admins here, because anyone could claim to be one.
 
-**Admin view:** Anyone with the role `admin` in the portal (`python server/users.py add <name> --admin`) sees “All profiles” at the top: one row per person with the version maintained last, the date of the last change and a hint if there are several versions. A click on the name shows the CV. Admins can only read other people's profiles, and every access is recorded in the log of the profile service.
+**Admin view:** Anyone with the role `admin` in the portal (`python server/users.py add <name> --admin`) sees the menu “Admin” at the top. “All profiles” shows one row per person with the version maintained last, the date of the last change and a hint if there are several versions. A click on the name shows the CV. Admins can only read other people's profiles, and every access is recorded in the log of the profile service. “Labels and lists” maintains the field names and selection lists of the project references, see “Project references (hornet)”.
 
 Locally with the portal: start `python server/server.py` in the portal repository and set `PORTAL_URL=http://host.docker.internal:8097` and `PORTAL_LOGIN_URL=http://localhost:8097/login` in `.env`.
 
@@ -126,6 +126,10 @@ Locally with the portal: start `python server/server.py` in the portal repositor
 | GET | `/api/session` | Who is signed in? Answer `{user, admin, loginUrl}`, without a sign-in `user: null` |
 | GET | `/api/admin/profiles` | Admins only: `{profiles: [{ownerId, name, jobTitle, updatedAt, versions}]}`, most recently maintained first |
 | GET | `/api/admin/profiles/{ownerId}` | Admins only: version of a person maintained last, read-only |
+| GET | `/api/begriffe` | Current labels and selection lists of the project references in both languages |
+| GET | `/api/admin/begriffe` | Admins only: additionally revision, delivered labels and how often an entry is used |
+| PUT | `/api/admin/begriffe/bezeichnungen` | Admins only: change labels, body `{revision, eintraege: {key: {de, en}}}`, 409 if someone else has saved in the meantime |
+| PUT | `/api/admin/begriffe/{klassifizierung\|themen\|kritis}` | Admins only: change a selection list, body `{revision, eintraege: [{id, de, en, aktiv}]}`. Renames an entry in all references |
 | POST | `/api/me/import` | Upload a CV (multipart, field `file`), answer: draft profile `{de, en}`, stores nothing. If it takes longer than 5 seconds: 202 with `{auftrag: id}` |
 | GET | `/api/auftraege/{id}` | Fetch the result of your own job (CV import, reading a document), 202 while it is still running |
 | POST | `/api/translate` | Translate the texts of a section, body `{lang, texts: {name: text}, source, run}` with `lang` as the target language, answer `{texts}`. Stores no text, only the lineage, one entry per `run` |
@@ -162,7 +166,16 @@ hornet used to be a separate application and is now the second window of firefly
 - **Two languages:** A linked project is also added to the other version if that already has content. References are written in German, so the description is left out in the English CV, and the title can be changed there.
 - Projects without a reference are still created by hand in the profile. The CV import leaves linked projects as they are.
 
-Enter new critical infrastructure sectors, topics or classifications in `services/profile-service/app/hornet/labels.py`, `frontend/public/hornet/config.js` and `frontend/public/datenmodell.yaml`, and their English version in `frontend/public/hornet/lang-en.js`.
+### Labels and selection lists
+
+Admins change the names of the fields and the lists of classifications, topics and critical infrastructure sectors under “Admin” → “Labels and lists”, in German and English. Changes apply at once and without a new image.
+
+- **Rename:** The service replaces the name in all references. Imports and open forms with the former name still find the right entry.
+- **Hide and delete:** Hidden entries can no longer be selected, existing references keep them. Only entries that an admin has added and that no reference uses can be deleted. “Intern” and “Kein KRITIS” apply if nothing is specified and cannot be hidden.
+- **Confidentiality** does not depend on the name: only the two delivered classifications “Öffentlich” and “Intern”, whatever they are called now, let client and description into the CV. Every classification added later counts as confidential.
+- What applies without changes is in `services/profile-service/app/hornet/labels.py`; the collection `reference_settings` only contains the changes.
+
+The link to SharePoint is no longer part of a reference. Links stored earlier stay in the database until they are deleted there, but neither the interface nor the API shows them.
 
 ### Changing from the standalone hornet
 

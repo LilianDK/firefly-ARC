@@ -61,7 +61,7 @@ HORNET_URL = os.getenv("HORNET_URL", "").strip().rstrip("/")
 HORNET_TIMEOUT = float(os.getenv("HORNET_TIMEOUT", "10"))
 HORNET_VERIFY_TLS = _enabled("HORNET_VERIFY_TLS")
 
-SERVICE_VERSION = "0.8.0"
+SERVICE_VERSION = "0.9.0"
 
 # Langfuse-Tracing (optional): aktiv, sobald beide Keys gesetzt sind
 LANGFUSE_PUBLIC_KEY = os.getenv("LANGFUSE_PUBLIC_KEY", "")

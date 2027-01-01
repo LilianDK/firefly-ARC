@@ -1,6 +1,4 @@
 // Gemeinsamer Zustand der Ansicht. Wer ihn ändert, zeichnet danach neu (render in view.js).
-import { KEIN_KRITIS, STANDARD_KLASSIFIZIERUNG } from './config.js';
-
 export const state = {
   items: [],            // alle Referenzen vom Server
   selectedId: null,     // Referenz im Steckbrief
@@ -16,7 +14,3 @@ export function select(id) {
   state.selectedId = id;
   state.confirmDelete = false;
 }
-
-// Ältere Einträge ohne diese Angaben zählen als Standardwert
-export const kritisOf = (r) => r.kritis || KEIN_KRITIS;
-export const klasseOf = (r) => r.klassifizierung || STANDARD_KLASSIFIZIERUNG;

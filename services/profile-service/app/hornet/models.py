@@ -1,16 +1,14 @@
 """Eingabe- und Ausgabemodelle der REST-API (Prüfung der Formularwerte)."""
 
-import re
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from .labels import KEIN_KRITIS, KLASSIFIZIERUNGEN, KRITIS, MAX_LAENGE, MONTH, STANDARD_KLASSIFIZIERUNG, THEMEN
+from .labels import MAX_EINTRAEGE, MAX_LAENGE, MAX_NAME, MONTH
 from .uebersetzung import FELDER
 
-KritisT = Literal[KRITIS]
-ThemaT = Literal[THEMEN]
-KlassifizierungT = Literal[KLASSIFIZIERUNGEN]
+# Name aus einer Auswahlliste. Welche es gibt, legen Admins fest, das prüft begriffe.py beim Speichern
+Eintrag = Annotated[str, Field(max_length=MAX_NAME)]
 
 
 def _start(m: str) -> str:
@@ -34,16 +32,15 @@ class ReferenzIn(BaseModel):
     # älteres Format (ein Wert plus Einheit), bei der Eingabe weiter erlaubt, z. B. aus einem alten JSON-Export
     volumenWert: float | None = Field(default=None, ge=0, exclude=True)  # Volumen im älteren Format, die Einheit steht in volumenEinheit
     volumenEinheit: Literal["PT", "EUR"] | None = Field(default=None, exclude=True)  # Einheit zu volumenWert: Personentage oder Euro
-    klassifizierung: KlassifizierungT = STANDARD_KLASSIFIZIERUNG  # Informationsklassifizierung nach Schutzbedarf
+    klassifizierung: Eintrag | None = None  # Informationsklassifizierung nach Schutzbedarf, ohne Angabe „Intern“
     beschreibung: str = Field(min_length=1, max_length=MAX_LAENGE["beschreibung"])  # kurze Projektbeschreibung
     situation: str = Field(default="", max_length=MAX_LAENGE["situation"])  # Ausgangssituation des Kunden
     herausforderungen: str = Field(default="", max_length=MAX_LAENGE["herausforderungen"])  # Herausforderungen im Projekt
     loesung: str = Field(default="", max_length=MAX_LAENGE["loesung"])  # Lösung, die im Projekt umgesetzt wurde
     sonstiges: str = Field(default="", max_length=MAX_LAENGE["sonstiges"])  # weitere Angaben
     abteilung: str = Field(default="", max_length=MAX_LAENGE["abteilung"])     # Abteilungskürzel, im Formular Pflicht
-    sharepoint: str = Field(default="", max_length=MAX_LAENGE["sharepoint"])  # Link zum SharePoint
-    kritis: KritisT = KEIN_KRITIS  # KRITIS-Sektor, genau einer je Referenz
-    themen: list[ThemaT] = Field(default_factory=list)  # Themen des Projekts, mehrere möglich
+    kritis: Eintrag | None = None  # KRITIS-Sektor, genau einer je Referenz, ohne Angabe „Kein KRITIS“
+    themen: list[Eintrag] = Field(default_factory=list, max_length=MAX_EINTRAEGE)  # Themen des Projekts, mehrere möglich
 
     geaendert: list[str] | None = Field(default=None, exclude=True)  # Textfelder, die im Formular geändert wurden, für die Übersetzung
 
@@ -63,10 +60,7 @@ class ReferenzIn(BaseModel):
     @model_validator(mode="after")
     def check(self):
         self._check_volumen()
-        if self.sharepoint and not re.match(r"^https?://\S+$", self.sharepoint):
-            raise ValueError("'sharepoint' muss ein Link sein, der mit http:// oder https:// beginnt")
         self._check_zeitraum()
-        self.themen = list(dict.fromkeys(self.themen))
         return self
 
     def _check_volumen(self) -> None:

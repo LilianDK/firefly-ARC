@@ -214,7 +214,6 @@
 .hornet .trlog .pair p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere }
 .hornet .langhint { margin: 0; font-size: var(--fs-sm); color: var(--muted) }
 .hornet .sec.na p { color: var(--muted); font-style: italic }
-.hornet .splink a { color: var(--accent); font-weight: 500; text-underline-offset: 3px }
 .hornet .meta { font-size: var(--fs-xs); color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px }
 .hornet .placeholder { color: var(--muted); padding: 28px 8px; display: grid; gap: 10px; justify-items: start }
 .hornet .placeholder strong { color: var(--ink); font-family: var(--font-ui); font-size: var(--fs-lg) }
@@ -227,8 +226,8 @@
   vertical-align: 1px; color: var(--muted);
 }
 .hornet .fact .cls { margin-left: 0; font-size: var(--fs-sm); line-height: 20px }
-.hornet .cls[data-cls="Vertraulich"] { color: var(--accent) }
-.hornet .cls[data-cls="Streng vertraulich"] { color: var(--danger) }
+.hornet .cls[data-cls="vertraulich"] { color: var(--accent) }
+.hornet .cls[data-cls="streng-vertraulich"] { color: var(--danger) }
 .hornet .neu {
   display: inline-block; margin-left: 8px; padding: 0 7px; border-radius: var(--radius-pill);
   background: var(--accent); color: var(--on-accent); font-family: var(--font-ui);

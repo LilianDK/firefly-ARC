@@ -35,6 +35,7 @@ EN = {
     "Konferenzen und Seminare": "Conferences and seminars", "Mitgliedschaften und Netzwerke": "Memberships and networks",
     "Weitere Sprache": "Other language", "Verknüpfung mit hornet": "Link to hornet",
     "Eigenleistung (STAR)": "Own contribution (STAR)", "Projektreferenz (hornet)": "Project reference (hornet)",
+    "Auswahlliste": "Selection list", "Eintrag einer Auswahlliste": "Entry of a selection list", "Geänderte Bezeichnungen": "Changed labels",
     "Zahl": "Number", "JJJJ-MM oder JJJJ": "YYYY-MM or YYYY",
     "gleiche Person (ownerId), höchstens 49 weitere Versionen": "same person (ownerId), at most 49 further versions",
     "je genau zwei:": "exactly two each:", "de und en": "de and en",
@@ -51,7 +52,7 @@ EN = {
 
 TYPES = {
     "Monat": "JJJJ-MM", "MonatOderJahr": "JJJJ-MM oder JJJJ", "Mehrzeilig": "Text, mehrzeilig", "Laufend": "ja / nein", "Sprachniveau": "A1 bis C2",
-    "Link": "URL", "ObjectId": "ObjectId", "Kennung": "Text", "Zeitpunkt": "Datum/Zeit",
+    "Link": "URL", "ObjectId": "ObjectId", "Kennung": "Text", "Zeitpunkt": "Datum/Zeit", "Listenname": "Text",
 }
 
 # Maße
@@ -81,8 +82,8 @@ def type_label(schema: dict) -> str:
     if isinstance(schema["type"], list):
         return "Zahl"
     if schema["type"] == "array":
-        return "Liste" if "$ref" in schema["items"] else "Liste von Texten"
-    return {"string": "Text", "boolean": "ja / nein", "object": "eingebettet"}[schema["type"]]
+        return "Liste" if "$ref" in schema["items"] and ref(schema["items"]) not in TYPES else "Liste von Texten"
+    return {"string": "Text", "boolean": "ja / nein", "integer": "Zahl", "object": "eingebettet"}[schema["type"]]
 
 
 class Diagram:
@@ -211,12 +212,24 @@ class Diagram:
         self.box("reference", COL[4], hornet_y, "Projektreferenz (hornet)", f'{self.t("Sammlung")} project_references',
                  props("Projektreferenz"), "collection", {"_id": "PK", "refnr": "UK"})
 
+        # Einstellungen der Admins zu den Referenzen, darunter die Legende
+        y = self.boxes["reference"]["y"] + self.boxes["reference"]["h"] + 80
+        settings = f'{self.t("Sammlung")} reference_settings'
+        y = self.box("list", COL[4], y, "Auswahlliste", settings, props("Auswahlliste"), "collection", {"_id": "PK"}) + 70
+        y = self.box("entry", COL[4], y, "Eintrag einer Auswahlliste", "eintraege[ ]", props("Listeneintrag")) + GAP
+        legend_y = self.box("labels", COL[4], y, "Geänderte Bezeichnungen", settings, props("Feldbezeichnungen"), "collection", {"_id": "PK"}) + 60
+
         section = lambda key: (key, MANY if is_list(key) else OPTIONAL)
         self.fan("cv", {key: section(key) for key in LEFT}, -1)
         self.fan("cv", {key: section(key) for key in RIGHT}, 1)
         self.fan("languages", {"other": ("language", MANY)}, 1)
         self.fan("projects", {"hornet": ("hornet", OPTIONAL), "star": ("star", OPTIONAL)}, 1)
         self.relation([(COL[3] + WIDTH, self.row_y("hornet", "id")), (COL[4], self.row_y("reference", "_id"))], MANY, OPTIONAL, dashed=True)
+
+        middle = COL[4] + WIDTH / 2
+        below = lambda key: self.boxes[key]["y"] + self.boxes[key]["h"]
+        self.relation([(middle, below("reference")), (middle, self.boxes["list"]["y"])], MANY, SOME, dashed=True)
+        self.relation([(middle, below("list")), (middle, self.boxes["entry"]["y"])], ONE, SOME)
 
         y = self.row_y("profile", "ownerId")
         self.relation([(COL[0] + WIDTH, y), (COL[2], y)], OPTIONAL, MANY, dashed=True)
@@ -230,7 +243,7 @@ class Diagram:
 
         for box in self.boxes.values():
             self.draw_box(box)
-        self.legend(COL[4], self.boxes["reference"]["y"] + self.boxes["reference"]["h"] + 60)
+        height = max(height, self.legend(COL[4], legend_y) + 40)
 
         width = COL[4] + WIDTH + 50
         title = self.t("Datenmodell firefly-ARC")
@@ -244,7 +257,8 @@ class Diagram:
             + "\n".join(self.svg) + "\n</svg>\n"
         )
 
-    def legend(self, x: int, y: int) -> None:
+    def legend(self, x: int, y: int) -> float:
+        """Gibt die untere Kante zurück."""
         add = self.svg.append
         label = lambda at, text, dx=78: add(f'<text x="{x + dx}" y="{at + 5}" class="key">{self.t(text)}</text>')
         add(f'<text x="{x}" y="{y}" font-size="15" font-weight="700" fill="#111a2e">{self.t("Legende")}</text>')
@@ -265,6 +279,7 @@ class Diagram:
             y += 22
             add(f'<text x="{x}" y="{y + 5}" class="key" font-weight="700">{key}</text>')
             label(y, text, 30)
+        return y
 
 
 for language in ("de", "en"):
