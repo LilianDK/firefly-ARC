@@ -157,6 +157,19 @@
         <div class="group-title"><span data-b="abteilung" translate="no">Informationsquelle</span> <span>(Abteilungskürzel)</span></div>
         <p class="hint">Ein Kürzel umbenennen ändert es in allen Referenzen, zum Beispiel nach einer Umorganisation.</p>
         <div id="abtTable"></div>
+        <form class="pflege-row" id="abtNew">
+          <div class="ref-field"><label for="abtNewName">Weiteres Kürzel</label><input type="text" id="abtNewName" maxlength="40" autocomplete="off" placeholder="Kürzel, z. B. ISEC"></div>
+          <button class="btn" type="submit">Hinzufügen</button>
+        </form>
+      </div>
+      <div class="group">
+        <div class="group-title">Name des Feldes</div>
+        <p class="hint" id="feldHint"></p>
+        <form class="pflege-row" id="feldForm" hidden>
+          <div class="ref-field"><label for="feldDe">Deutsch</label><input type="text" id="feldDe" maxlength="80" autocomplete="off"></div>
+          <div class="ref-field"><label for="feldEn">Englisch</label><input type="text" id="feldEn" maxlength="80" autocomplete="off"></div>
+          <button class="btn" type="submit">Speichern</button>
+        </form>
       </div>
     </div>
     <div class="pf"><span class="hint" id="pflegeMsg" aria-live="polite"></span><button class="btn" type="button" id="btnPflegeDone">Schließen</button></div>

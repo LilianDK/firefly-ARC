@@ -36,6 +36,7 @@ EN = {
     "Weitere Sprache": "Other language", "Verknüpfung mit hornet": "Link to hornet",
     "Eigenleistung (STAR)": "Own contribution (STAR)", "Projektreferenz (hornet)": "Project reference (hornet)",
     "Auswahlliste": "Selection list", "Eintrag einer Auswahlliste": "Entry of a selection list", "Geänderte Bezeichnungen": "Changed labels",
+    "Angelegte Abteilungskürzel": "Added department codes",
     "Zahl": "Number", "JJJJ-MM oder JJJJ": "YYYY-MM or YYYY",
     "gleiche Person (ownerId), höchstens 49 weitere Versionen": "same person (ownerId), at most 49 further versions",
     "je genau zwei:": "exactly two each:", "de und en": "de and en",
@@ -217,7 +218,8 @@ class Diagram:
         settings = f'{self.t("Sammlung")} reference_settings'
         y = self.box("list", COL[4], y, "Auswahlliste", settings, props("Auswahlliste"), "collection", {"_id": "PK"}) + 70
         y = self.box("entry", COL[4], y, "Eintrag einer Auswahlliste", "eintraege[ ]", props("Listeneintrag")) + GAP
-        legend_y = self.box("labels", COL[4], y, "Geänderte Bezeichnungen", settings, props("Feldbezeichnungen"), "collection", {"_id": "PK"}) + 60
+        y = self.box("labels", COL[4], y, "Geänderte Bezeichnungen", settings, props("Feldbezeichnungen"), "collection", {"_id": "PK"}) + GAP
+        legend_y = self.box("codes", COL[4], y, "Angelegte Abteilungskürzel", settings, props("Abteilungskuerzel"), "collection", {"_id": "PK"}) + 60
 
         section = lambda key: (key, MANY if is_list(key) else OPTIONAL)
         self.fan("cv", {key: section(key) for key in LEFT}, -1)

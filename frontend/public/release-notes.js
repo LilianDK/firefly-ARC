@@ -9,6 +9,18 @@ import { $, closeable, el } from './dom.js';
 
 const RELEASES = [
   {
+    version: '0.8.0',
+    date: '2027-01-01',
+    de: [
+      'Datenpflege der Projektreferenzen: Weitere Abteilungskürzel lassen sich anlegen, auch wenn noch keine Referenz sie verwendet. Sie stehen dann im Formular zur Wahl. Unbenutzte Kürzel lassen sich löschen',
+      'Admins können den Namen des Feldes „Informationsquelle“ jetzt direkt in der Datenpflege ändern, auf Deutsch und Englisch',
+    ],
+    en: [
+      'Data maintenance of the project references: additional department codes can be added even if no reference uses them yet. They are then available in the form. Unused codes can be deleted',
+      'Admins can now change the name of the field “Information source” directly in the data maintenance, in German and English',
+    ],
+  },
+  {
     version: '0.7.0',
     date: '2027-01-01',
     de: ['Mein Profil: Der Lebenslauf lässt sich oben rechts unter „Herunterladen“ direkt als PDF oder ODT (LibreOffice, Word) speichern. Auch „Drucken“ steht jetzt dort'],

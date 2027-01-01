@@ -203,13 +203,14 @@ def test_datenmodell_passt_zu_den_dokumenten(admin):
     add(themen=["Trustworthy AI"])
     put("themen", rename("Trustworthy AI", "KI"))
     put("bezeichnungen", lambda entries: entries["abteilung"].update(de="Quelle"))
+    client.post("/api/pflege/abteilungen", json={"kuerzel": "CT"})
     model = yaml.safe_load((Path(__file__).parents[3] / "frontend/public/datenmodell.yaml").read_text(encoding="utf-8"))
 
     async def docs(collection):
         return [doc async for doc in collection.find({})]
     for name, collection in (("Projektreferenz", database.references), (None, database.reference_settings)):
         for doc in client.portal.call(docs, collection):
-            kind = name or ("Feldbezeichnungen" if doc["_id"] == "bezeichnungen" else "Auswahlliste")
+            kind = name or {"bezeichnungen": "Feldbezeichnungen", "abteilungen": "Abteilungskuerzel"}.get(doc["_id"], "Auswahlliste")
             Draft202012Validator({**{k: model[k] for k in ("$schema", "$defs")}, "$ref": f"#/$defs/{kind}"}).validate(doc)
     fields = model["$defs"]["Projektreferenz"]["properties"]
     assert fields["abteilung"]["title"] == labels.BEZEICHNUNGEN["abteilung"][0]

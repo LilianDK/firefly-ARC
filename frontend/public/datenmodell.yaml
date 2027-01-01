@@ -29,6 +29,7 @@ anyOf:
   - $ref: "#/$defs/Projektreferenz"
   - $ref: "#/$defs/Auswahlliste"
   - $ref: "#/$defs/Feldbezeichnungen"
+  - $ref: "#/$defs/Abteilungskuerzel"
 
 x-datenbank:
   system: MongoDB Community 4.4
@@ -57,9 +58,9 @@ x-datenbank:
           eindeutig: true
     reference_settings:
       beschreibung: >-
-        Bezeichnungen und Auswahllisten der Projektreferenzen, gepflegt von Admins. Höchstens vier Dokumente:
-        bezeichnungen, klassifizierung, themen und kritis.
-      dokument: ["#/$defs/Auswahlliste", "#/$defs/Feldbezeichnungen"]
+        Bezeichnungen und Auswahllisten der Projektreferenzen, gepflegt von Admins: bezeichnungen, klassifizierung,
+        themen und kritis. Dazu abteilungen mit den Kürzeln, die Angemeldete in der Datenpflege anlegen. Höchstens fünf Dokumente.
+      dokument: ["#/$defs/Auswahlliste", "#/$defs/Feldbezeichnungen", "#/$defs/Abteilungskuerzel"]
     translation_log:
       beschreibung: >-
         Herkunft der Übersetzungen von Projektreferenzen, ein Eintrag je fertiger Übersetzung. Wird mit der Referenz gelöscht.
@@ -247,6 +248,16 @@ $defs:
       revision: { type: integer, minimum: 1, description: "Zählt bei jedem Speichern hoch, damit sich zwei Admins nicht überschreiben" }
       updatedAt: { $ref: "#/$defs/Zeitpunkt", description: "Zeitpunkt der letzten Änderung" }
       updatedBy: { type: string, description: "Kennung der Person, die zuletzt geändert hat" }
+
+  Abteilungskuerzel:
+    title: Angelegte Abteilungskürzel (Sammlung reference_settings)
+    description: Stehen im Formular zur Wahl, auch wenn noch keine Referenz sie verwendet. Andere Kürzel kommen aus den Referenzen.
+    type: object
+    additionalProperties: false
+    required: [_id, kuerzel]
+    properties:
+      _id: { const: abteilungen, type: string, description: "Immer abteilungen" }
+      kuerzel: { type: array, uniqueItems: true, items: { type: string, minLength: 1, maxLength: 40 }, description: "Abteilungskürzel", examples: [[ISEC, CT]] }
 
   Feldbezeichnung:
     title: Bezeichnung eines Feldes

@@ -9,6 +9,10 @@ const json = (method, body, options = {}) => ({ method, body: JSON.stringify(bod
 
 export const api = {
   begriffe: () => request('/begriffe'),
+  session: () => request('/session'),
+  // Nur für Admins: alle Feldnamen mit ihrem Stand lesen und speichern
+  feldnamen: async () => (await request('/admin/begriffe')).bezeichnungen,
+  feldnamenSpeichern: (revision, eintraege) => request('/admin/begriffe/bezeichnungen', json('PUT', { revision, eintraege })),
   list: () => request(BASE, inLanguage()),
   create: (data, lang) => request(BASE, json('POST', data, inLanguage(lang))),
   update: (id, data, lang) => request(one(id), json('PUT', data, inLanguage(lang))),
@@ -19,6 +23,8 @@ export const api = {
   dokument: (file, lang) => upload('/dokument-auslesen', file, inLanguage(lang).headers),
   formulierungen: (feld, text, lang, signal) => request('/formulierungen', json('POST', { feld, text }, { signal, ...inLanguage(lang) })),
   abteilungen: () => request('/pflege/abteilungen'),
+  abteilungAnlegen: (kuerzel) => request('/pflege/abteilungen', json('POST', { kuerzel })),
+  abteilungLoeschen: (kuerzel) => request(`/pflege/abteilungen?${new URLSearchParams({ kuerzel })}`, { method: 'DELETE' }),
   umbenennen: (alt, neu) => request('/pflege/abteilung-umbenennen', json('POST', { alt, neu })),
   takeoverPending: async () => (await request('/uebernahme')).offen,
   status: () => request('/status'),
