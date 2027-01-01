@@ -2,6 +2,7 @@
 
 import asyncio
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -60,7 +61,7 @@ def test_error_of_slow_upload_is_reported(slow):
 
 def test_unknown_job(slow):
     r = slow["client"].get("/api/auftraege/gibt-es-nicht")
-    assert r.status_code == 404 and "erneut hochladen" in r.json()["detail"]
+    assert r.status_code == 404 and "erneut versuchen" in r.json()["detail"]
 
 
 def test_results_are_dropped(slow, monkeypatch):
@@ -70,3 +71,34 @@ def test_results_are_dropped(slow, monkeypatch):
     assert client.post("/api/me/import", files=FILE).status_code == 200
     client.get("/api/health")
     assert not jobs._jobs
+
+
+def test_slow_correction_is_fetched_later(llm, monkeypatch):
+    monkeypatch.setattr(jobs, "WAIT_SECONDS", 0.05)
+
+    async def answer():
+        await asyncio.sleep(0.2)
+        return httpx.Response(200, json={"message": {"content": '{"corrected": "Hallo Welt"}'}})
+
+    llm["answer"] = lambda _request: answer()
+    r = llm["client"].post("/api/proofread", json={"lang": "de", "text": "Halo Welt"})
+    assert r.status_code == 202
+    while r.status_code == 202:
+        r = llm["client"].get(f"/api/auftraege/{r.json()['auftrag']}")
+    assert [c["replacement"] for c in r.json()["corrections"]] == ["Hallo"]
+
+
+@pytest.mark.parametrize("answer, text", [
+    (httpx.RemoteProtocolError("weg"), "Verbindung abgebrochen"),
+    (httpx.ConnectError("weg"), "nicht erreichbar"),
+    (httpx.Response(429), "ausgelastet"),
+])
+def test_messages_name_the_reason(llm, answer, text):
+    def reply(_request):
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    llm["answer"] = reply
+    r = llm["client"].post("/api/proofread", json={"lang": "de", "text": "Halo Welt"})
+    assert r.status_code == 503 and text in r.json()["detail"]

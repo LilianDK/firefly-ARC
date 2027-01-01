@@ -9,6 +9,12 @@ import { $, closeable, el } from './dom.js';
 
 const RELEASES = [
   {
+    version: '0.6.1',
+    date: '2027-01-01',
+    de: ['Korrekturvorschläge, Übersetzung und „Besser formulieren“ brechen nicht mehr ab, wenn das Sprachmodell länger braucht, zum Beispiel weil gerade ein Lebenslauf importiert wird'],
+    en: ['Correction suggestions, translation and “Besser formulieren” no longer fail when the language model takes longer, for example because a CV is being imported'],
+  },
+  {
     version: '0.6.0',
     date: '2027-01-01',
     de: ['Mein Profil: Ein Klick auf „Europass-Format“ in der Einleitung erklärt, was Europass ist und welche Vorteile das Format hat'],
