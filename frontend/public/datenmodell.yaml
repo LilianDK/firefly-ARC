@@ -2,7 +2,7 @@
 #
 # Aufbau: JSON Schema (Draft 2020-12), als YAML geschrieben.
 #   x-datenbank   Sammlungen, Indizes und Beziehungen
-#   $defs         Dokumente (Profil, Profilversion, Projektreferenz), Lebenslauf und seine Bausteine
+#   $defs         Dokumente (Profil, Profilversion, Projektreferenz, Einstellungen dazu), Lebenslauf und seine Bausteine
 #
 # Lesehilfe
 #   title         Beschriftung im Formular
@@ -15,18 +15,20 @@
 #
 # Der Service selbst prüft beim Speichern nur, dass die Feldnamen erlaubt sind und in mindestens einer
 # Sprachfassung ein Vor- oder Nachname steht. Ältere Dokumente können bis zum nächsten Speichern noch
-# entfallene Felder enthalten (siehe normalize() in profile.js).
+# entfallene Felder enthalten (siehe normalize() in profile.js), Projektreferenzen auch danach (ENTFALLEN in store.py).
 #
 # Die Felder des Lebenslaufs legt schema.js fest. Neue Felder bitte dort und hier ergänzen und danach
 # das ER-Diagramm mit python docs/er-diagramm.py neu zeichnen.
 
 $schema: https://json-schema.org/draft/2020-12/schema
 title: Datenmodell firefly-ARC
-description: Ein Dokument aus einer der Sammlungen profiles, profile_versions oder project_references.
+description: Ein Dokument aus einer der Sammlungen profiles, profile_versions, project_references oder reference_settings.
 anyOf:
   - $ref: "#/$defs/Profil"
   - $ref: "#/$defs/Profilversion"
   - $ref: "#/$defs/Projektreferenz"
+  - $ref: "#/$defs/Auswahlliste"
+  - $ref: "#/$defs/Feldbezeichnungen"
 
 x-datenbank:
   system: MongoDB Community 4.4
@@ -53,6 +55,11 @@ x-datenbank:
       indizes:
         - felder: { refnr: 1 }
           eindeutig: true
+    reference_settings:
+      beschreibung: >-
+        Bezeichnungen und Auswahllisten der Projektreferenzen, gepflegt von Admins. Höchstens vier Dokumente:
+        bezeichnungen, klassifizierung, themen und kritis.
+      dokument: ["#/$defs/Auswahlliste", "#/$defs/Feldbezeichnungen"]
     translation_log:
       beschreibung: >-
         Herkunft der Übersetzungen von Projektreferenzen, ein Eintrag je fertiger Übersetzung. Wird mit der Referenz gelöscht.
@@ -71,6 +78,12 @@ x-datenbank:
         Nur intern. refnr merkt sich die zuletzt vergebene Referenznummer (last), takeover, wann und wie viele
         Referenzen aus der früheren hornet-Anwendung übernommen wurden (at, count).
   beziehungen:
+    - von: project_references.klassifizierung, kritis und themen[]
+      nach: reference_settings.eintraege[].de
+      art: n:1
+      hinweis: >-
+        Über den deutschen Namen, von der Datenbank nicht erzwungen. Benennen Admins einen Eintrag um,
+        stellt der Service alle Referenzen um.
     - von: profile_versions.ownerId
       nach: profiles.ownerId
       art: n:1
@@ -156,7 +169,7 @@ $defs:
     type: object
     additionalProperties: false
     required: [_id, refnr, name, kunde, von, bis, laufend, volumenPT, volumenEUR, klassifizierung, beschreibung,
-               situation, herausforderungen, loesung, sonstiges, abteilung, sharepoint, kritis, themen, createdAt, updatedAt]
+               situation, herausforderungen, loesung, sonstiges, abteilung, kritis, themen, createdAt, updatedAt]
     anyOf:   # Volumen in PT oder EUR (oder beides)
       - properties: { volumenPT: { type: number } }
       - properties: { volumenEUR: { type: number } }
@@ -172,22 +185,23 @@ $defs:
       volumenEUR: { title: Volumen in Euro, type: [number, "null"], minimum: 0 }
       klassifizierung:
         title: Informationsklassifizierung
-        enum: [Öffentlich, Intern, Vertraulich, Streng vertraulich]
+        $ref: "#/$defs/Listenname"
+        description: Name aus der Auswahlliste klassifizierung, ohne Angabe Intern.
       beschreibung: { title: Kurze Projektbeschreibung, type: string, minLength: 1, maxLength: 1500 }
       situation: { title: Ausgangssituation des Kunden, type: string, maxLength: 8000 }
       herausforderungen: { title: Herausforderungen, type: string, maxLength: 8000 }
       loesung: { title: Lösung, type: string, maxLength: 8000 }
       sonstiges: { title: Sonstiges, type: string, maxLength: 8000 }
       abteilung: { title: Informationsquelle, type: string, maxLength: 40, description: Abteilungskürzel. Im Formular Pflicht. }
-      sharepoint: { title: SharePoint-Link, $ref: "#/$defs/Link", maxLength: 2000, description: Im Formular Pflicht. }
       kritis:
         title: KRITIS-Sektor
-        enum: [Energie, Wasser, Ernährung, IT und TK, Gesundheit, Finanz- und Versicherungswesen, Transport und Verkehr,
-               Staat und Verwaltung, Medien und Kultur, Siedlungsabfallentsorgung, Kein KRITIS]
+        $ref: "#/$defs/Listenname"
+        description: Name aus der Auswahlliste kritis, ohne Angabe Kein KRITIS.
       themen:
         title: Themen
         type: array
-        items: { type: string, enum: [Informationssicherheit, Softwareentwicklung, Trustworthy AI, Souveräne Cloud] }
+        description: Namen aus der Auswahlliste themen.
+        items: { $ref: "#/$defs/Listenname" }
       createdAt: { $ref: "#/$defs/Zeitpunkt", description: "Zeitpunkt, zu dem die Referenz angelegt wurde" }
       updatedAt: { $ref: "#/$defs/Zeitpunkt", description: "Zeitpunkt der letzten Änderung" }
       translations:
@@ -195,6 +209,53 @@ $defs:
         description: Je Textfeld (beschreibung, situation, herausforderungen, loesung, sonstiges). Das Feld selbst enthält die deutsche Fassung.
         type: object
         additionalProperties: { $ref: "#/$defs/Sprachfassungen" }
+
+  Auswahlliste:
+    title: Auswahlliste der Projektreferenzen (Sammlung reference_settings)
+    description: Ohne Dokument gilt, was mit der Anwendung ausgeliefert wird (labels.py).
+    type: object
+    additionalProperties: false
+    required: [_id, eintraege, revision, updatedAt, updatedBy]
+    properties:
+      _id: { enum: [klassifizierung, themen, kritis], description: "Welche Liste" }
+      eintraege: { type: array, minItems: 1, maxItems: 100, items: { $ref: "#/$defs/Listeneintrag" }, description: "In der Reihenfolge der Anzeige. Bei der Klassifizierung aufsteigend nach Schutzbedarf" }
+      revision: { type: integer, minimum: 1, description: "Zählt bei jedem Speichern hoch, damit sich zwei Admins nicht überschreiben" }
+      updatedAt: { $ref: "#/$defs/Zeitpunkt", description: "Zeitpunkt der letzten Änderung" }
+      updatedBy: { type: string, description: "Kennung der Person, die zuletzt geändert hat" }
+
+  Listeneintrag:
+    title: Eintrag einer Auswahlliste
+    type: object
+    additionalProperties: false
+    required: [id, de, en, aktiv, frueher]
+    properties:
+      id: { type: string, minLength: 1, description: "Feste Kennung, bleibt beim Umbenennen gleich", examples: [streng-vertraulich] }
+      de: { $ref: "#/$defs/Listenname", description: "Deutscher Name, so steht er in den Referenzen" }
+      en: { $ref: "#/$defs/Listenname", description: "Englischer Name für die Anzeige" }
+      aktiv: { type: boolean, description: "false: steht für neue Referenzen nicht mehr zur Wahl" }
+      frueher: { type: array, items: { type: string }, description: "Frühere deutsche Namen, damit Importe und ältere Referenzen den Eintrag noch finden" }
+
+  Feldbezeichnungen:
+    title: Bezeichnungen der Projektreferenzen (Sammlung reference_settings)
+    description: Nur was vom Ausgelieferten abweicht (labels.py).
+    type: object
+    additionalProperties: false
+    required: [_id, eintraege, revision, updatedAt, updatedBy]
+    properties:
+      _id: { const: bezeichnungen, type: string, description: "Immer bezeichnungen" }
+      eintraege: { type: object, additionalProperties: { $ref: "#/$defs/Feldbezeichnung" }, description: "Schlüssel des Feldes, z. B. abteilung, mit der neuen Bezeichnung" }
+      revision: { type: integer, minimum: 1, description: "Zählt bei jedem Speichern hoch, damit sich zwei Admins nicht überschreiben" }
+      updatedAt: { $ref: "#/$defs/Zeitpunkt", description: "Zeitpunkt der letzten Änderung" }
+      updatedBy: { type: string, description: "Kennung der Person, die zuletzt geändert hat" }
+
+  Feldbezeichnung:
+    title: Bezeichnung eines Feldes
+    type: object
+    additionalProperties: false
+    required: [de, en]
+    properties:
+      de: { $ref: "#/$defs/Listenname", description: "Deutsche Bezeichnung" }
+      en: { $ref: "#/$defs/Listenname", description: "Englische Bezeichnung" }
 
   Sprachfassungen:
     title: Deutsche und englische Fassung eines Textes
@@ -392,7 +453,7 @@ $defs:
         examples: [Öffentlich, Intern, Vertraulich, Streng vertraulich]
       confidential:
         type: boolean
-        description: true bei jeder Einstufung außer „Öffentlich“ und „Intern“, auch wenn sie fehlt.
+        description: true bei jeder Einstufung außer „Öffentlich“ und „Intern“ (auch umbenannt), auch wenn sie fehlt und bei allen, die Admins anlegen.
       customer: { type: string, description: Auftraggeber. Leer bei vertraulichen Projekten. }
       summary: { type: string, description: Projektbeschreibung. Leer bei vertraulichen Projekten. }
 
@@ -481,6 +542,12 @@ $defs:
     minLength: 1
     maxLength: 200
     description: Kennung der Person aus der Anmeldung am App-Portal, ohne Portal aus Header oder DEFAULT_USER_ID.
+
+  Listenname:
+    type: string
+    minLength: 1
+    maxLength: 80
+    description: Name, den Admins in der Oberfläche ändern können.
 
   Zeitpunkt:
     description: UTC, auf Millisekunden genau. Die API gibt ihn als ISO-8601-String aus.

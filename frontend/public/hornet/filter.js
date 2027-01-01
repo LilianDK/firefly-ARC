@@ -2,16 +2,17 @@
 import { $ } from '../dom.js';
 import { esc } from '../html.js';
 import { storeJson } from '../storage.js';
-import { KLASSIFIZIERUNGEN, KRITIS, STORAGE, THEMEN } from './config.js';
+import { eintraege, idOf, name, textOf } from './begriffe.js';
+import { STORAGE } from './config.js';
 import { fmtRange, yearSpan } from './format.js';
-import { klasseOf, kritisOf, state } from './zustand.js';
+import { state } from './zustand.js';
 
-// Auswahlfelder über der Tabelle -> Text vor dem gewählten Wert
-const FILTERS = { fKritis: 'Sektor: ', fThema: 'Thema: ', fKlass: 'Klassifizierung: ', fVon: 'ab ', fBis: 'bis ' };
-const YEAR_FILTERS = ['fVon', 'fBis'];
+// Auswahlfelder über der Tabelle -> Auswahlliste bzw. Text vor dem Jahr
+const LIST_FILTERS = { fKritis: 'kritis', fThema: 'themen', fKlass: 'klassifizierung' };
+const YEAR_FILTERS = { fVon: 'ab', fBis: 'bis' };
 
 const field = (id) => $(`#${id}`);
-const selects = Object.keys(FILTERS).map(field);
+const selects = Object.keys({ ...LIST_FILTERS, ...YEAR_FILTERS }).map(field);
 const inputs = [field('q'), ...selects];
 
 export const filterActive = () => inputs.some((input) => input.value.trim());
@@ -39,17 +40,18 @@ function byVolume(a, b) {
   return hasA ? a.volumenEUR - b.volumenEUR : (a.volumenPT || 0) - (b.volumenPT || 0);
 }
 
-/** Nach Schutzbedarf. Unbekannte Einstufungen zählen wie „Intern“. */
+/** Nach Schutzbedarf, das ist die Reihenfolge der Liste. Unbekannte Einstufungen stehen wie die höchste. */
 function classLevel(r) {
-  const level = KLASSIFIZIERUNGEN.indexOf(klasseOf(r));
-  return level < 0 ? 1 : level;
+  const levels = eintraege('klassifizierung').map((e) => e.id);
+  const level = levels.indexOf(idOf('klassifizierung', r.klassifizierung));
+  return level < 0 ? levels.length : level;
 }
 
 const COMPARE = {
   refnr: byText('refnr'),
   name: byText('name'),
   kunde: byText('kunde'),
-  kritis: (a, b) => kritisOf(a).localeCompare(kritisOf(b), 'de'),
+  kritis: (a, b) => textOf('kritis', a.kritis).localeCompare(textOf('kritis', b.kritis), 'de'),
   von: (a, b) => (a.von || '').localeCompare(b.von || ''),
   vol: byVolume,
   cls: (a, b) => classLevel(a) - classLevel(b),
@@ -58,8 +60,10 @@ const COMPARE = {
 // ---------- Suche und Filter ----------
 const searchText = (r) => [
   r.refnr, r.name, r.kunde, r.beschreibung, r.situation, r.herausforderungen, r.loesung, r.sonstiges,
-  r.abteilung, r.kritis, (r.themen || []).join(' '), fmtRange(r),
+  r.abteilung, r.kritis, textOf('kritis', r.kritis), ...(r.themen || []).flatMap((thema) => [thema, textOf('themen', thema)]), fmtRange(r),
 ].join(' ').toLowerCase();
+
+const themenIds = (r) => (r.themen || []).map((thema) => idOf('themen', thema));
 
 /** Prüfung für die aktuellen Eingaben: (Referenz) => passt sie? */
 function matcher() {
@@ -73,9 +77,9 @@ function matcher() {
   }
 
   return (r) => {
-    if (kritis && kritisOf(r) !== kritis) return false;
-    if (thema && !(r.themen || []).includes(thema)) return false;
-    if (klasse && klasseOf(r) !== klasse) return false;
+    if (kritis && idOf('kritis', r.kritis) !== kritis) return false;
+    if (thema && !themenIds(r).includes(thema)) return false;
+    if (klasse && idOf('klassifizierung', r.klassifizierung) !== klasse) return false;
     if (!inYears(r)) return false;
     if (!terms.length) return true;
     const text = searchText(r);
@@ -91,25 +95,47 @@ export function filtered() {
 }
 
 // ---------- Anzeige ----------
-/** Optionen zeigen „Sektor: Energie“ usw., der Wert bleibt „Energie“. */
-const options = (id, values) => values
-  .map((value) => `<option value="${esc(value)}">${esc(FILTERS[id] + value)}</option>`).join('');
+/** Optionen neu aufbauen: [Wert, Text], der erste steht für „alle“. Die Auswahl bleibt, wenn es den Wert noch gibt. */
+function drawSelect(id, label, options) {
+  const select = field(id);
+  const current = select.value;
+  select.setAttribute('aria-label', label);
+  select.innerHTML = options.map(([value, text]) => `<option value="${esc(value)}">${esc(text)}</option>`).join('');
+  select.value = options.some(([value]) => String(value) === current) ? current : '';
+}
+
+/** Listen zeigen „Sektor: Energie“ usw., der Wert ist die Kennung. Ausgeblendete Einträge nur, wenn sie noch vorkommen. */
+function fillLists() {
+  const used = {
+    kritis: state.items.map((r) => idOf('kritis', r.kritis)),
+    themen: state.items.flatMap(themenIds),
+    klassifizierung: state.items.map((r) => idOf('klassifizierung', r.klassifizierung)),
+  };
+  for (const [id, liste] of Object.entries(LIST_FILTERS)) {
+    const label = name(`${liste}_kurz`);
+    const shown = eintraege(liste).filter((e) => e.aktiv || used[liste].includes(e.id));
+    drawSelect(id, name(liste), [['', `${label}: ${Lang.t('alle')}`], ...shown.map((e) => [e.id, `${label}: ${e[Lang.current]}`])]);
+  }
+}
 
 /** Jahresauswahl der Zeitraum-Filter aus den vorhandenen Referenzen. */
-export function fillYears() {
+function fillYears() {
   const latest = new Date().getFullYear() + 5;
   const years = new Set();
   for (const [first, last] of state.items.map(yearSpan)) {
     for (let year = first; first && year <= Math.min(last, latest); year++) years.add(year);
   }
   const list = [...years].sort((a, b) => b - a);
-  for (const id of YEAR_FILTERS) {
-    const select = field(id);
-    const current = select.value;
-    select.replaceChildren(select.options[0]);   // „alle“ bleibt dasselbe Element, sonst ginge der deutsche Text verloren
-    select.insertAdjacentHTML('beforeend', options(id, list));
-    if (list.includes(Number(current))) select.value = current;
+  for (const [id, word] of Object.entries(YEAR_FILTERS)) {
+    const label = `${name('zeitraum')} ${Lang.t(word)}`;
+    drawSelect(id, label, [['', `${label}: ${Lang.t('alle')}`], ...list.map((year) => [year, `${Lang.t(word)} ${year}`])]);
   }
+}
+
+/** Auswahl der Filter neu aufbauen: nach dem Laden und nach einem Sprachwechsel. */
+export function fillFilters() {
+  fillLists();
+  fillYears();
 }
 
 /** Gesetzte Filter hervorheben. */
@@ -119,9 +145,6 @@ export function drawFilters() {
 }
 
 export function initFilter(onChange) {
-  for (const [id, values] of Object.entries({ fKritis: KRITIS, fThema: THEMEN, fKlass: KLASSIFIZIERUNGEN })) {
-    field(id).insertAdjacentHTML('beforeend', options(id, values));
-  }
   inputs.forEach((input) => input.addEventListener('input', onChange));
   $('#btnReset').addEventListener('click', () => {
     inputs.forEach((input) => { input.value = ''; });

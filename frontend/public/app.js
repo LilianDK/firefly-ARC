@@ -10,6 +10,7 @@ import { drawTranslate, forgetTranslation, initTranslate, translating } from './
 import { initVersions, loadVersions, setVersion, versionPath, versionsBusy, drawVersions } from './versions.js';
 import { showReadiness } from './status.js';
 import { initAdmin, showSession } from './admin.js';
+import { initTerms } from './admin-terms.js';
 import { initProofread } from './proofread.js';
 import { initFirefly } from './firefly.js';
 import { initDataModel } from './data-model.js';
@@ -287,6 +288,7 @@ initTranslate({
 });
 initProofread();
 initAdmin();
+initTerms();
 showSession();
 initFirefly();
 initDataModel();

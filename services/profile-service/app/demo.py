@@ -14,6 +14,7 @@ from pathlib import Path
 
 from . import config
 from .db import database
+from .hornet import begriffe
 from .hornet.models import ReferenzIn
 from .profiles import clean, now_utc
 
@@ -32,6 +33,8 @@ def read() -> tuple[list[dict], list[dict]]:
 
 async def load() -> str:
     profiles, references = read()
+    listen = await begriffe.laden()
+    references = [listen.einsetzen(ref) for ref in references]
     now = now_utc()
     for collection, key, docs in ((database.references, "_id", references), (database.profiles, "ownerId", profiles)):
         for doc in docs:

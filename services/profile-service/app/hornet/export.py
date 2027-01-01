@@ -3,6 +3,7 @@
 import csv
 import io
 import json
+from collections.abc import Callable
 from datetime import datetime
 from urllib.parse import quote
 
@@ -10,15 +11,18 @@ from fastapi import Response
 
 WORD_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
-# (Feld, Spaltenüberschrift) im CSV-Export
-EXPORT_COLS = [
-    ("refnr", "ID"), ("name", "Projektname"), ("kunde", "Auftraggeber"), ("von", "Von"), ("bis", "Bis"),
-    ("laufend", "Laufend"), ("volumenPT", "Volumen PT"), ("volumenEUR", "Volumen EUR"),
-    ("klassifizierung", "Klassifizierung"), ("abteilung", "Informationsquelle"), ("sharepoint", "SharePoint"),
-    ("kritis", "KRITIS-Sektor"), ("themen", "Themen"), ("beschreibung", "Projektbeschreibung"),
-    ("situation", "Ausgangssituation"), ("herausforderungen", "Herausforderungen"), ("loesung", "Lösung"),
-    ("sonstiges", "Sonstiges"),
-]
+# Spalten im CSV-Export. Die Überschriften kommen aus den Bezeichnungen, FEST gilt für die übrigen
+EXPORT_COLS = ("refnr", "name", "kunde", "von", "bis", "laufend", "volumenPT", "volumenEUR", "klassifizierung", "abteilung",
+               "kritis", "themen", "beschreibung", "situation", "herausforderungen", "loesung", "sonstiges")
+FEST = {"refnr": "ID", "laufend": "Laufend"}
+
+
+def _heading(key: str, namen: Callable[[str], str]) -> str:
+    if key in FEST:
+        return FEST[key]
+    if key.startswith("volumen"):
+        return f"{namen('volumen')} {key.removeprefix('volumen')}"
+    return namen(f"{key}_kurz" if key in ("klassifizierung", "beschreibung", "situation") else key)
 
 
 def _attachment(extension: str) -> dict:
@@ -42,13 +46,13 @@ def _csv_cell(r: dict, key: str):
     return v
 
 
-def csv_response(refs: list[dict]) -> Response:
-    """Excel-freundliches CSV: Semikolon, UTF-8 mit BOM."""
+def csv_response(refs: list[dict], namen: Callable[[str], str]) -> Response:
+    """Excel-freundliches CSV: Semikolon, UTF-8 mit BOM. ``namen``: Schlüssel -> Bezeichnung."""
     buf = io.StringIO()
     w = csv.writer(buf, delimiter=";")
-    w.writerow([title for _, title in EXPORT_COLS])
+    w.writerow([_heading(key, namen) for key in EXPORT_COLS])
     for r in refs:
-        w.writerow([_csv_cell(r, key) for key, _ in EXPORT_COLS])
+        w.writerow([_csv_cell(r, key) for key in EXPORT_COLS])
     return Response("\ufeff" + buf.getvalue(), media_type="text/csv; charset=utf-8", headers=_attachment("csv"))
 
 

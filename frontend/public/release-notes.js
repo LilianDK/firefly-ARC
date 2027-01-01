@@ -9,10 +9,7 @@ import { $, closeable, el } from './dom.js';
 
 const RELEASES = [
   {
-    version: '0.4.3',
-    date: '2027-01-01',
-    de: ['Import eines Lebenslaufs: Bricht der Server des Sprachmodells eine lange Anfrage ab, geht es automatisch in kürzeren Abschnitten weiter. Fehlermeldungen nennen jetzt den genauen Grund'],
-    en: ['CV import: if the language model server cuts off a long request, the import automatically continues in shorter sections. Error messages now state the exact reason'],
+
   },
   {
     version: '0.4.2',

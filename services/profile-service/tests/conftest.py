@@ -49,7 +49,7 @@ def reference():
         "name": "Projekt A", "kunde": "Kunde A", "von": "2024", "bis": "2024-05", "laufend": False, "volumenPT": 420,
         "volumenEUR": 386000, "klassifizierung": "Intern", "beschreibung": "Kurz", "situation": "Alt",
         "herausforderungen": "Viele", "loesung": "Neu", "sonstiges": "", "abteilung": "ISEC",
-        "sharepoint": "https://sharepoint.example/a?b=1&c=2", "kritis": "Kein KRITIS", "themen": [],
+        "kritis": "Kein KRITIS", "themen": [],
     }
 
 
@@ -58,7 +58,7 @@ def references(reference):
     """API mit leerer Sammlung und eine Funktion, die Referenzen anlegt."""
     with TestClient(app) as client:
         def clear():
-            for name in ("project_references", "counters", "translation_log"):
+            for name in ("project_references", "counters", "translation_log", "reference_settings"):
                 client.portal.call(database.db[name].delete_many, {})
 
         def add(**values):

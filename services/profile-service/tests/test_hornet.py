@@ -18,8 +18,8 @@ def test_suche(references):
     assert first["context"] == {"situation": "Alt", "challenges": "Viele", "solution": "Neu"}
     assert first["confidential"] is False
     assert second["confidential"] is True and second["current"] is True
-    # Volumen und SharePoint-Link gehören nicht ins Profil
-    assert "386000" not in str(body) and "sharepoint" not in str(body)
+    # Volumen gehört nicht ins Profil
+    assert "386000" not in str(body)
 
 
 def test_sonderzeichen_sind_kein_suchmuster(references):

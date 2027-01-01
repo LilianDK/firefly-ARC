@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 from .. import bilingual, jobs, llm_settings, tracing, uploads
 from ..auth import current_user
-from ..hornet import document, store, takeover, uebersetzung
+from ..hornet import begriffe, document, store, takeover, uebersetzung
 from ..hornet.export import csv_response, json_response, word_response
 from ..hornet.formatierung import slug
 from ..hornet.models import AuswahlIn, Referenz, ReferenzIn, UmbenennenIn
@@ -80,7 +80,7 @@ async def delete_reference(ref_id: str, user: str = Depends(current_user)):
 async def download_reference(ref_id: str):
     """Eine Referenz als Word-Datei (Steckbrief)."""
     ref = _found(await store.get(ref_id))
-    return word_response(steckbriefe_docx([ref]), f"{ref['refnr']}-{slug(ref['name'])}.docx")
+    return word_response(steckbriefe_docx([ref], (await begriffe.laden()).name), f"{ref['refnr']}-{slug(ref['name'])}.docx")
 
 
 @router.post("/api/steckbriefe.docx")
@@ -89,7 +89,7 @@ async def download_references(data: AuswahlIn):
     refs = sorted(await store.by_ids(data.ids), key=lambda ref: ref["refnr"])
     if not refs:
         raise HTTPException(404, "Keine der gemerkten Referenzen gefunden")
-    return word_response(steckbriefe_docx(refs), f"hornet-arc-steckbriefe-{datetime.now():%Y-%m-%d}.docx")
+    return word_response(steckbriefe_docx(refs, (await begriffe.laden()).name), f"hornet-arc-steckbriefe-{datetime.now():%Y-%m-%d}.docx")
 
 
 # ---------------------------------------------------------------- Datenpflege, Import, Export
@@ -119,17 +119,17 @@ async def import_references(items: list[dict]):
     for index, raw in enumerate(items):
         try:
             data = ReferenzIn.model_validate({k: v for k, v in raw.items() if k in ReferenzIn.model_fields})
-        except ValidationError as exc:
+            await store.insert(data, store.parse_time(raw.get("createdAt")))
+        except (ValidationError, begriffe.UngueltigerWert) as exc:
             errors.append({"index": index, "fehler": str(exc)})
             continue
-        await store.insert(data, store.parse_time(raw.get("createdAt")))
         imported += 1
     return {"importiert": imported, "fehler": errors}
 
 
 @router.get("/api/export.csv")
 async def export_csv():
-    return csv_response(await store.find())
+    return csv_response(await store.find(), (await begriffe.laden()).name)
 
 
 @router.get("/api/export.json")
@@ -163,6 +163,6 @@ async def _read_document(content: bytes, filename: str | None, content_type: str
         metadata={"bytes": len(content), "contentType": content_type},
     ) as span:
         text = await uploads.extract_text(filename or "upload", content, content_type)
-        fields = await document.suggest(text, settings, lang)
+        fields = await document.suggest(text, settings, await begriffe.laden(), lang)
         span.update(output=tracing.content(fields))
     return {"felder": fields}

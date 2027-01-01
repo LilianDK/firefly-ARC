@@ -8,6 +8,7 @@ const inLanguage = (lang = Lang.current) => ({ headers: { 'X-Language': lang } }
 const json = (method, body, options = {}) => ({ method, body: JSON.stringify(body), ...options });
 
 export const api = {
+  begriffe: () => request('/begriffe'),
   list: () => request(BASE, inLanguage()),
   create: (data, lang) => request(BASE, json('POST', data, inLanguage(lang))),
   update: (id, data, lang) => request(one(id), json('PUT', data, inLanguage(lang))),

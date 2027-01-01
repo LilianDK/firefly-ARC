@@ -3582,7 +3582,6 @@
    "loesung": "Bedrohungsanalyse, Schutzbedarfsfeststellung und Maßnahmenkatalog. Eingaben und Ausgaben werden gefiltert, das Modell läuft ohne Verbindung ins Internet.",
    "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
    "abteilung": "ISEC",
-   "sharepoint": "https://sharepoint.example/referenzen/demo-01",
    "kritis": "Staat und Verwaltung",
    "themen": [
     "Informationssicherheit",
@@ -3606,7 +3605,6 @@
    "loesung": "Referenzarchitektur mit offenen Schnittstellen, eigener Schlüsselverwaltung und automatisierter Bereitstellung. Betriebsteams wurden während des Projekts geschult.",
    "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
    "abteilung": "CLOUD",
-   "sharepoint": "https://sharepoint.example/referenzen/demo-02",
    "kritis": "Staat und Verwaltung",
    "themen": [
     "Souveräne Cloud",
@@ -3630,7 +3628,6 @@
    "loesung": "KI-Register, Prüfkatalog und Modellkarten. Kritische Anwendungen durchlaufen Tests auf Fairness und Robustheit.",
    "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
    "abteilung": "AIML",
-   "sharepoint": "https://sharepoint.example/referenzen/demo-03",
    "kritis": "Finanz- und Versicherungswesen",
    "themen": [
     "Trustworthy AI"
@@ -3653,7 +3650,6 @@
    "loesung": "Lokales Sprachmodell mit Vektordatenbank und Quellenanzeige. Im Pilotbetrieb sank die Bearbeitungszeit je Antrag um 30 Prozent.",
    "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
    "abteilung": "SWE",
-   "sharepoint": "https://sharepoint.example/referenzen/demo-04",
    "kritis": "Finanz- und Versicherungswesen",
    "themen": [
     "Softwareentwicklung",
@@ -3677,7 +3673,6 @@
    "loesung": "Stufenweiser Rollout mit Schulungen, klaren Nutzungsregeln und Ansprechpersonen in jedem Ressort.",
    "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
    "abteilung": "PMO",
-   "sharepoint": "https://sharepoint.example/referenzen/demo-05",
    "kritis": "Staat und Verwaltung",
    "themen": [
     "Trustworthy AI",
@@ -3701,7 +3696,6 @@
    "loesung": "Aufbereitung der Daten und LoRA-Training auf eigener GPU-Infrastruktur. Die Trefferquote im Fachtest stieg von 61 auf 84 Prozent.",
    "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
    "abteilung": "AIML",
-   "sharepoint": "https://sharepoint.example/referenzen/demo-06",
    "kritis": "Kein KRITIS",
    "themen": [
     "Softwareentwicklung",
@@ -3725,7 +3719,6 @@
    "loesung": "RAG-Architektur mit Rechteprüfung bei jeder Anfrage und automatischer Qualitätsmessung bei jeder Änderung.",
    "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
    "abteilung": "AIML",
-   "sharepoint": "https://sharepoint.example/referenzen/demo-07",
    "kritis": "Kein KRITIS",
    "themen": [
     "Softwareentwicklung"
@@ -3748,7 +3741,6 @@
    "loesung": "Einheitliche Pipeline mit Signaturen, SBOM und automatischen Schwachstellenprüfungen. Nicht signierte Artefakte werden abgewiesen.",
    "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
    "abteilung": "ISEC",
-   "sharepoint": "https://sharepoint.example/referenzen/demo-08",
    "kritis": "Staat und Verwaltung",
    "themen": [
     "Informationssicherheit",
@@ -3772,7 +3764,6 @@
    "loesung": "Angriffsszenarien zu Prompt Injection und Rechteausweitung. Alle 14 Befunde wurden behoben und erneut geprüft.",
    "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
    "abteilung": "ISEC",
-   "sharepoint": "https://sharepoint.example/referenzen/demo-09",
    "kritis": "Finanz- und Versicherungswesen",
    "themen": [
     "Informationssicherheit",
@@ -3796,7 +3787,6 @@
    "loesung": "Plattform mit Selbstbedienung und Vorlagen. Neue Umgebungen stehen in 20 Minuten statt zwei Wochen bereit.",
    "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
    "abteilung": "CLOUD",
-   "sharepoint": "https://sharepoint.example/referenzen/demo-10",
    "kritis": "Kein KRITIS",
    "themen": [
     "Souveräne Cloud",
@@ -3820,7 +3810,6 @@
    "loesung": "Gemeinsame Roadmap, Programmbüro und einheitliches Risikomanagement. Exit-Pläne sind Teil jeder Beschaffung.",
    "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
    "abteilung": "PMO",
-   "sharepoint": "https://sharepoint.example/referenzen/demo-11",
    "kritis": "Staat und Verwaltung",
    "themen": [
     "Souveräne Cloud",
@@ -3844,7 +3833,6 @@
    "loesung": "KI-Register, Rollenmodell und gemeinsame Kontrollen für ISO/IEC 27001 und ISO/IEC 42001.",
    "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
    "abteilung": "AIML",
-   "sharepoint": "https://sharepoint.example/referenzen/demo-12",
    "kritis": "Finanz- und Versicherungswesen",
    "themen": [
     "Trustworthy AI",
@@ -3868,7 +3856,6 @@
    "loesung": "Gemeinsamer Maßnahmenplan, zentrales Meldeverfahren und Schulung der Geschäftsleitungen.",
    "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
    "abteilung": "ISEC",
-   "sharepoint": "https://sharepoint.example/referenzen/demo-13",
    "kritis": "Energie",
    "themen": [
     "Informationssicherheit"
@@ -3891,7 +3878,6 @@
    "loesung": "Kompakte Richtlinie, Liste freigegebener Werkzeuge und Kurzschulungen.",
    "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
    "abteilung": "ISEC",
-   "sharepoint": "https://sharepoint.example/referenzen/demo-14",
    "kritis": "Gesundheit",
    "themen": [
     "Informationssicherheit",
@@ -3915,7 +3901,6 @@
    "loesung": "Suchassistent mit Quellenangabe und Gültigkeitsprüfung, nach sieben Monaten im Produktivbetrieb.",
    "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
    "abteilung": "AIML",
-   "sharepoint": "https://sharepoint.example/referenzen/demo-15",
    "kritis": "Transport und Verkehr",
    "themen": [
     "Softwareentwicklung",
@@ -3939,7 +3924,6 @@
    "loesung": "Generator mit Prüfberichten zu Datenqualität und Restrisiko, bereitgestellt als Python-Bibliothek.",
    "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
    "abteilung": "AIML",
-   "sharepoint": "https://sharepoint.example/referenzen/demo-16",
    "kritis": "Staat und Verwaltung",
    "themen": [
     "Trustworthy AI",
@@ -3963,7 +3947,6 @@
    "loesung": "Zonenkonzept, überwachte Übergänge und Notfallübungen mit dem Betriebspersonal.",
    "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
    "abteilung": "ISEC",
-   "sharepoint": "https://sharepoint.example/referenzen/demo-17",
    "kritis": "Wasser",
    "themen": [
     "Informationssicherheit"
@@ -3986,7 +3969,6 @@
    "loesung": "Modulares Portal mit Formularbaukasten, automatisierten Tests zur Barrierefreiheit und wiederverwendbaren Schnittstellen.",
    "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
    "abteilung": "SWE",
-   "sharepoint": "https://sharepoint.example/referenzen/demo-18",
    "kritis": "Staat und Verwaltung",
    "themen": [
     "Softwareentwicklung"
@@ -4009,7 +3991,6 @@
    "loesung": "Spracherkennung und Themenvorschläge mit redaktioneller Freigabe, betrieben im eigenen Haus.",
    "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
    "abteilung": "AIML",
-   "sharepoint": "https://sharepoint.example/referenzen/demo-19",
    "kritis": "Medien und Kultur",
    "themen": [
     "Softwareentwicklung",
@@ -4033,7 +4014,6 @@
    "loesung": "Schrittweise Migration mit Rückfallplan. Der Wechsel zu einem anderen Anbieter wurde einmal praktisch erprobt.",
    "sonstiges": "Dummy-Referenz: Auftraggeber und Inhalte sind frei erfunden.",
    "abteilung": "CLOUD",
-   "sharepoint": "https://sharepoint.example/referenzen/demo-20",
    "kritis": "Siedlungsabfallentsorgung",
    "themen": [
     "Souveräne Cloud",
