@@ -1,13 +1,14 @@
-"""Hilfe beim Schreiben: Korrekturvorschläge, Übersetzung und Formulierungsvorschläge."""
+"""Hilfe beim Schreiben: Korrekturvorschläge, Übersetzung und Formulierungsvorschläge.
 
-import asyncio
+Dauert eine Antwort länger, kommt 202 mit der Kennung des Auftrags, siehe ``jobs.py``."""
+
 import re
-from typing import Annotated, Any, Coroutine
+from typing import Annotated, Any
 from uuid import uuid4
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Request
 
-from .. import llm_settings, proofread, translate
+from .. import jobs, llm_settings, proofread, translate
 from ..auth import current_user
 from ..hornet import formulierung
 from ..profiles import LANGUAGES
@@ -30,28 +31,17 @@ def _lang(fields: dict) -> str:
     return fields["lang"]
 
 
-async def _until_disconnect(request: Request, work: Coroutine) -> Any:
-    """Bricht der Browser ab, weil weitergetippt oder abgebrochen wurde, endet auch die Anfrage an das LLM.
-
-    Sonst rechnet ein Modell ohne Grafikkarte an längst überholten Texten weiter.
-    """
-    task = asyncio.create_task(work)
-    try:
-        while not (await asyncio.wait({task}, timeout=0.5))[0]:
-            if await request.is_disconnected():
-                raise HTTPException(499, "Abgebrochen")
-        return task.result()
-    finally:
-        task.cancel()
-
-
 @router.post("/api/proofread")
-async def proofread_text(request: Request, fields: Fields):
+async def proofread_text(request: Request, fields: Fields, user: str = Depends(current_user)):
     """Eine Zeile oder einen Satz prüfen: {text, lang} -> {corrections: [{start, end, original, replacement}]}."""
     lang, text = _lang(fields), fields.get("text")
     if not isinstance(text, str) or not text.strip() or len(text) > proofread.MAX_CHARS:
         raise HTTPException(400, f"„text“ muss 1 bis {proofread.MAX_CHARS} Zeichen haben")
-    return {"corrections": await _until_disconnect(request, proofread.proofread(text, lang, llm_settings.current()))}
+
+    async def work() -> dict:
+        return {"corrections": await proofread.proofread(text, lang, llm_settings.current())}
+
+    return await jobs.start(user, work(), live=request)
 
 
 def _texts(value: Any) -> dict[str, str]:
@@ -74,9 +64,13 @@ async def translate_texts(request: Request, fields: Fields, user: str = Depends(
     run, source = fields.get("run") or uuid4().hex, fields.get("source") or next(code for code in LANGUAGES if code != lang)
     if not isinstance(run, str) or not re.fullmatch(r"[\w-]{1,60}", run) or source not in LANGUAGES:
         raise HTTPException(400, "„run“ oder „source“ ist ungültig")
-    done = await _until_disconnect(request, translate.translate(texts, lang, settings))
-    await translate.note(user, run, source, lang, len(done), settings.model)
-    return {"texts": done}
+
+    async def work() -> dict:
+        done = await translate.translate(texts, lang, settings)
+        await translate.note(user, run, source, lang, len(done), settings.model)
+        return {"texts": done}
+
+    return await jobs.start(user, work(), live=request)
 
 
 @router.get("/api/translations")
@@ -86,7 +80,7 @@ async def translations(user: str = Depends(current_user)):
 
 
 @router.post("/api/formulierungen")
-async def suggest_wording(request: Request, fields: Fields, lang: str = Depends(text_language)):
+async def suggest_wording(request: Request, fields: Fields, lang: str = Depends(text_language), user: str = Depends(current_user)):
     """Grobe Notizen eines Feldes einer Projektreferenz ausformulieren: {feld, text} -> {vorschlaege: [{fassung, text, neueZahlen}]}.
 
     Die Vorschläge sind in der Sprache aus dem Header ``X-Language``."""
@@ -97,4 +91,8 @@ async def suggest_wording(request: Request, fields: Fields, lang: str = Depends(
         raise HTTPException(400, "„text“ darf nicht leer sein")
     if len(text) > formulierung.MAX_CHARS:
         raise HTTPException(400, f"Der Text ist zu lang für Formulierungsvorschläge (höchstens {formulierung.MAX_CHARS} Zeichen).")
-    return {"vorschlaege": await _until_disconnect(request, formulierung.suggest(feld, text, llm_settings.current(), lang))}
+
+    async def work() -> dict:
+        return {"vorschlaege": await formulierung.suggest(feld, text, llm_settings.current(), lang)}
+
+    return await jobs.start(user, work(), live=request)

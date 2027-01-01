@@ -147,7 +147,8 @@ async function pump() {
   } catch (err) {
     if (running !== run) return;  // abgebrochen, die nächste Prüfung läuft schon
     pausedUntil = Date.now() + ERROR_PAUSE;
-    setStatus(err.detail || 'Das Sprachmodell ist nicht erreichbar.');
+    // ohne detail kam die Antwort nicht von firefly, sondern von der Route davor oder gar nicht
+    setStatus(err.detail || 'firefly ist gerade nicht erreichbar.');
   }
   if (running !== run) return;
   running = null;
