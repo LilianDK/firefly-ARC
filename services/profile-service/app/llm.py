@@ -88,12 +88,16 @@ async def _post(s: LlmSettings, payload: dict, name: str, timeout: float) -> htt
         log.warning("LLM-Server %s nicht erreichbar: %s", url, exc)
         if llm_settings.is_certificate_error(exc):
             raise HTTPException(503, "Das Zertifikat des Sprachmodell-Servers wird nicht anerkannt.")
+        if isinstance(exc, (httpx.ReadError, httpx.RemoteProtocolError)):
+            raise HTTPException(503, "Das Sprachmodell hat die Verbindung abgebrochen.")
         raise HTTPException(503, "Das Sprachmodell ist nicht erreichbar.")
     if resp.status_code in (401, 403):
         log.warning("LLM-Server lehnt den Zugriff ab (%s), LLM_API_KEY prüfen", resp.status_code)
         raise HTTPException(503, "Das Sprachmodell lehnt den Zugriff ab.")
     if resp.status_code >= 400:
         log.warning("LLM-Server-Fehler %s (%s): %.300s", resp.status_code, name, resp.text)
+        if resp.status_code == 429:
+            raise HTTPException(503, "Das Sprachmodell ist gerade ausgelastet.")
         raise HTTPException(503, "Das Sprachmodell hat einen Fehler gemeldet.")
     return resp
 

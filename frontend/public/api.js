@@ -25,33 +25,36 @@ async function send(path, headers, opts) {
 
 const JSON_TYPE = { 'Content-Type': 'application/json' };
 const readJson = (res) => res.json().catch(() => ({}));
-
-export const api = async (path, { headers, ...opts } = {}) => readJson(await send(path, { ...JSON_TYPE, ...headers }, opts));
-
 const POLL_RETRIES = 5;
 const pause = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
 // Stand eines Auftrags abfragen. Der Service wartet dabei selbst einige Sekunden auf das Ergebnis.
 // Kurze Aussetzer der Verbindung (keine Meldung des Service) beenden den Auftrag nicht.
-async function pollJob(id) {
+async function pollJob(id, signal) {
   for (let retry = 0; ; retry += 1) {
     try {
-      return await send(`/auftraege/${encodeURIComponent(id)}`, {}, {});
+      return await send(`/auftraege/${encodeURIComponent(id)}`, {}, { signal });
     } catch (err) {
       const interrupted = !err.detail && (!err.status || err.status >= 502);
-      if (!interrupted || retry >= POLL_RETRIES) throw err;
+      if (signal?.aborted || !interrupted || retry >= POLL_RETRIES) throw err;
       await pause(2000);
     }
   }
 }
 
-/** Datei hochladen und auf das Ergebnis warten, auch wenn das Sprachmodell Minuten braucht (202 = läuft noch). */
-export async function upload(path, file, headers = {}) {
+// Auf das Ergebnis warten, auch wenn das Sprachmodell Minuten braucht (202 = läuft noch)
+async function sendAndWait(path, headers, opts) {
+  let res = await send(path, headers, opts);
+  while (res.status === 202) res = await pollJob((await res.json()).auftrag, opts.signal);
+  return readJson(res);
+}
+
+export const api = (path, { headers, ...opts } = {}) => sendAndWait(path, { ...JSON_TYPE, ...headers }, opts);
+
+export function upload(path, file, headers = {}) {
   const form = new FormData();
   form.append('file', file);
-  let res = await send(path, { ...headers }, { method: 'POST', body: form });
-  while (res.status === 202) res = await pollJob((await res.json()).auftrag);
-  return readJson(res);
+  return sendAndWait(path, { ...headers }, { method: 'POST', body: form });
 }
 
 /** Datei vom Service holen: { blob, filename }. */
