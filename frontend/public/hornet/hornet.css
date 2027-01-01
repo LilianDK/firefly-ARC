@@ -418,6 +418,10 @@
   .hornet .rt .c-kunde, .hornet .rt .c-vol { display: none }
 }
 @media (max-width: 760px) {
+  /* Der Knopf rutscht je nach Breite in die nächste Zeile: Menü an der Leiste ausrichten, sonst ragt es aus dem Bild */
+  .hornet .ref-toolbar { position: relative }
+  .hornet .menu { position: static }
+  .hornet .menu > div { left: auto; right: 0 }
   .hornet { height: auto; overflow: visible }    /* wie im Profil scrollt die ganze Seite */
 }
 @media (max-width: 600px) {
