@@ -9,6 +9,12 @@ import { $, closeable, el } from './dom.js';
 
 const RELEASES = [
   {
+    version: '0.6.0',
+    date: '2027-01-01',
+    de: ['Mein Profil: Ein Klick auf „Europass-Format“ in der Einleitung erklärt, was Europass ist und welche Vorteile das Format hat'],
+    en: ['My profile: clicking “Europass format” in the introduction explains what Europass is and what the benefits of the format are'],
+  },
+  {
     version: '0.5.0',
     date: '2027-01-01',
     de: [

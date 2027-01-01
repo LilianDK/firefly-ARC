@@ -417,6 +417,7 @@ frontend/                    interface (static, no build step) + nginx
   public/versions.js         switch, create, edit, delete profile versions
   public/datenmodell.yaml    data model: collections, documents, fields (JSON Schema as YAML)
   public/data-model.js       view the data model: ER diagram and YAML
+  public/europass.js         explanation of the term “Europass format” in the introduction
   public/firefly.js          firefly that follows the mouse
   public/img/favicon.svg     firefly as favicon
   public/dom.js              helpers for building DOM elements (html.js: insert text into HTML)
