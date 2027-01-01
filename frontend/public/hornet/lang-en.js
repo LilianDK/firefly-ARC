@@ -79,6 +79,8 @@ window.LANG_EN = {
   "Umbenennen nicht möglich.": "Renaming is not possible.",
   "„{t}“ → „{a}“ umbenannt.": "“{t}” renamed to “{a}”.",
   "Weiteres Kürzel": "Additional code",
+  "Anderes Kürzel …": "Other code …",
+  "Bitte wählen": "Please select",
   "Hinzufügen": "Add",
   "Kürzel „{a}“ hinzugefügt.": "Code “{a}” added.",
   "Kürzel „{a}“ gelöscht.": "Code “{a}” deleted.",

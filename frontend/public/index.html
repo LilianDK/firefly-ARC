@@ -193,9 +193,9 @@
         <button type="button" class="group-title gt-toggle" aria-expanded="true"><span class="chev" aria-hidden="true">▾</span><span translate="no">1 · <span data-b="abschnitt_1">Wer erfasst</span></span></button>
         <div class="line">
         <div class="ref-field" data-f="abteilung">
-          <label for="f_abteilung"><span data-b="abteilung" translate="no">Informationsquelle</span><span class="req">*</span></label>
-          <input type="text" id="f_abteilung" maxlength="40" autocomplete="off" placeholder="Kürzel, z. B. ISEC" title="Abteilungskürzel. Das zuletzt verwendete Kürzel wird vorausgefüllt." list="abtList">
-          <datalist id="abtList"></datalist>
+          <label for="abtWahl"><span data-b="abteilung" translate="no">Informationsquelle</span><span class="req">*</span></label>
+          <select id="abtWahl" title="Abteilungskürzel. Das zuletzt verwendete Kürzel wird vorausgefüllt."></select>
+          <input type="text" id="f_abteilung" maxlength="40" autocomplete="off" placeholder="Kürzel, z. B. ISEC" aria-label="Neues Kürzel" hidden>
         </div>
         <div class="ref-field" data-f="klassifizierung">
           <label for="f_klassifizierung"><span data-b="klassifizierung" translate="no">Informationsklassifizierung</span><span class="req">*</span></label>

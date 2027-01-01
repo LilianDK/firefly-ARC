@@ -1,7 +1,7 @@
 // Formular „Neue Referenz“ / „Referenz bearbeiten“: öffnen, speichern, Schreibhilfen anbinden.
 import { $ } from '../dom.js';
-import { esc } from '../html.js';
 import { store } from '../storage.js';
+import { setKuerzel } from './abteilung.js';
 import { api } from './api.js';
 import { STORAGE } from './config.js';
 import { initDokument, resetDokument } from './dokument.js';
@@ -28,12 +28,11 @@ let onSaved = async () => {};
 
 const setMessage = (text) => { $('#formMsg').textContent = text; };
 
-/** Abteilungskürzel als Vorschläge: die verwendeten sofort, die in der Datenpflege angelegten kommen vom Dienst. */
+/** Abteilungskürzel zur Wahl: die verwendeten sofort, die in der Datenpflege angelegten kommen vom Dienst. */
 async function fillAbteilungen() {
-  const draw = (names) => { $('#abtList').innerHTML = names.map((name) => `<option value="${esc(name)}">`).join(''); };
-  draw([...new Set(state.items.map((r) => r.abteilung).filter(Boolean))].sort());
+  setKuerzel([...new Set(state.items.map((r) => r.abteilung).filter(Boolean))].sort());
   const rows = await api.abteilungen().catch(() => null);
-  if (rows) draw(rows.map((row) => row.kuerzel).filter(Boolean));
+  if (rows) setKuerzel(rows.map((row) => row.kuerzel).filter(Boolean));
 }
 
 /** Formular öffnen: mit einer Referenz zum Bearbeiten, ohne für eine neue. */
@@ -54,7 +53,7 @@ export function openForm(r) {
   panel.open();
   resetKorrektur();
   resetFormulierung();
-  const first = input(!r && !input('abteilung').value ? 'abteilung' : 'name');
+  const first = !r && !input('abteilung').value ? $('#abtWahl') : input('name');
   setTimeout(() => first.focus(), FOCUS_DELAY);
 }
 
@@ -73,7 +72,7 @@ async function save(event) {
   showErrors(errors);
   if (errors.length) {
     setMessage('Bitte die markierten Felder ausfüllen.');
-    $('.ref-field.invalid input, .ref-field.invalid textarea')?.focus();
+    $('.ref-field.invalid :is(input, select, textarea):not([hidden])')?.focus();
     return;
   }
   store(STORAGE.quelle, values.abteilung);

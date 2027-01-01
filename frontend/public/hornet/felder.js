@@ -1,6 +1,7 @@
 // Eingabefelder des Formulars: füllen, auslesen, Fehler anzeigen, Abschnitte auf- und zuklappen.
 import { $, $$, el } from '../dom.js';
 import { esc } from '../html.js';
+import { drawAbteilung, initAbteilung } from './abteilung.js';
 import { auswahl, wertOf } from './begriffe.js';
 
 const TEXT_FIELDS = ['name', 'kunde', 'von', 'bis', 'beschreibung', 'situation', 'herausforderungen', 'loesung',
@@ -49,6 +50,7 @@ function drawCounter() {
 export function fillForm(r) {
   TEXT_FIELDS.forEach((key) => { input(key).value = r[key] || ''; });
   for (const [key, selector] of Object.entries(VOLUME_INPUTS)) $(selector).value = r[key] ?? '';
+  drawAbteilung();
   setLaufend(!!r.laufend);
   drawAuswahl(r);
   drawCounter();
@@ -58,6 +60,7 @@ export function fillForm(r) {
 export function applySuggestion(fields) {
   const texts = TEXT_FIELDS.filter((key) => fields[key]);
   texts.forEach((key) => { input(key).value = fields[key]; });
+  if (fields.abteilung) drawAbteilung();
   const volumes = Object.keys(VOLUME_INPUTS).filter((key) => fields[key] != null);
   volumes.forEach((key) => { $(VOLUME_INPUTS[key]).value = fields[key]; });
   if (fields.kritis) input('kritis').value = fields.kritis;
@@ -112,6 +115,7 @@ export function showErrors(errors) {
 
 // ---------- Aufbau ----------
 export function initFelder() {
+  initAbteilung();
   input('laufend').addEventListener('change', (e) => setLaufend(e.target.checked));
   input('beschreibung').addEventListener('input', drawCounter);
   $('#refForm').addEventListener('click', (e) => {
