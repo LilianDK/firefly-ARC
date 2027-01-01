@@ -48,8 +48,8 @@ Name = Annotated[str, Field(max_length=MAX_NAME)]
 
 
 class NameIn(BaseModel):
-    de: Name = ""
-    en: Name = ""  # leer: wie Deutsch
+    de: Name = ""  # deutscher Name
+    en: Name = ""  # englischer Name, leer: wie Deutsch
 
     _pruefen = field_validator("de", "en")(_sauber)
 
@@ -65,7 +65,7 @@ class BezeichnungenIn(BaseModel):
 
 
 class ListeIn(BaseModel):
-    revision: int = Field(ge=0)
+    revision: int = Field(ge=0)  # Stand, auf dem die Änderung beruht
     eintraege: list[EintragIn] = Field(min_length=1, max_length=MAX_EINTRAEGE)  # in der gewünschten Reihenfolge
 
 
