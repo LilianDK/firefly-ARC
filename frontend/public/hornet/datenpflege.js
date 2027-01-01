@@ -1,4 +1,5 @@
 // Datenpflege: Abteilungskürzel anlegen, umbenennen und löschen. Admins ändern hier auch den Namen des Feldes.
+import { adminMode } from '../admin-mode.js';
 import { $, $$ } from '../dom.js';
 import { esc } from '../html.js';
 import { api } from './api.js';
@@ -99,6 +100,10 @@ async function loadFeld() {
   try {
     if (!(await api.session()).admin) {
       $('#feldHint').textContent = 'Den Namen des Feldes können nur Admins ändern.';
+      return;
+    }
+    if (!adminMode()) {
+      $('#feldHint').textContent = 'Um den Namen des Feldes zu ändern, schalten Sie oben den „Admin-Modus“ ein.';
       return;
     }
     drawFeld(await api.feldnamen());

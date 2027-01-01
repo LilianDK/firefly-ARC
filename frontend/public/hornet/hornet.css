@@ -327,7 +327,7 @@
 }
 .hornet .panel .ref-field input:focus, .hornet .panel .ref-field textarea:focus, .hornet .panel .ref-field select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); outline: none }
 .hornet .ref-field textarea { min-height: 96px; resize: vertical; line-height: 1.5 }
-.hornet .ref-field.invalid input, .hornet .ref-field.invalid textarea { border-color: var(--danger) }
+.hornet .ref-field.invalid input, .hornet .ref-field.invalid select, .hornet .ref-field.invalid textarea { border-color: var(--danger) }
 .hornet .ref-field .err { color: var(--danger); font-size: var(--text-hint) }
 .hornet .req { color: var(--accent); margin-left: 2px }
 .hornet .reqnote { margin: 0 }

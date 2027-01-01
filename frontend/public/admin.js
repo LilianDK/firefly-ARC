@@ -1,5 +1,6 @@
 // Admin-Sicht: Liste aller Profile mit letzter Pflege, ein Klick zeigt den Lebenslauf (nur lesen).
 // Dazu das Menü „Admin“ in der Kopfzeile. Ob jemand Admin ist, entscheidet der Profil-Service; hier wird nur das Menü ein- oder ausgeblendet.
+import { drawAdminMode, initAdminMode } from './admin-mode.js';
 import { api } from './api.js';
 import { normalize } from './profile.js';
 import { renderPreview } from './preview.js';
@@ -63,6 +64,7 @@ export function initAdmin() {
     });
   }
 
+  initAdminMode();
   closeableMenu($('#admin-menu'));
   $('#btn-admin').addEventListener('click', () => { dialog.showModal(); showList(); });
   $('#btn-admin-back').addEventListener('click', showList);
@@ -73,7 +75,7 @@ export function initAdmin() {
 export async function showSession() {
   const s = await api('/session').catch(() => null);
   if (!s) return;
-  $('#admin-menu').hidden = !s.admin;
+  drawAdminMode(s.admin);
   $('#login-link').href = s.loginUrl;
   $('#login-hint').hidden = Boolean(s.user) || !s.loginUrl;
 }

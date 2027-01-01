@@ -181,6 +181,15 @@ body.importing .editor { opacity: .55; pointer-events: none; }
 .admin-versions { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: var(--radius-pill); background: var(--accent-soft); font-size: var(--text-tiny); white-space: nowrap; }
 
 /* Menüs „Admin“ und „Herunterladen“ in der Kopfzeile */
+/* Schalter „Admin-Modus“ (admin-mode.js) */
+.switch { display: inline-flex; gap: 8px; align-items: center; font-size: var(--text-small); white-space: nowrap; cursor: pointer; }
+.switch[hidden] { display: none; }
+.switch input { appearance: none; flex: none; width: 36px; height: 20px; margin: 0; padding: 2px; border: var(--border-width) solid var(--topbar-button-line); border-radius: 10px; background: var(--topbar-button-bg); cursor: pointer; }
+.switch input::before { content: ""; display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--topbar-ink); }
+.switch input:checked { background: var(--accent); }
+.switch input:checked::before { margin-left: 16px; }
+/* Ist der Modus an, beschriftet das Menü „Admin“ daneben den Schalter: sonst reicht der Platz in der Kopfzeile nicht */
+.switch:has(:checked) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .topbar-menu { position: relative; }
 .topbar-menu[hidden] { display: none; }
 .topbar-menu summary { padding: var(--button-padding); border: var(--border-width) solid var(--topbar-button-line); border-radius: var(--radius-button); background: var(--topbar-button-bg); color: var(--topbar-ink); cursor: pointer; list-style: none; white-space: nowrap; }
@@ -438,12 +447,19 @@ details.item[open] > summary { border-bottom: var(--border-width) solid var(--li
   .toolbar { gap: 5px; }
   .topbar button:not(.info-button), .topbar-menu summary { padding-inline: 8px; font-size: var(--text-small); white-space: nowrap; }
 }
+/* Mit dem Schalter für Admins wird es schon früher eng */
+@media (min-width: 761px) and (max-width: 1420px) {
+  :root:has(#admin-mode:not([hidden])) { --topbar-height: 92px; }
+  :root:has(#admin-mode:not([hidden])) .topbar { flex-wrap: wrap; align-content: center; row-gap: 6px; }
+}
 @media (max-width: 1360px) {
   :root { --topbar-height: 92px; }
   .topbar { flex-wrap: wrap; align-content: center; row-gap: 6px; }
 }
 /* Unter 1000px: Formular und Vorschau als Reiter statt nebeneinander */
 @media (max-width: 1000px) {
+  .topbar { height: auto; min-height: var(--topbar-height); padding-block: 6px; }
+  .toolbar { flex-wrap: wrap; }
   .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "tabs" "main"; }
   .pane-tabs { grid-area: tabs; display: flex; gap: 4px; padding: var(--mobile-tabs-padding); }
   .editor, .preview-pane { grid-area: main; }
