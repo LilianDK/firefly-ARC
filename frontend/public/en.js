@@ -207,10 +207,14 @@ export const EN = {
   'Die Antwort des Sprachmodells konnte nicht gelesen werden.': 'The answer of the language model could not be read.',
   'Kein Modell konfiguriert.': 'No model configured.',
   'Zurzeit keine Vorschläge, ein neuer Versuch folgt beim Weiterschreiben.': 'No suggestions right now; it will try again as you keep typing.',
-  // Übersetzung: in der englischen Fassung geht es in die andere Richtung
-  'Profil auf Deutsch übersetzen': 'Translate profile to English',
-  'Erstellt einen ersten Vorschlag aus der englischen Fassung.': 'Creates a first draft from the German version.',
-  'Übersetzt die Angaben in dieser Fassung. Für eine englische Fassung oben rechts EN wählen.': 'Translates the entries in this version. For a German version, select DE at the top right.',
+  // Übersetzung des Profils
+  'Profil auf Deutsch übersetzen': 'Translate profile to German',
+  'Profil auf Englisch übersetzen': 'Translate profile to English',
+  'Erstellt einen ersten Vorschlag aus der jeweils anderen Fassung.': 'Creates a first draft from the other version.',
+  'Die deutsche Fassung enthält schon Angaben. Sollen sie durch eine Übersetzung der englischen Fassung ersetzt werden?': 'The German version already has content. Replace it with a translation of the English version?',
+  'Die englische Fassung enthält schon Angaben. Sollen sie durch eine Übersetzung der deutschen Fassung ersetzt werden?': 'The English version already has content. Replace it with a translation of the German version?',
+  'Die englische Fassung ist leer. Deshalb werden die Angaben in der deutschen Fassung selbst ins Deutsche übersetzt und ersetzt. Fortfahren?': 'The English version is empty. The entries in the German version itself will therefore be translated to German and replaced. Continue?',
+  'Die deutsche Fassung ist leer. Deshalb werden die Angaben in der englischen Fassung selbst ins Englische übersetzt und ersetzt. Fortfahren?': 'The German version is empty. The entries in the English version itself will therefore be translated to English and replaced. Continue?',
   'KI übersetzt das Profil …': 'AI is translating the profile …',
   'Abbrechen': 'Cancel',
   'Erster Vorschlag eingefügt. Bitte prüfen und dann speichern.': 'First draft inserted. Please review it, then save.',
