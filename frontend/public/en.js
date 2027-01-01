@@ -281,6 +281,8 @@ export const EN = {
   'Konnte nicht geladen werden': 'Could not be loaded',
   // Bezeichnungen und Listen (admin-terms.js)
   'Admin': 'Admin',
+  'Admin-Modus': 'Admin mode',
+  'Funktionen für Admins ein- oder ausblenden': 'Show or hide the functions for admins',
   'Bezeichnungen und Listen': 'Labels and lists',
   'Bezeichnungen': 'Labels',
   'Klassifizierung': 'Classification',

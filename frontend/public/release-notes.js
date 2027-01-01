@@ -9,6 +9,12 @@ import { $, closeable, el } from './dom.js';
 
 const RELEASES = [
   {
+    version: '0.8.2',
+    date: '2027-01-01',
+    de: ['Admins blenden ihre Funktionen jetzt mit dem Schalter „Admin-Modus“ in der Kopfzeile ein und aus. Zu Beginn ist er aus'],
+    en: ['Admins now show and hide their functions with the switch “Admin mode” at the top. It is off at first'],
+  },
+  {
     version: '0.8.1',
     date: '2027-01-01',
     de: ['Neue Referenz: Das Feld „Informationsquelle“ zeigt jetzt immer alle Kürzel. Bisher fehlten in der Liste alle, die nicht zum vorausgefüllten Kürzel passten. Ein neues Kürzel lässt sich über „Anderes Kürzel …“ eintippen'],
